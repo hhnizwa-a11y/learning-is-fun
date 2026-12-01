@@ -28,5 +28,25 @@
    "type": "image/png",
    "purpose": "maskable"
   }
+ ],
+ "screenshots": [
+  {
+   "src": "shots/child-1.jpg",
+   "sizes": "1080x2160",
+   "type": "image/jpeg",
+   "form_factor": "narrow"
+  },
+  {
+   "src": "shots/child-2.jpg",
+   "sizes": "1080x2160",
+   "type": "image/jpeg",
+   "form_factor": "narrow"
+  },
+  {
+   "src": "shots/child-3.jpg",
+   "sizes": "1080x2160",
+   "type": "image/jpeg",
+   "form_factor": "narrow"
+  }
  ]
 }
