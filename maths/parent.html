@@ -241,6 +241,16 @@ details.all>summary{cursor:pointer;font-size:18px;font-weight:700;line-height:2.
 (()=>{const $=id=>document.getElementById(id);
   if(!/^https?:$/.test(location.protocol))return;
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  /* as in the child's app: a newer version that has just taken charge shows at once, but only on the first screens (the
+     code or the secret number), with nothing typed in them and nothing open; on the dashboard it waits for the next
+     opening. (The first screen puts the cursor in its code box by itself, so an empty box with the cursor is not typing.) */
+  if('serviceWorker' in navigator&&navigator.serviceWorker.controller){const UK='upd:'+location.pathname;let due=false;
+    const calm=()=>{if(!$('s_dash').hidden||!$('instHelp').hidden)return false;
+      return [...document.querySelectorAll('input,textarea')].every(i=>i.type==='hidden'||i.type==='file'||!i.value)};
+    const go=()=>{if(!due)return;if(!calm()){setTimeout(go,3000);return}
+      try{if(Date.now()-(+sessionStorage.getItem(UK)||0)<60000)return;sessionStorage.setItem(UK,String(Date.now()))}catch(e){}
+      location.reload()};
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{due=true;go()})}
   const alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const SS=(k,v)=>{try{return v===undefined?sessionStorage.getItem(k):sessionStorage.setItem(k,v)}catch(e){return null}};
   let own=SS('mif-parent-app');

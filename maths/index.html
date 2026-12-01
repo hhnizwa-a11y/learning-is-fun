@@ -1152,6 +1152,18 @@ const INST=(()=>{
   if(HOSTED){
     $('note').textContent='كل وحدة تغطي وحدة من كتاب الرياضيات: قصة، ثم ألعاب وأسئلة، ثم نشيد. يكفي ربع ساعة يوميًا. النجوم تُحفظ هنا على هذا الجهاز. بعد أول فتح يعمل التطبيق بلا إنترنت.';$('hubL').hidden=false;
     if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+    /* a newer version has just taken charge (an upload changes the worker, which keeps the new files, then takes over):
+       the page is opened again at once, so the new version shows from this opening and not only from the next. Only when
+       an older version served this page, at most once a minute, and never in the middle of something: inside a unit,
+       while a code is typed or checked, or while a window is open over the menu; then it waits until the menu is calm. */
+    if('serviceWorker' in navigator&&navigator.serviceWorker.controller){const UK='upd:'+location.pathname;let due=false;
+      const calm=()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return false;
+        if($('player').classList.contains('on')||$('code').value.trim()||$('go').disabled)return false;
+        const x=document.elementFromPoint(innerWidth/2,innerHeight/2);return !x||x===document.body||x===document.documentElement||!!x.closest('main')};
+      const go=()=>{if(!due)return;if(!calm()){setTimeout(go,2000);return}
+        try{if(Date.now()-(+sessionStorage.getItem(UK)||0)<60000)return;sessionStorage.setItem(UK,String(Date.now()))}catch(e){}
+        location.reload()};
+      navigator.serviceWorker.addEventListener('controllerchange',()=>{due=true;go()})}
     /* installing from the link (install.js): a bar at the top of the menu for as long as the app runs in a browser,
        the same from the logo card (saving the file is its second button), and beside the code box the order to follow
        on iPhone and iPad. Inside the installed app none of it shows. */
