@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>Maths Unit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Baloo+Bhaijaan+2:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#23314f;--soft:#5d6b8a;--paper:#fffdf6;--a:#ff7a3d;--b:#e8479b;--c:#2f8fe6;--ok:#2fb36b;--no:#e5484d;--sun:#ffc93c;--d:#1fa36f;--e:#8a63e8;--f:#12a0b5;--accent:var(--a)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#17223b;font-family:"Baloo 2","Baloo Bhaijaan 2",system-ui,sans-serif;color:var(--ink)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:0 0;background:var(--paper);overflow:hidden;border-radius:28px}
+.slide{position:absolute;inset:0;padding:88px 80px 112px;display:none;flex-direction:column;overflow:hidden}
+.slide.on{display:flex}
+.slide.on>h1,.slide.on>.body{animation:in .5s cubic-bezier(.2,.8,.2,1) both}
+.slide.on>.body{animation-delay:.08s}
+@keyframes in{from{opacity:0;transform:translateY(30px) scale(.97)}to{opacity:1;transform:none}}
+.slide[data-part="a"]{--accent:var(--a);background:linear-gradient(#fff8ef,#ffe7d2)}
+.slide[data-part="b"]{--accent:var(--b);background:linear-gradient(#fff6fb,#ffdff0)}
+.slide[data-part="c"]{--accent:var(--c);background:linear-gradient(#f3faff,#d8eeff)}
+.slide>*{position:relative;z-index:1}
+.amb{position:absolute!important;inset:0;z-index:0!important;pointer-events:none;overflow:hidden}
+.amb i{position:absolute;top:0;font-style:normal;font-weight:800;opacity:.3;animation:rise linear infinite}
+@keyframes rise{from{transform:translateY(960px) rotate(-20deg)}50%{transform:translateY(400px) translateX(40px) rotate(20deg)}to{transform:translateY(-140px) rotate(-20deg)}}
+
+/* bars */
+#bar{position:absolute;left:0;right:0;top:0;height:74px;display:flex;align-items:center;gap:14px;padding:0 30px;z-index:6}
+#bar .unit{font-weight:800;font-size:25px;background:var(--ink);color:#fff;padding:3px 20px;border-radius:99px}
+#partLbl{font-weight:700;font-size:23px;color:var(--soft)}
+#bar .ib{width:52px;height:52px;border-radius:50%;background:#fff;border:3px solid var(--ink);font-size:24px;transition:transform .15s}
+#bar .ib:hover{transform:scale(1.12) rotate(-6deg)}
+#stars{margin-left:auto;font-weight:800;font-size:28px;background:#fff3c9;border:3px solid var(--sun);padding:1px 20px;border-radius:99px;transition:transform .25s}
+#stars.pop{transform:scale(1.3) rotate(-5deg)}
+#nav{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;height:70px;display:flex;align-items:center;gap:18px;z-index:6}
+.navb{width:64px;height:64px;border-radius:50%;background:var(--ink);color:#fff;font-size:32px;font-weight:800;transition:transform .15s}
+.navb:hover{transform:scale(1.1)}.navb:disabled{opacity:.25;transform:none;cursor:default}
+.navb.hint{animation:pulse .7s infinite;background:var(--ok)}
+#pbar{width:380px;height:16px;border-radius:9px;background:#d6dbe8;position:relative}
+#pfill{position:absolute;inset:0 auto 0 0;border-radius:9px;background:var(--ink);transition:width .4s}
+#pbus{position:absolute;top:-30px;font-size:34px;transition:left .4s;transform:translateX(-50%) scaleX(-1);animation:bob2 .6s infinite alternate}
+@keyframes bob2{to{margin-top:-5px}}
+#pnum{font-weight:800;font-size:22px;color:var(--soft);min-width:70px}
+
+/* mascot */
+#pip{position:absolute;left:18px;bottom:6px;width:104px;z-index:7;animation:bob 2.4s ease-in-out infinite;transform-origin:50% 100%;cursor:pointer}
+#pip .eyes{animation:blink 4s infinite;transform-origin:60px 72px}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+#pip.yay{animation:yay .7s}#pip.oops{animation:shake .4s}
+@keyframes yay{30%{transform:translateY(-70px) rotate(-18deg) scale(1.1)}60%{transform:translateY(-20px) rotate(14deg)}}
+#bub{position:absolute;left:128px;bottom:26px;max-width:336px;background:#fff;border:3px solid var(--ink);border-radius:20px 20px 20px 4px;padding:6px 16px;font-family:"Baloo Bhaijaan 2";direction:rtl;font-size:22px;line-height:1.35;z-index:7;transition:transform .3s;transform-origin:0 100%}
+#bub.new{animation:bubin .4s}@keyframes bubin{from{transform:scale(.3)}}
+
+h1{font-size:56px;line-height:1.05;font-weight:800}
+h1 em{font-style:normal;color:var(--accent)}
+.body{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;margin-top:10px}
+.tip{position:absolute!important;right:60px;top:86px;max-width:440px;background:#fff8dc;border:4px solid var(--sun);border-radius:22px;padding:10px 20px;font-size:25px;font-weight:700;line-height:1.3;z-index:3!important;animation:tipw 3s ease-in-out infinite;transform-origin:100% 0}
+@keyframes tipw{50%{transform:rotate(-1.5deg)}}
+.tip b{color:var(--accent)}
+
+/* emoji motion */
+.e{display:inline-block;font-style:normal;line-height:1.1}
+@keyframes bob{50%{transform:translateY(-14px)}}
+@keyframes pulse{50%{transform:scale(1.14)}}
+@keyframes wig{25%{transform:rotate(-7deg) scale(1.08)}60%{transform:rotate(6deg) scale(1.08)}}
+@keyframes shake{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+.a-bob{animation:bob 2s ease-in-out infinite}
+.a-pulse{animation:pulse 1s ease-in-out infinite}
+.a-wave{animation:wave .7s ease-in-out infinite alternate;transform-origin:70% 80%}@keyframes wave{from{transform:rotate(-22deg)}to{transform:rotate(24deg)}}
+.a-flip{animation:flip 1.4s ease-in-out infinite}@keyframes flip{50%{transform:scaleX(.55) rotate(-4deg)}}
+.a-write{animation:wr 1.6s linear infinite}@keyframes wr{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(20px,-12px) rotate(8deg)}50%{transform:translate(40px,8px) rotate(-4deg)}75%{transform:translate(60px,-12px) rotate(8deg)}100%{transform:translate(0,0)}}
+.a-dance{animation:dn .5s ease-in-out infinite alternate}@keyframes dn{from{transform:rotate(-14deg) translateY(0)}to{transform:rotate(14deg) translateY(-18px)}}
+.a-bounce{animation:bn .55s cubic-bezier(.3,0,.7,1) infinite alternate}@keyframes bn{from{transform:translateY(-110px)}to{transform:translateY(20px) scaleY(.85)}}
+.a-spin{animation:spin 9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.a-swing{animation:sw 1.3s ease-in-out infinite alternate;transform-origin:50% 0}@keyframes sw{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+.a-fly{animation:fly 3s ease-in-out infinite}@keyframes fly{0%,100%{transform:translate(-90px,10px) rotate(-8deg)}50%{transform:translate(90px,-50px) rotate(10deg) scaleX(-1)}}
+.a-drive{animation:drv 3.4s linear infinite}@keyframes drv{from{transform:translateX(-520px) scaleX(-1)}to{transform:translateX(180px) scaleX(-1)}}
+.a-peek{animation:pk 1.6s ease-in-out infinite alternate}@keyframes pk{from{transform:translateY(40px) scale(.8)}to{transform:translateY(-12px)}}
+.a-sleep{animation:zz 2.4s ease-in-out infinite}@keyframes zz{50%{transform:scale(1.06,.94)}}
+.a-walk{animation:wk 2.6s ease-in-out infinite alternate}@keyframes wk{from{transform:translateX(-60px)}to{transform:translateX(60px)}}
+.cnt{display:inline-flex;gap:14px;font-weight:800}
+.cnt i{font-style:normal;font-size:.9em;color:#fff;background:var(--c);width:1.25em;height:1.25em;border-radius:24%;display:flex;align-items:center;justify-content:center;animation:popn 1.8s infinite}
+.cnt i:nth-child(2){background:var(--b);animation-delay:.5s}.cnt i:nth-child(3){background:var(--a);animation-delay:1s}
+@keyframes popn{0%,100%{transform:scale(.45);opacity:.35}25%{transform:scale(1.2) rotate(-8deg);opacity:1}60%{transform:scale(1)}}
+.sing{position:relative;display:inline-block}
+.sing i{position:absolute;left:60%;top:0;font-size:.45em;font-style:normal;animation:note 1.8s linear infinite}
+.sing i+i{animation-delay:.9s;left:20%}
+@keyframes note{from{transform:translate(0,20px);opacity:0}30%{opacity:1}to{transform:translate(50px,-110px) rotate(25deg);opacity:0}}
+
+/* title */
+#s0{padding:0;background:linear-gradient(#aee0ff 0 60%,#8fd66a 60%);align-items:center;justify-content:center;text-align:center}
+#s0 .sun{position:absolute;top:60px;right:140px;width:140px;height:140px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 24px #ffc93c55,0 0 0 52px #ffc93c22;animation:pulse 3s infinite}
+.cloud{position:absolute!important;font-size:120px;animation:drift 24s linear infinite}
+@keyframes drift{from{transform:translateX(-300px)}to{transform:translateX(1800px)}}
+#s0 .bird{position:absolute;top:150px;font-size:54px;animation:drift 13s linear infinite,bob 1s infinite}
+#s0 .bus{position:absolute;bottom:14px;font-size:120px;animation:busr 9s linear infinite}
+@keyframes busr{from{transform:translateX(-300px) scaleX(-1)}to{transform:translateX(1800px) scaleX(-1)}}
+#s0 .school{font-size:170px;line-height:1;animation:bob 3s ease-in-out infinite}
+#s0 h1{font-size:128px;color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;letter-spacing:3px}
+#s0 h1 span{display:inline-block;animation:letter 1.6s ease-in-out infinite}
+@keyframes letter{50%{transform:translateY(-20px) rotate(-6deg)}}
+#s0 .tag{font-size:32px;font-weight:700;background:#fff;padding:4px 30px;border-radius:99px;display:inline-block}
+.namebox{margin-top:16px;display:flex;gap:14px;align-items:center;justify-content:center;font-size:32px;font-weight:800}
+.namebox input{width:330px;font-size:36px;font-weight:800;text-align:center;border:5px solid var(--ink);border-radius:20px;padding:4px 10px;background:#fff;outline:none;color:var(--b)}
+.namebox input:focus{border-color:var(--b)}
+#nmNote{height:34px;font-size:24px;font-weight:700;color:var(--ink)}
+.go{margin-top:6px;font-size:38px;font-weight:800;color:#fff;background:var(--a);padding:10px 56px;border-radius:99px;box-shadow:0 8px 0 #c9521d;transition:transform .1s,box-shadow .1s;animation:pulse 1.4s infinite}
+.go:active{transform:translateY(6px);box-shadow:0 2px 0 #c9521d}
+
+/* map */
+.map{position:relative;width:1460px;height:600px;flex:none;zoom:.92}
+.map svg{position:absolute;inset:0}
+.map .road{fill:none;stroke:#8d99b5;stroke-width:46;stroke-linecap:round}
+.map .dash{fill:none;stroke:#fff;stroke-width:6;stroke-dasharray:26 26;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-52}}
+.map .mbus{position:absolute;left:0;top:0;font-size:70px;offset-path:path("M40 520 C160 520 200 440 300 420 C460 390 520 250 700 250 C880 250 900 440 1080 430 C1240 420 1300 260 1400 180");offset-rotate:0deg;animation:ride 12s linear infinite}
+.map .mbus span{display:inline-block;transform:scaleX(-1)}
+@keyframes ride{from{offset-distance:0%}to{offset-distance:100%}}
+.stn{position:absolute;transform:translate(-50%,-50%);text-align:center;width:300px}
+.stn b{display:flex;margin:0 auto;width:150px;height:150px;border-radius:50%;background:#fff;border:7px solid var(--k);align-items:center;justify-content:center;font-size:80px;box-shadow:0 10px 0 var(--k);animation:pulse 1.8s infinite;transition:transform .15s}
+.stn:hover b{transform:scale(1.15) rotate(-6deg)}
+.stn span{display:block;font-size:30px;font-weight:800;color:var(--k);margin-top:12px;background:#fff;border-radius:99px;padding:0 14px}
+.stn small{font-family:"Baloo Bhaijaan 2";font-size:22px;color:var(--soft);direction:rtl;display:block}
+
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:18px 22px;width:100%;padding:0 10px 10px}
+.cards.four{grid-template-columns:repeat(4,1fr)}
+.card{background:#fff;border:5px solid var(--ink);border-radius:28px;padding:14px 8px 12px;text-align:center;box-shadow:0 9px 0 var(--ink);transition:transform .12s,box-shadow .12s;position:relative;animation:cardin .5s both}
+@keyframes cardin{from{opacity:0;transform:translateY(60px) rotate(8deg)}}
+.card:hover{transform:translateY(-6px);box-shadow:0 15px 0 var(--ink)}
+.card.hit{animation:wig .5s}.card.seen{background:#f2fff6;border-color:var(--ok);box-shadow:0 9px 0 var(--ok)}
+.card .pic{font-size:92px;height:112px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.card .w{font-size:40px;font-weight:800;color:var(--accent);line-height:1.1}
+.card .t{font-family:"Baloo Bhaijaan 2";font-size:22px;color:var(--soft);direction:rtl}
+.card::after{content:"🔊";position:absolute;top:8px;right:12px;font-size:22px;opacity:.5}
+
+/* quiz */
+.quiz{width:100%;display:flex;flex-direction:column;align-items:center;gap:24px}
+.prompt{font-size:62px;font-weight:800;text-align:center;line-height:1.2;min-height:130px;display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}
+.prompt .gap{display:inline-block;min-width:150px;border-bottom:8px dashed var(--accent);color:var(--accent);padding:0 12px;animation:gapb 1s infinite alternate}
+@keyframes gapb{to{border-color:var(--sun)}}
+.prompt .row{flex-basis:100%;display:flex;justify-content:center;align-items:flex-end;gap:30px;min-height:150px}
+.speak{width:130px;height:130px;border-radius:50%;background:var(--accent);font-size:66px;box-shadow:0 9px 0 #0003;animation:pulse 1.2s infinite}
+.opts{display:flex;gap:24px;flex-wrap:wrap;justify-content:center}
+.opt{font-size:46px;font-weight:800;background:#fff;border:5px solid var(--ink);border-radius:24px;padding:10px 44px;min-width:190px;box-shadow:0 8px 0 var(--ink);transition:transform .1s;animation:cardin .4s both}
+.opt:nth-child(2){animation-delay:.07s}.opt:nth-child(3){animation-delay:.14s}.opt:nth-child(4){animation-delay:.21s}
+.opt.pic{font-size:88px;padding:6px 30px}
+.opt.long{font-size:36px;width:900px;text-align:left;padding:5px 40px}
+.opts:has(.long){gap:14px}
+.opt:hover{transform:translateY(-5px)}
+.opt.ok{background:var(--ok);color:#fff;border-color:#1c7a47;box-shadow:0 8px 0 #1c7a47;animation:wig .5s}
+.opt.no{background:#ffe1e2;border-color:var(--no);box-shadow:0 8px 0 var(--no);animation:shake .35s}
+.prog{display:flex;gap:8px}
+.prog i{width:46px;height:12px;border-radius:9px;background:#fff;border:2px solid #c8cfe0}
+.prog i.d{background:var(--ok);border-color:var(--ok)}.prog i.c{background:var(--accent);border-color:var(--accent);animation:pulse .8s infinite}
+.done{font-size:76px;font-weight:800;text-align:center;animation:wig .8s}
+.done small{display:block;font-family:"Baloo Bhaijaan 2";font-size:32px;color:var(--soft);font-weight:700}
+.again{font-size:28px;font-weight:800;background:var(--ink);color:#fff;border-radius:99px;padding:6px 32px}
+
+/* balloons */
+.sky{display:flex;gap:44px;justify-content:center;align-items:flex-start;height:290px;padding-top:20px}
+.bal{width:176px;height:206px;border-radius:50% 50% 50% 50%/44% 44% 56% 56%;background:radial-gradient(circle at 32% 28%,#fff9,transparent 30%),hsl(var(--h) 84% 60%);font-size:78px;font-weight:800;color:#fff;position:relative;animation:balf 3s ease-in-out infinite alternate;box-shadow:inset -12px -16px 0 #0002}
+.bal span{display:block;text-shadow:0 3px 0 #0003}
+.bal::after{content:"";position:absolute;left:50%;top:100%;width:3px;height:74px;background:var(--ink);opacity:.5;transform-origin:0 0;animation:sw 1.5s ease-in-out infinite alternate}
+@keyframes balf{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-34px) rotate(5deg)}}
+.bal.pop{animation:popA .4s forwards}@keyframes popA{40%{transform:scale(1.5)}to{transform:scale(2.2);opacity:0}}
+.bal.away{animation:flyA 1.1s ease-in forwards}@keyframes flyA{to{transform:translateY(-760px) rotate(20deg);opacity:.2}}
+.bal.wob{animation:shake .35s}
+
+/* train */
+.rail{position:relative;width:1420px;height:230px;overflow:hidden}
+.rail::after{content:"";position:absolute;left:0;right:0;bottom:0;height:18px;background:repeating-linear-gradient(90deg,#8a5a2b 0 16px,transparent 16px 44px),linear-gradient(var(--ink),var(--ink)) 0 0/100% 6px no-repeat;animation:trk .5s linear infinite}
+@keyframes trk{to{background-position:44px 0,0 0}}
+.train{position:absolute;left:10px;bottom:16px;display:flex;align-items:flex-end;gap:6px;animation:chug .3s infinite alternate}
+@keyframes chug{to{transform:translateY(-3px)}}
+.rail.go .train{animation:choo 2s cubic-bezier(.6,0,.9,.4) forwards}@keyframes choo{to{transform:translateX(-1700px)}}
+.rail.no .train{animation:shake .35s}
+.loco{font-size:132px;line-height:1;position:relative}
+.loco i{position:absolute;left:8px;top:-10px;font-size:40px;font-style:normal;animation:smoke 1.4s linear infinite}
+.loco i+i{animation-delay:.7s}
+@keyframes smoke{from{transform:translate(0,10px) scale(.4);opacity:.9}to{transform:translate(70px,-90px) scale(1.5);opacity:0}}
+.car{background:var(--accent);color:#fff;font-size:44px;font-weight:800;padding:8px 24px;border-radius:16px 16px 6px 6px;margin-bottom:26px;position:relative;animation:cardin .3s both;box-shadow:inset 0 -8px 0 #0002}
+.car::before,.car::after{content:"";position:absolute;bottom:-24px;width:26px;height:26px;border-radius:50%;background:#fff;border:6px dashed var(--ink);animation:spin 1s linear infinite}
+.car::before{left:14px}.car::after{right:14px}
+.rail.go .car{background:var(--ok)}
+.chip{font-size:46px;font-weight:800;background:#fff;border:5px solid var(--ink);border-radius:20px;padding:4px 28px;box-shadow:0 7px 0 var(--ink);transition:transform .12s;animation:chipb 1.6s ease-in-out infinite}
+.chip:nth-child(2n){animation-delay:-.5s}.chip:nth-child(3n){animation-delay:-1s}
+@keyframes chipb{50%{transform:translateY(-7px) rotate(-2deg)}}
+.chip.used{opacity:.15;pointer-events:none}
+
+/* story */
+.story{width:100%;display:flex;flex-direction:column;align-items:center;gap:14px}
+.scene{width:1240px;height:380px;border-radius:36px;border:6px solid var(--ink);background:linear-gradient(#cfeeff 0 68%,#a8e08a 68%);display:flex;align-items:flex-end;justify-content:center;gap:34px;padding-bottom:36px;overflow:hidden;position:relative;animation:cardin .45s}
+.scene .cloud{top:8px;font-size:70px;animation-duration:16s}
+.cap{font-size:54px;font-weight:800;min-height:74px;text-align:center}
+.cap span,.cline span{display:inline-block;transition:transform .15s,color .15s;margin:0 7px}
+.cap span.hi,.cline span.hi{color:var(--accent);transform:translateY(-12px) scale(1.2)}
+.ctl{display:flex;gap:18px;align-items:center;font-size:26px;font-weight:800;color:var(--soft)}
+.ctl button{width:74px;height:74px;border-radius:50%;background:var(--accent);color:#fff;font-size:34px;box-shadow:0 6px 0 #0003}
+.ctl button:disabled{opacity:.3}
+.ctl .nx{animation:pulse 1s infinite}
+
+/* chant */
+.chant{display:flex;gap:40px;align-items:center;width:100%;justify-content:center}
+.clines{display:flex;flex-direction:column;gap:6px}
+.cline{font-size:44px;font-weight:800;padding:2px 24px;border-radius:18px;transition:background .2s,transform .2s;opacity:.55}
+.cline.now{background:#fff;opacity:1;transform:scale(1.08);box-shadow:0 6px 0 var(--accent)}
+.band{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:110px}
+.playb{font-size:34px;font-weight:800;color:#fff;background:var(--accent);padding:8px 40px;border-radius:99px;box-shadow:0 7px 0 #0003;animation:pulse 1.2s infinite}
+
+/* alphabet */
+.abc{display:grid;grid-template-columns:repeat(9,1fr);gap:14px;width:1360px}
+.lt{height:128px;border-radius:22px;background:var(--c);color:#fff;font-size:76px;font-weight:800;box-shadow:0 7px 0 #1b62a8;animation:lwave 2.2s ease-in-out infinite;position:relative;line-height:1}
+@keyframes lwave{50%{transform:translateY(-12px)}}
+.lt.up{background:var(--b);box-shadow:0 7px 0 #a82a6c}
+.lt small{position:absolute;right:6px;bottom:2px;font-size:30px}
+.abcbar{font-size:40px;font-weight:800;height:60px;text-align:center}
+
+/* room */
+.roomwrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+.room{position:relative;width:1340px;height:470px;border-radius:30px;border:6px solid var(--ink);background:linear-gradient(#fdeccb 0 76%,#d9a56c 76%);overflow:hidden}
+.obj{position:absolute;line-height:1;transition:transform .15s;animation:bob 3s ease-in-out infinite}
+.obj:hover{transform:scale(1.08)}
+.obj.act{animation:wig .6s}
+.obj.found::after{content:attr(data-w);position:absolute;left:50%;top:-34px;transform:translateX(-50%);background:var(--ok);color:#fff;font-size:24px;font-weight:800;padding:0 14px;border-radius:99px;white-space:nowrap;line-height:1.5}
+.obj[data-w="desk"]{padding-bottom:92px}.obj[data-w="desk"].found::after{top:40px}
+.wb{width:340px;height:180px;background:#fff;border:9px solid #8d99b5;border-radius:12px;font-size:60px;font-weight:800;color:var(--c);display:flex;align-items:center;padding-left:26px}
+.wb span{overflow:hidden;white-space:nowrap;animation:type 4s steps(7) infinite}
+@keyframes type{from{width:0}70%,to{width:280px}}
+.win{width:200px;height:170px;border:10px solid #fff;outline:5px solid var(--ink);background:linear-gradient(#8fd0ff,#d6f0ff);position:relative;overflow:hidden;border-radius:8px}
+.win::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:8px;background:#fff;transform:translateX(-50%);z-index:2}
+.win i{position:absolute;top:26px;font-style:normal;font-size:60px;animation:drift2 7s linear infinite}
+@keyframes drift2{from{transform:translateX(-90px)}to{transform:translateX(220px)}}
+.desk{width:330px;height:24px;background:#b97a3d;border-radius:6px;box-shadow:0 5px 0 #8a5a2b}
+.desk::before,.desk::after{content:"";position:absolute;top:24px;width:16px;height:88px;background:#8a5a2b}
+.desk::before{left:18px}.desk::after{right:18px}
+.pcase{width:120px;height:46px;border-radius:99px;background:#ff9cc6;border:5px solid var(--ink);font-size:26px;display:flex;align-items:center;justify-content:center}
+.clock{position:absolute;left:1040px;top:34px;width:92px;height:92px;border-radius:50%;background:#fff;border:7px solid var(--ink)}
+.clock::before,.clock::after{content:"";position:absolute;left:50%;bottom:50%;width:5px;margin-left:-2.5px;background:var(--ink);transform-origin:50% 100%;border-radius:3px}
+.clock::before{height:32px;animation:spin 6s linear infinite}.clock::after{height:22px;background:var(--no);animation:spin 40s linear infinite}
+.rbar{font-size:44px;font-weight:800;height:62px;display:flex;align-items:center;gap:18px}
+.rbar b{color:var(--accent)}
+.rbar .speak{width:62px;height:62px;font-size:30px;box-shadow:0 5px 0 #0003}
+
+/* merge */
+.merge{display:flex;align-items:center;justify-content:center;gap:40px;height:250px;position:relative;width:100%}
+.mcard{background:#fff;border:5px solid var(--ink);border-radius:26px;padding:10px 34px;text-align:center;font-size:46px;font-weight:800;box-shadow:0 8px 0 var(--ink);transition:transform .7s cubic-bezier(.5,-.4,.3,1.4)}
+.mcard .e{font-size:96px;display:block}
+.andb{width:150px;height:150px;border-radius:50%;background:var(--sun);border:6px solid var(--ink);font-size:48px;font-weight:800;box-shadow:0 8px 0 var(--ink);animation:pulse .9s infinite;transition:transform .5s}
+.merge.joined .mcard:first-child{transform:translateX(60px) rotate(-4deg)}
+.merge.joined .mcard:last-child{transform:translateX(-60px) rotate(4deg)}
+.merge.joined .andb{transform:scale(.7) rotate(360deg);animation:none}
+.mres{font-size:56px;font-weight:800;min-height:80px;color:var(--ok)}
+
+/* plural */
+.plu{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%}
+.picks{display:flex;gap:14px}
+.picks button{font-size:54px;width:92px;height:92px;border-radius:22px;background:#fff;border:5px solid var(--ink);box-shadow:0 6px 0 var(--ink);animation:chipb 1.8s infinite}
+.picks button.sel{background:var(--sun)}
+.things{height:170px;display:flex;gap:12px;align-items:flex-end;justify-content:center;font-size:110px}
+.things .e{animation:cardin .3s both,bob 1.6s ease-in-out .3s infinite}
+.psent{font-size:66px;font-weight:800}
+.psent u{text-decoration:none;color:var(--accent)}
+.psent .s{display:inline-block;color:var(--b);animation:pulse .6s infinite}
+.pm{display:flex;gap:26px;align-items:center;font-size:40px;font-weight:800}
+.pm button{width:96px;height:96px;border-radius:50%;background:var(--accent);color:#fff;font-size:60px;font-weight:800;box-shadow:0 7px 0 #0003;line-height:1}
+
+/* wheel */
+.wheelbox{display:flex;gap:70px;align-items:center}
+.wheelwrap{position:relative;width:440px;height:440px}
+.wheel{width:440px;height:440px;border-radius:50%;border:10px solid var(--ink);background:conic-gradient(#ff7a3d 0 60deg,#ffc93c 0 120deg,#2fb36b 0 180deg,#2f8fe6 0 240deg,#9b6bf2 0 300deg,#e8479b 0);transition:transform 3.2s cubic-bezier(.15,.8,.2,1);position:relative}
+.wheel i{position:absolute;left:50%;top:50%;font-style:normal;font-size:70px;margin:-45px 0 0 -40px}
+.wheelwrap::after{content:"▼";position:absolute;left:50%;top:-34px;transform:translateX(-50%);font-size:60px;color:var(--ink);animation:bob .8s infinite}
+.wres{width:520px;text-align:center}
+.wres .big{font-size:170px;height:210px;display:flex;align-items:center;justify-content:center}
+.wres .word{font-size:80px;font-weight:800;color:var(--accent);line-height:1}
+.wres p{font-size:34px;font-weight:700;color:var(--soft)}
+
+/* poster */
+.pwrap{display:flex;gap:26px;align-items:stretch}
+.poster{position:relative;width:820px;height:520px;background:#fff;border:8px solid var(--ink);border-radius:20px;overflow:hidden;box-shadow:10px 10px 0 #0002}
+.poster h2{text-align:center;font-size:56px;font-weight:800;background:linear-gradient(90deg,var(--a),var(--b),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent;animation:pulse 2s infinite}
+.poster .stk{position:absolute;font-size:84px;cursor:grab;user-select:none;touch-action:none;animation:sw 2s ease-in-out infinite alternate;line-height:1}
+.poster .lines{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:30px;font-weight:800;color:var(--b);line-height:1.25;pointer-events:none}
+.ppal{width:520px;display:flex;flex-direction:column;gap:12px}
+.stks{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.stks button{font-size:50px;background:#fff;border:4px solid var(--ink);border-radius:16px;height:76px;animation:chipb 2s infinite}
+.sents button{display:block;width:100%;font-size:26px;font-weight:800;background:#fff;border:4px solid var(--ink);border-radius:14px;padding:2px 14px;margin-bottom:8px;text-align:left}
+.sents button.sel{background:var(--ok);color:#fff}
+
+
+/* book references */
+#refs{display:flex;gap:8px}
+.rf{font-size:19px;font-weight:800;padding:1px 14px;border-radius:99px;border:3px solid #c8cfe0;color:#9aa4bb;background:#fff;white-space:nowrap;animation:cardin .4s both}
+.rf.sb.on{border-color:#2f8fe6;background:#2f8fe6;color:#fff}.rf.ab.on{border-color:#2fb36b;background:#2fb36b;color:#fff}
+/* ink: trace and draw */
+.inkcap{font-size:40px;font-weight:800;display:flex;align-items:center;gap:14px}.inkcap b{color:var(--accent)}
+.pad{position:relative;background:#fff linear-gradient(#bcd7f5 3px,transparent 3px) 0 232px/100% 400px no-repeat;border:6px solid var(--ink);border-radius:26px;overflow:hidden;flex:none}
+.pad.free{background:#fff}
+.guide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:200px;font-weight:800;color:#dbe2ef;letter-spacing:8px;pointer-events:none;animation:glow 1.6s ease-in-out infinite alternate}
+@keyframes glow{to{color:#b9c6de}}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.okb{font-size:30px;font-weight:800;background:#c8cfe0;color:#fff;border-radius:99px;padding:6px 36px}
+.okb.ready{background:var(--ok);animation:pulse .8s infinite}
+.dot{width:54px;height:54px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 3px var(--ink);animation:chipb 1.8s infinite}
+.dot.sel{transform:scale(1.25);animation:none}
+/* caps hunt */
+.capline{font-size:88px;font-weight:800;display:flex;flex-wrap:wrap;justify-content:center;max-width:1400px;line-height:1.3}
+.ch{font-size:88px;font-weight:800;padding:0 4px;border-radius:14px;animation:lwave 2.2s ease-in-out infinite}
+.ch:nth-child(3n){animation-delay:-.7s}.ch:nth-child(3n+1){animation-delay:-1.4s}
+.ch.hit{background:var(--ok);color:#fff;animation:wig .5s}.ch.no{animation:shake .35s;color:var(--no)}
+.tpic{height:110px;display:flex;align-items:center}
+
+/* toy: tap a state, the scene changes */
+.toysc{position:relative;width:760px;height:300px;flex:none}
+/* word search */
+.wsbox{display:flex;gap:60px;align-items:center}
+.wsgrid{display:grid;grid-template-columns:repeat(8,64px);gap:6px}
+.wsgrid button{height:60px;border-radius:12px;background:#fff;border:3px solid #c8cfe0;font-size:38px;font-weight:800;line-height:1;animation:lwave 3s ease-in-out infinite}
+.wsgrid button:nth-child(3n){animation-delay:-1s}.wsgrid button:nth-child(3n+1){animation-delay:-2s}
+.wsgrid button.got{background:var(--ok);color:#fff;border-color:var(--ok);animation:wig .5s}
+.wsgrid button.no{animation:shake .35s;border-color:var(--no)}
+.wslist{display:flex;flex-direction:column;gap:4px;font-size:38px;font-weight:800}
+.wslist span.got{color:var(--ok);text-decoration:line-through}
+
+/* count toy + paint */
+.cgrid{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:4px;max-width:820px}
+.cnum{font-size:120px;font-weight:800;color:var(--accent);line-height:1;min-width:150px;text-align:center;animation:pulse 1.2s ease-in-out infinite}
+.bfly{width:420px;height:300px;flex:none}
+.bfly svg{width:100%;height:100%;overflow:visible;animation:flapw 1.1s ease-in-out infinite}
+@keyframes flapw{50%{transform:scaleX(.84)}}
+.bfly .z{fill:#fff;stroke:var(--ink);stroke-width:6;cursor:pointer;transition:fill .25s}
+.bfly .bd{fill:var(--ink)}.bfly .an{fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round}
+/* ===== maths ===== */
+.slide[data-part="d"]{--accent:var(--d);background:linear-gradient(#f2fff8,#d3f5e3)}
+.slide[data-part="e"]{--accent:var(--e);background:linear-gradient(#f8f5ff,#e4dbff)}
+.slide[data-part="f"]{--accent:var(--f);background:linear-gradient(#f1fdff,#cdf1f7)}
+.map.many .stn{width:210px}.map.many .stn b{width:110px;height:110px;font-size:58px}.map.many .stn span{font-size:22px}.map.many .stn small{font-size:18px;display:inline-block;background:#fffd;border-radius:99px;padding:0 12px;margin-top:3px}
+.speak.sm{width:62px;height:62px;font-size:30px;box-shadow:0 5px 0 #0003;flex:none}
+.opts.hold{min-height:96px}
+@keyframes popin{from{transform:scale(0)}60%{transform:scale(1.3)}}
+/* tap and count */
+.tcrow{display:flex;align-items:center;gap:40px}
+.field{position:relative;width:940px;height:320px;border-radius:30px;border:6px solid var(--ink);background:linear-gradient(#e9f8ff 0 70%,#c9efb0 70%);flex:none;overflow:hidden}
+.thing{position:absolute;line-height:1;animation:bob 2.4s ease-in-out infinite}
+.thing .e{font-size:inherit;line-height:1;transition:opacity .2s}
+.thing.got{animation:none}.thing.got .e{opacity:.55}
+.thing.no{animation:shake .35s}
+.thing .badge{position:absolute;right:-8px;top:-8px;min-width:46px;height:46px;padding:0 6px;border-radius:99px;background:var(--ok);color:#fff;font-size:28px;font-weight:800;display:flex;align-items:center;justify-content:center;border:4px solid #fff;animation:popin .3s}
+.tenbox{position:absolute;left:24px;top:56px;width:410px;display:grid;grid-template-columns:repeat(5,1fr);border:6px solid var(--b);border-radius:24px;background:#fff;padding:36px 6px 10px;font-size:54px;text-align:center;line-height:1.15}
+.tenbox b{position:absolute;left:50%;top:-4px;transform:translateX(-50%);font-size:34px;color:var(--b)}
+.bignum{font-size:200px;font-weight:800;color:var(--accent);line-height:1;min-width:270px;text-align:center}
+.bignum small{display:block;font-size:52px;color:var(--ink);line-height:1.1}
+.bignum.bump{animation:wig .4s}
+/* ten frame */
+.tf{display:inline-grid;grid-template-columns:repeat(5,var(--z,112px));border:max(2px,calc(var(--z,112px)*.045)) solid var(--ink);border-radius:calc(var(--z,112px)*.14);background:#fff;overflow:hidden;vertical-align:middle;flex:none}
+.tfc{width:var(--z,112px);height:var(--z,112px);border:max(1px,calc(var(--z,112px)*.022)) solid var(--ink);display:flex;align-items:center;justify-content:center;font-style:normal;background:#fff;transition:background .15s}
+button.tfc:hover{background:#fff8dc}
+.tfc.on::after{content:"";width:70%;height:70%;border-radius:50%;background:var(--tc,#e5484d);box-shadow:inset -5px -7px 0 #0002;animation:popin .25s}
+.tfc.pre::after{background:#2f8fe6}
+.tfs{display:flex;gap:26px;align-items:center}.tfs.no{animation:shake .35s}
+.tfrow{display:flex;align-items:center;gap:40px}
+/* ten box of things + extras (static picture) */
+.tbx{display:inline-flex;gap:.35em;align-items:center;line-height:1.15;font-style:normal}
+.tbx>span{display:grid;grid-template-columns:repeat(5,1.4em);text-align:center}
+.tbx .ten{border:.09em solid var(--b);border-radius:.3em;background:#fff;padding:.08em}
+.grp{display:inline-grid;grid-template-columns:repeat(var(--n,5),1.4em);text-align:center;line-height:1.15;font-style:normal;vertical-align:middle}
+.npic{display:flex;align-items:center;justify-content:center;gap:14px}.npic b{font-size:84px;line-height:1;color:var(--ink)}
+/* match */
+.mt{position:relative;display:flex;justify-content:space-between;width:1120px;flex:none}
+.mt>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.mt line{stroke:var(--ok);stroke-width:9;stroke-linecap:round;stroke-dasharray:1200;stroke-dashoffset:1200;animation:drawl .5s forwards}
+@keyframes drawl{to{stroke-dashoffset:0}}
+.mcol{display:flex;flex-direction:column;gap:14px}
+.mb{width:400px;height:var(--h,104px);background:#fff;border:5px solid var(--ink);border-radius:22px;box-shadow:0 7px 0 var(--ink);font-size:60px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:4px;line-height:1;transition:transform .12s,background .15s}
+.mb.sel{background:var(--sun);transform:scale(1.06)}
+.mb.ok{background:#e9fff1;border-color:var(--ok);box-shadow:0 7px 0 var(--ok)}
+.mb.no{animation:shake .35s}
+/* number line */
+.nl{position:relative;width:1340px;height:290px;flex:none}
+.nl::before{content:"";position:absolute;left:20px;right:20px;top:150px;height:10px;border-radius:5px;background:var(--ink)}
+.nlt{position:absolute;top:118px;width:84px;margin-left:-42px;display:flex;flex-direction:column;align-items:center;font-size:48px;font-weight:800;line-height:1}
+.nlt::before{content:"";width:8px;height:74px;border-radius:4px;background:var(--ink);margin-bottom:6px}
+.nlt span{width:76px;height:76px;border-radius:50%;background:#fff;border:5px solid var(--ink);display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.nlt:hover span{transform:scale(1.12)}
+.nlt.ok span{background:var(--ok);color:#fff;border-color:#1c7a47}
+.nlt.q span{background:var(--sun);animation:pulse .9s infinite}
+.nlt.no{animation:shake .35s}
+.nl.dense .nlt{font-size:30px;width:58px;margin-left:-29px}.nl.dense .nlt span{width:54px;height:54px;border-width:4px}
+.frog{position:absolute;top:22px;font-size:92px;line-height:1;margin-left:-50px;transition:left .5s cubic-bezier(.4,0,.2,1);pointer-events:none;z-index:2}
+.frog i{display:block;font-style:normal;animation:bob 1.4s ease-in-out infinite}
+.frog.hop i{animation:hopj .5s}
+@keyframes hopj{50%{transform:translateY(-70px) scale(1.1)}}
+/* drag into the basket */
+.bk{position:relative;width:1340px;height:380px;flex:none}
+.bkzone{position:absolute;right:0;top:0;width:470px;height:380px;border-radius:34px;border:6px dashed var(--ink);background:#fff7e0;transition:background .2s}
+.bkzone.over{background:#ffe9a8}
+.bkzone::before{content:attr(data-e);position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);font-size:200px;line-height:1;opacity:.28}
+.bkzone b{position:absolute;right:18px;top:6px;font-size:64px;line-height:1;color:var(--accent)}
+.bki{position:absolute;font-size:80px;line-height:1;cursor:grab;touch-action:none;user-select:none;transition:left .3s,top .3s;z-index:2}
+.bki.drag{transition:none;z-index:9;transform:scale(1.15);cursor:grabbing}
+.bk.no .bkzone{animation:shake .35s}
+/* dot patterns: dice, domino, free dots */
+.dice{display:inline-grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:var(--z,120px);height:var(--z,120px);padding:calc(var(--z,120px)*.13);gap:calc(var(--z,120px)*.06);background:#fff;border:max(2px,calc(var(--z,120px)*.05)) solid var(--ink);border-radius:18%;vertical-align:middle;flex:none}
+.dice i{border-radius:50%}.dice i.on{background:var(--pc,var(--ink))}
+.dom{display:inline-flex;vertical-align:middle}.dom .dice:first-child{border-radius:18% 0 0 18%;border-right-width:1px}.dom .dice:last-child{border-radius:0 18% 18% 0;border-left-width:1px}
+.pat{display:inline-flex;flex-direction:column;align-items:center;gap:calc(var(--z,34px)*.22);vertical-align:middle}
+.pat span{display:flex;gap:calc(var(--z,34px)*.22)}
+.pat i{width:var(--z,34px);height:var(--z,34px);border-radius:50%;background:var(--pc,#2f8fe6);box-shadow:inset calc(var(--z,34px)*-.08) calc(var(--z,34px)*-.1) 0 #0002}
+/* flash: look, then it hides */
+.flbox{position:relative;width:520px;height:270px;border-radius:30px;border:6px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+.flbox .cover{position:absolute;inset:0;background:repeating-linear-gradient(45deg,var(--accent) 0 26px,#fff5 26px 52px),var(--accent);display:flex;align-items:center;justify-content:center;font-size:120px;transform:translateY(-102%);transition:transform .35s}
+.flbox.hid .cover{transform:none}
+/* pick all / colour by number */
+.pks{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;max-width:1400px}
+.pk{min-width:230px;height:190px;padding:0 22px;background:#fff;border:5px solid var(--ink);border-radius:26px;box-shadow:0 8px 0 var(--ink);display:flex;align-items:center;justify-content:center;transition:transform .12s,background .2s;animation:cardin .4s both}
+.pk:hover{transform:translateY(-5px)}
+.pk.ok{background:#d9f7e5;border-color:var(--ok);box-shadow:0 8px 0 var(--ok)}
+.pk.no{animation:shake .35s}
+.pk.done{border-color:var(--ink);box-shadow:0 8px 0 var(--ink)}
+.keyrow{display:flex;gap:18px;align-items:center}
+.keyb{display:flex;align-items:center;gap:10px;font-size:44px;font-weight:800;background:#fff;border:5px solid var(--ink);border-radius:99px;padding:2px 22px 2px 8px;box-shadow:0 6px 0 var(--ink);transition:transform .12s}
+.keyb i{width:52px;height:52px;border-radius:50%;border:4px solid var(--ink)}
+.keyb.sel{transform:scale(1.14);background:var(--sun)}
+/* estimate */
+.field.calm .thing{animation:none;cursor:default}
+.estmsg{font-size:38px;font-weight:800;height:46px;line-height:46px;text-align:center}
+.quiz:has(.estmsg){gap:14px}.quiz:has(.estmsg) .field{height:300px}
+/* board game */
+.bdrow{display:flex;align-items:center;gap:34px;min-height:150px}
+.token{font-size:74px;margin-left:-40px;top:42px}
+.nl.track .nlt{cursor:default}
+/* self check + final */
+.chk{display:flex;flex-direction:column;gap:16px;width:1100px}
+.chk div{display:flex;align-items:center;justify-content:space-between;background:#fff;border:5px solid var(--ink);border-radius:26px;padding:2px 30px;font-size:42px;font-weight:800;animation:cardin .5s both}
+.chk div:nth-child(2){animation-delay:.1s}.chk div:nth-child(3){animation-delay:.2s}
+.chk button{font-size:58px;filter:grayscale(1);opacity:.5;transition:all .2s;animation:bob 1.8s infinite}
+.chk button:nth-child(2){animation-delay:-.6s}.chk button:nth-child(3){animation-delay:-1.2s}
+.chk button.sel{filter:none;opacity:1;transform:scale(1.35)}
+#fx{position:absolute!important;inset:0;z-index:0!important}
+.cert{background:#fffdf6ee;border:10px double var(--sun);border-radius:36px;padding:6px 80px;text-align:center;box-shadow:0 20px 60px #0005;animation:cardin .7s}
+.cert .cup{font-size:96px;animation:bob 1.6s infinite;line-height:1.1}
+.cert h2{font-size:44px;font-weight:800;color:var(--soft)}
+.cert .nm{font-size:92px;font-weight:800;line-height:1.1;background:linear-gradient(90deg,var(--a),var(--b),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
+.cert p{font-size:40px;font-weight:800}
+.cert .ar{font-family:"Baloo Bhaijaan 2";direction:rtl;font-size:30px;color:var(--soft)}
+#stage.dark #pnum{color:#fff}#stage.dark .navb{background:#fff;color:var(--ink)}#stage.dark #pfill{background:var(--sun)}
+#sF{background:radial-gradient(circle at 50% 40%,#2b3b66,#111a30)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
+
+/* ordinal rows */
+.ln{display:inline-flex;align-items:flex-end;gap:10px;font-size:var(--z,84px);background:#ffffffb0;border:4px dashed #c8cfe0;border-radius:28px;padding:12px 20px}
+.ln.many{gap:4px}
+.lni{position:relative;display:flex;flex-direction:column;align-items:center;background:none;border:4px solid transparent;border-radius:20px;padding:4px 6px;line-height:1.15;font-size:inherit}
+.lni i{font-style:normal;font-size:1em}
+.lni small{font-size:24px;font-weight:800;color:var(--ink);line-height:1.2}
+.lni u{position:absolute;top:-30px;left:50%;transform:translateX(-50%);text-decoration:none;font-size:26px;font-weight:800;background:var(--accent);color:#fff;border-radius:12px;padding:0 10px;white-space:nowrap;line-height:1.3}
+.lni.hi{background:#fff3c4;border-color:var(--accent)}
+.ln.live{font-size:96px;margin-top:22px}.ln.live.many{font-size:64px}
+.ln.live .lni{background:#fff;border-color:var(--ink);box-shadow:0 6px 0 var(--ink);animation:cardin .4s both;cursor:pointer;transition:transform .12s}
+.ln.live .lni:hover{transform:translateY(-5px)}
+.ln.live .lni.ok{background:#d9f7e5;border-color:var(--ok);box-shadow:0 6px 0 var(--ok)}
+.ln.live .lni.no{animation:shake .35s}
+.lnend{font-style:normal;font-size:30px;font-weight:800;color:var(--accent);align-self:center;padding:0 8px;white-space:nowrap}
+
+/* number patterns */
+.prs{display:inline-flex;gap:.16em;align-items:flex-start;flex-wrap:wrap;justify-content:center;font-size:var(--z,44px);vertical-align:middle}
+.prs span{display:flex;flex-direction:column;background:#ffffffb0;border:3px solid #c8cfe0;border-radius:.3em;padding:.04em .1em;line-height:1.15}
+.prs i{font-style:normal}
+.prs .one{border-color:var(--accent);background:#fff3c4}
+.seq{display:inline-flex;gap:10px;align-items:center}
+.seq b{min-width:96px;height:96px;padding:0 10px;border:5px solid var(--ink);border-radius:22px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:52px;line-height:1}
+.seq b.q{background:#fff3c4;border-style:dashed}
+.srt{display:flex;align-items:stretch;gap:30px}
+.srtbin{width:400px;min-height:330px;background:#fff;border:5px solid var(--ink);border-radius:28px;box-shadow:0 8px 0 var(--ink);display:flex;flex-direction:column;align-items:center;padding:12px 14px;font-size:46px;font-weight:800;transition:transform .12s}
+.srtbin:hover{transform:translateY(-5px)}
+.srtbin.ok{background:#d9f7e5;border-color:var(--ok);box-shadow:0 8px 0 var(--ok)}
+.srtbin.no{animation:shake .35s}
+.srtbin .got{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px;font-size:32px}
+.srtbin .got span{background:#eef2fb;border-radius:12px;padding:2px 14px;animation:cardin .3s both}
+.srtcur{width:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;animation:cardin .35s both}
+.srtcur>b{font-size:130px;line-height:1;color:var(--accent)}
+.mzw{display:flex;align-items:stretch;gap:16px}
+.mzg{display:grid;gap:8px;background:#bfe8c7;border:5px solid #2e8b57;border-radius:26px;padding:12px}
+.mzc{position:relative;width:118px;height:84px;border-radius:18px;background:#fffbe8;border:4px solid #e2d9a8;font-size:44px;font-weight:800;display:flex;align-items:center;justify-content:center;transition:transform .12s}
+.mzc:hover{transform:scale(1.06)}
+.mzc.ok{background:var(--ok);border-color:#1c7a47;color:#fff}
+.mzc.no{animation:shake .35s}
+.mzc u{position:absolute;right:-16px;top:-22px;font-size:50px;text-decoration:none;z-index:2;animation:hopj .5s}
+.mzp{display:grid;gap:8px;padding:12px 0}
+.mzp i{font-style:normal;font-size:56px;height:84px;display:flex;align-items:center;gap:6px;opacity:.55}
+.mzp i.win{opacity:1;animation:pulse .8s infinite}
+
+/* number bonds */
+.bond{display:inline-flex;align-items:center;vertical-align:middle}
+.bond b{width:112px;height:112px;border-radius:50%;border:5px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;font-size:54px;line-height:1;flex:none}
+.bond b.w{background:#ffe9a8}
+.bond .ps{display:flex;flex-direction:column;gap:14px}
+.bond .ps b{background:#dff1ff}
+.bond svg{flex:none}
+.bond.sm b{width:84px;height:84px;font-size:40px}
+.spw{display:flex;align-items:center;gap:26px}
+.spw.no{animation:shake .35s}
+.spp{position:relative;width:400px;min-height:256px;background:#fff;border:5px solid var(--ink);border-radius:26px;padding:36px 12px 10px;display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:2px}
+.spp::before{content:attr(data-l);position:absolute;top:2px;left:0;right:0;text-align:center;font-size:24px;font-weight:800;color:var(--accent)}
+.spi{font-size:46px;line-height:1.15;background:none;border:0;padding:0 2px;transition:transform .12s}
+.spi:hover{transform:scale(1.15)}
+.sprow{display:flex;align-items:center;gap:18px;min-height:52px}
+.splog{display:flex;gap:12px;font-size:30px;font-weight:800}
+.splog span{background:#d9f7e5;border-radius:12px;padding:2px 14px;animation:cardin .3s both}
+
+/* drawn shapes */
+.sh{vertical-align:middle;flex:none;overflow:visible}
+.srtbin .got svg{width:46px;height:46px}
+.srtcur>b svg{width:180px;height:180px}
+.card .pic .sh{animation:bob 2.2s ease-in-out infinite}
+
+/* scenes, rotation, grid walk */
+.scn{position:relative;display:inline-block;background:linear-gradient(#dff1ff 0 72%,#c9ecc0 72%);border:5px solid var(--ink);border-radius:24px;overflow:hidden;flex:none;vertical-align:middle}
+.scn>i,.scb{position:absolute;font-style:normal;line-height:1}
+.scb{background:#ffffff66;border:4px dashed #23314f40;border-radius:18px;padding:2px 4px;transition:transform .12s}
+.scb:hover{transform:scale(1.08)}
+.scb.ok{border-color:var(--ok);border-style:solid;background:#d9f7e5}
+.scb.no{animation:shake .35s}
+.trw{display:flex;align-items:center;gap:56px}
+.trbox{width:290px;height:290px;background:#fff;border:5px solid var(--ink);border-radius:28px;box-shadow:0 8px 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:26px;font-weight:800;color:var(--ink)}
+.trbox svg{transition:transform .35s}
+.trbox.ghost{border-style:dashed;background:#ffffff80;box-shadow:none}
+.trbox.ghost svg{opacity:.45}
+.trbox.no{animation:shake .35s}
+.wkw{display:flex;align-items:center;gap:44px}
+.wkw.no{animation:shake .35s}
+.wkg{display:grid;gap:6px;background:#bfe8c7;border:5px solid #2e8b57;border-radius:24px;padding:10px}
+.wkc{width:92px;height:78px;border-radius:16px;background:#fffbe8;display:flex;align-items:center;justify-content:center;font-size:50px;line-height:1}
+.wkc.trail{background:#ffe9a8}
+.wkp{display:grid;grid-template-columns:repeat(3,84px);grid-template-rows:repeat(3,84px);gap:6px}
+.wkb{font-size:40px;background:#fff;border:5px solid var(--ink);border-radius:20px;box-shadow:0 6px 0 var(--ink)}
+.wkb:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+
+/* take away by crossing out */
+.crw{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:1000px;background:#fff;border:5px solid var(--ink);border-radius:26px;padding:14px 18px}
+.crx{font-size:54px;line-height:1.12;background:none;border:0;position:relative;padding:0 3px;transition:transform .12s}
+.crx:hover{transform:scale(1.12)}
+.crx.x{opacity:.45}
+.crx.x::after{content:"";position:absolute;left:4%;right:4%;top:46%;height:8px;background:var(--no);border-radius:4px;transform:rotate(-45deg)}
+.crw.no{animation:shake .35s}
+.crs{font-size:56px;font-weight:800;line-height:1.1}.crs b{color:var(--accent)}
+
+/* pictograms, block graphs, clocks */
+.pgw{display:flex;gap:16px;align-items:flex-end;background:#fff;border:5px solid var(--ink);border-radius:24px;padding:12px 20px}
+.pgw.no{animation:shake .35s}
+.pgc{display:flex;flex-direction:column;align-items:center;gap:4px;width:150px}
+.pgs{display:flex;flex-direction:column-reverse;align-items:center;height:268px;width:100%;border-bottom:5px solid var(--ink);font-size:29px;line-height:1.1}
+.pgs i{font-style:normal;animation:cardin .25s both}
+.pgs.blk i{width:76px;height:27px;border:3px solid var(--ink);border-radius:5px;margin-top:3px;background:var(--bc,#2f8fe6)}
+.pgl{font-size:25px;font-weight:800;line-height:1.1;text-align:center}
+.pgb{display:flex;gap:6px}
+.pgb button{width:56px;height:44px;font-size:30px;line-height:1;font-weight:800;background:#fff;border:4px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink)}
+.pgb button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.ckw{position:relative;width:340px;height:340px;flex:none}
+.ckw.no{animation:shake .35s}
+.ckw svg{position:absolute;inset:0}
+.ckn{position:absolute;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:#fff;border:3px solid #c8cfe0;font-size:26px;font-weight:800;line-height:1;transition:transform .12s}
+.ckn:hover{transform:scale(1.15)}
+.ckn.sel{background:var(--sun);border-color:var(--ink)}
+.ckrow{display:flex;align-items:center;gap:40px}
+.ckside{display:flex;flex-direction:column;gap:14px;align-items:center}
+.ckm{font-size:34px;font-weight:800;background:#fff;border:5px solid var(--ink);border-radius:20px;box-shadow:0 6px 0 var(--ink);padding:6px 26px;min-width:230px}
+.ckm.sel{background:var(--sun)}
+.ckt{font-size:44px;font-weight:800;color:var(--accent);min-height:54px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bar"><span class="unit"></span><span id="partLbl"></span><span id="refs"></span>
+    <span id="stars">⭐ 0</span><button class="ib" id="mapB" aria-label="Map">🗺️</button><button class="ib" id="muteB" aria-label="Sound">🔊</button><button class="ib" id="fsB" aria-label="Full screen">⛶</button></div>
+  <div id="slides"></div>
+  <svg id="pip" viewBox="0 0 120 170" aria-hidden="true"><rect x="30" y="8" width="60" height="26" rx="10" fill="#ff8fb8"/><rect x="30" y="30" width="60" height="12" fill="#c9d2e3"/><rect x="30" y="40" width="60" height="80" fill="#ffc93c"/><path d="M30 120h60l-30 44z" fill="#f3d2a2"/><path d="M50 148h20l-10 16z" fill="#23314f"/><g class="eyes"><circle cx="48" cy="72" r="7" fill="#23314f"/><circle cx="72" cy="72" r="7" fill="#23314f"/></g><circle cx="38" cy="88" r="6" fill="#ff8fb8" opacity=".7"/><circle cx="82" cy="88" r="6" fill="#ff8fb8" opacity=".7"/><path d="M46 92q14 14 28 0" stroke="#23314f" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+  <div id="bub"></div>
+  <div id="nav"><button class="navb" id="prev" aria-label="Previous">‹</button><div id="pbar"><div id="pfill"></div><span id="pbus">🚌</span></div><span id="pnum"></span><button class="navb" id="next" aria-label="Next">›</button></div>
+</div>
+<script>
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const rnd=(a,b)=>a+Math.random()*(b-a),wait=ms=>new Promise(r=>setTimeout(r,ms));
+let MUTE=false,K=1,TOK=0,NAME='',VOICE=null,AC=null,cur=0;
+function tone(f,d=.12,type='sine',v=.14,t=0){if(MUTE)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),T=AC.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,T);g.gain.exponentialRampToValueAtTime(.001,T+d);o.connect(g).connect(AC.destination);o.start(T);o.stop(T+d)}catch(e){}}
+const sfx={ok(){tone(660,.1);tone(880,.1,'sine',.14,.1);tone(1320,.22,'sine',.14,.2)},no(){tone(190,.22,'square',.07)},pop(){tone(950,.07,'triangle',.2);tone(400,.1,'triangle',.1,.05)},tap(){tone(520,.05,'triangle',.1)},
+  win(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.28,'triangle',.14,i*.11))},choo(){tone(700,.35,'square',.05);tone(700,.5,'square',.05,.45)},tick(){tone(1200,.03,'square',.04)}};
+function pickVoice(){try{const v=speechSynthesis.getVoices();VOICE=v.find(x=>/en[-_]US/i.test(x.lang)&&/female|zira|aria|jenny|samantha|google/i.test(x.name))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+const plain=t=>t.replace(/<[^>]+>/g,' ').replace(/[^\x20-\x7E]/g,' ').replace(/\s+/g,' ').trim();
+const FIX=[[/\bread(s?)\b/gi,'reed$1'],[/\bbaa\b/gi,'bah'],[/\bsatay\b/gi,'sahtay']];/* read: force present-tense pronunciation; baa: the voices spell it out letter by letter */
+/* letter names spelled out, so the voice never reads "c." or "v." as an abbreviation */
+/* a and r are sent as the bare capital letter: the spelled-out forms "ay" and "ar" were read wrongly */
+const LN={a:'A',b:'bee',c:'see',d:'dee',e:'ee',f:'eff',g:'jee',h:'aitch',i:'eye',j:'jay',k:'kay',l:'el',m:'em',n:'en',o:'oh',p:'pee',q:'cue',r:'R',s:'ess',t:'tee',u:'you',v:'vee',w:'double you',x:'ex',y:'why',z:'zed'};
+const NW=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+const COLS={red:'#e5484d',green:'#2fb36b',blue:'#2f8fe6',yellow:'#ffc93c',orange:'#ff7a3d',purple:'#9b6bf2',pink:'#ff8fc7',white:'#ffffff',black:'#23314f'};
+const LA={};
+/* A single letter plays its recorded clip (same on every device); the device voice is only a fallback. */
+let CLIP=null;
+/* The recorded voice. The app that shows this unit may hand it a pack of clips (window.VA: {key: mp3 in base64}); a
+   phrase found there is played instead of the device voice. The key is the phrase in lower case, letters and digits
+   only, so a chant line that arrives without its spaces still finds its clip. With no pack (the unit opened on its
+   own, or the pack not downloaded yet) everything is spoken by the device as before. */
+const VK=t=>t.toLowerCase().replace(/[^a-z0-9]/g,'');
+function clipFor(t){const P=window.VA;if(!P)return null;let c=P[VK(t)];if(!c&&NAME)c=P[VK(t.replace(', '+NAME,''))];return c?'data:audio/mpeg;base64,'+c:null}
+/* a letter's sound (s = sss, not its name 'ess'), for the alphabet slide: the pack may carry it under '~' + the letter;
+   without it the letter's recorded name is said, as before */
+function sound(l){const P=window.VA,c=P&&P['~'+l];if(!c)return speak(l);VSEQ++;if(MUTE)return wait(300);return playClip('data:audio/mpeg;base64,'+c,6000)}
+function playClip(src,max){return new Promise(res=>{let d=false;const fin=()=>{if(!d){d=true;res()}};try{if(CLIP)CLIP.pause();try{speechSynthesis.cancel()}catch(x){}const a=new Audio(src);CLIP=a;a.onended=fin;a.onerror=fin;const p=a.play();if(p&&p.catch)p.catch(fin);setTimeout(fin,max||2500)}catch(e){fin()}})}
+/* A phrase with no clip of its own (the dice board's "Three. Now we are on twelve.") is played as its sentences'
+   clips in a row, when each sentence has one. VSEQ stops such a row when something newer starts speaking. */
+let VSEQ=0;
+function clipRow(t){if(!window.VA)return null;const ps=t.match(/[^.!?]+[.!?]+/g);if(!ps||ps.length<2||ps.join('').length!==t.length)return null;const cs=ps.map(p=>clipFor(p.trim()));return cs.every(Boolean)?cs:null}
+function speak(t,rate=.8){t=plain(t);const my=++VSEQ;{const vc=clipFor(t);if(vc){if(MUTE)return wait(300);return playClip(vc,15000)}const row=clipRow(t);if(row){if(MUTE)return wait(300);return row.reduce((p,c)=>p.then(()=>my===VSEQ?playClip(c,15000):null),Promise.resolve())}}if(/^[A-Za-z]$/.test(t)){const k=t.toLowerCase();if(MUTE)return wait(300);if(typeof LA!=='undefined'&&LA[k])return playClip(LA[k]);t=LN[k]}FIX.forEach(([a,b])=>t=t.replace(a,b));return new Promise(res=>{let d=false;const fin=()=>{if(!d){d=true;res()}};const est=t.split(' ').length*430+400;
+  try{if(MUTE||!('speechSynthesis'in window))return setTimeout(fin,est);speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=rate;if(VOICE)u.voice=VOICE;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);setTimeout(fin,est*1.6+1200)}catch(e){setTimeout(fin,est)}})}
+const say=t=>{speak(t)};
+let stars=0;const won=new Set();
+function star(key){if(won.has(key))return;won.add(key);stars++;const s=$('#stars');s.textContent='⭐ '+stars;s.classList.add('pop');setTimeout(()=>s.classList.remove('pop'),300)}
+function pip(c){const p=$('#pip');p.classList.remove('yay','oops');void p.getBBox();p.classList.add(c);setTimeout(()=>p.classList.remove(c),750)}
+const good=()=>{sfx.ok();pip('yay')},bad=()=>{sfx.no();pip('oops')};
+const gap='<span class="gap">?</span>';
+const E=(e,a='bob',z=120,x='')=>`<i class="e a-${a}" style="font-size:${z}px;${x}">${e}</i>`;
+const CNT=z=>`<span class="cnt" style="font-size:${z}px"><i>1</i><i>2</i><i>3</i></span>`;
+const SING=z=>`<span class="sing e a-pulse" style="font-size:${z}px">🎤<i>🎵</i><i>🎶</i></span>`;
+const row=h=>`<span class="row">${h}</span>`;
+const mk=(p,right,wrongs,full)=>{const o=shuffle([right,...wrongs]);return{p,o,a:o.indexOf(right),full:full||right}};
+const who=()=>/^[A-Za-z]/.test(NAME)?NAME:'Sara';
+/* maths pictures: TF = ten frame with n counters (n>10 gives two frames), GRP = n things in rows of five,
+   TBX = a box of ten things and some extras, NPIC = a numeral beside a picture, near = n with two close wrong answers */
+const TF1=(n,z)=>`<span class="tf" style="--z:${z}px">${[...Array(10)].map((_,k)=>`<i class="tfc${k<n?' on':''}"></i>`).join('')}</span>`;
+const TF=(n,z=44)=>n>10?`<span class="tfs" style="display:inline-flex;gap:${z/3}px">${TF1(10,z)}${TF1(n-10,z)}</span>`:TF1(n,z);
+const GRP=(e,n,z=44)=>`<span class="grp" style="font-size:${z}px;--n:${Math.min(5,Math.max(1,n))}">${`<i>${e}</i>`.repeat(n)}</span>`;
+const TBX=(e,x=0,z=40)=>`<span class="tbx" style="font-size:${z}px"><span class="ten">${`<i>${e}</i>`.repeat(10)}</span>${x?`<span style="grid-template-columns:repeat(${Math.min(5,x)},1.4em)">${`<i>${e}</i>`.repeat(x)}</span>`:''}</span>`;
+const NPIC=(n,pic)=>`<span class="npic"><b>${n}</b>${pic||''}</span>`;
+/* dot patterns for telling a number without counting: DICE(n) one dice face (1-6), DOM(a,b) a domino,
+   PAT(n,v) n dots in one of three layouts (v = 0, 1 or 2), all sized by z and coloured by col */
+const PIPS=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+const DICE=(n,z=120,col)=>`<span class="dice" style="--z:${z}px${col?';--pc:'+col:''}">${[...Array(9)].map((_,k)=>`<i${PIPS[n].includes(k)?' class="on"':''}></i>`).join('')}</span>`;
+const DOM=(a,b,z=100,col)=>`<span class="dom">${DICE(a,z,col)}${DICE(b,z,col)}</span>`;
+const PATS={1:[[1]],2:[[2],[1,1]],3:[[3],[1,2],[2,1]],4:[[2,2],[1,2,1],[4]],5:[[2,1,2],[3,2],[1,3,1]],6:[[3,3],[1,2,3],[2,2,2]],7:[[3,1,3],[4,3],[2,3,2]],8:[[4,4],[3,2,3],[2,2,2,2]],9:[[3,3,3],[4,5],[2,3,4]],10:[[5,5],[1,2,3,4],[3,4,3]]};
+const PAT=(n,v=0,z=34,col)=>`<span class="pat" style="--z:${z}px${col?';--pc:'+col:''}">${PATS[n][v%PATS[n].length].map(r=>`<span>${'<i></i>'.repeat(r)}</span>`).join('')}</span>`;
+const near=(n,lo=0,hi=10,k=2)=>shuffle([n,...shuffle([-3,-2,-1,1,2,3].map(d=>n+d).filter(v=>v>=lo&&v<=hi)).slice(0,k)]);
+function progress(n,i){const pg=el('div','prog');for(let k=0;k<n;k++)pg.append(el('i',k<i?'d':k===i?'c':''));return pg}
+const OR=['','1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th'],OW=['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth'];
+const LINE=(items,o={})=>{const hs=[].concat(o.hi??[]);return `<span class="ln${items.length>7?' many':''}" style="--z:${o.z||84}px">${o.l?`<em class="lnend">${o.l}</em>`:''}${items.map((it,k)=>{const [e,lb]=Array.isArray(it)?it:[it];return `<span class="lni${hs.includes(k)?' hi':''}"><i>${e}</i>${lb?`<small>${lb}</small>`:''}</span>`}).join('')}${o.r?`<em class="lnend">${o.r}</em>`:''}</span>`};
+const PAIRS=(e,n,z=44)=>`<span class="prs" style="--z:${z}px">${`<span><i>${e}</i><i>${e}</i></span>`.repeat(n>>1)}${n%2?`<span class="one"><i>${e}</i></span>`:''}</span>`;
+const SEQ=list=>`<span class="seq">${list.map(v=>typeof v==='number'?`<b>${v}</b>`:`<b class="q">${v}</b>`).join('')}</span>`;
+const BOND=(whole,parts,sm)=>{const d=sm?84:112,g=14,H=parts.length*d+(parts.length-1)*g;return `<span class="bond${sm?' sm':''}"><b class="w">${whole}</b><svg width="70" height="${H}">${parts.map((_,k)=>`<line x1="0" y1="${H/2}" x2="70" y2="${d/2+k*(d+g)}" stroke="#23314f" stroke-width="5" stroke-linecap="round"/>`).join('')}</svg><span class="ps">${parts.map(v=>`<b>${v}</b>`).join('')}</span></span>`};
+const SHC={red:'#e5484d',blue:'#2f8fe6',green:'#2fb36b',yellow:'#ffc93c',orange:'#ff7a3d',purple:'#9b6bf2',pink:'#ff8fc7',teal:'#12a0b5'};
+const shmix=(hex,t)=>{const n=parseInt(hex.slice(1),16);return 'rgb('+[n>>16,n>>8&255,n&255].map(v=>Math.round(t>0?v+(255-v)*t:v*(1+t)))+')'};
+const SHP=(k,c)=>{const f=SHC[c]||c,l=shmix(f,.45),d=shmix(f,-.28),s='stroke="#23314f" stroke-width="3" stroke-linejoin="round"',box=(a,b,c2)=>`<polygon points="${a}" fill="${f}" ${s}/><polygon points="${b}" fill="${l}" ${s}/><polygon points="${c2}" fill="${d}" ${s}/>`;
+  return ({
+  square:`<rect x="14" y="14" width="72" height="72" fill="${f}" ${s}/>`,
+  rect:`<rect x="6" y="26" width="88" height="48" fill="${f}" ${s}/>`,
+  tall:`<rect x="30" y="6" width="40" height="88" fill="${f}" ${s}/>`,
+  thin:`<rect x="4" y="38" width="92" height="24" fill="${f}" ${s}/>`,
+  tri:`<polygon points="50,10 92,88 8,88" fill="${f}" ${s}/>`,
+  rtri:`<polygon points="14,12 14,88 90,88" fill="${f}" ${s}/>`,
+  wtri:`<polygon points="6,72 94,72 30,30" fill="${f}" ${s}/>`,
+  circle:`<circle cx="50" cy="50" r="40" fill="${f}" ${s}/>`,
+  oval:`<ellipse cx="50" cy="50" rx="44" ry="26" fill="${f}" ${s}/>`,
+  hex:`<polygon points="26,10 74,10 96,50 74,90 26,90 4,50" fill="${f}" ${s}/>`,
+  opentri:`<polyline points="34,40 50,10 92,88 8,88 22,62" fill="none" stroke="${f}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>`,
+  cube:box('12,34 62,34 62,88 12,88','12,34 36,12 86,12 62,34','62,34 86,12 86,66 62,88'),
+  cuboid:box('4,46 70,46 70,84 4,84','4,46 26,26 92,26 70,46','70,46 92,26 92,64 70,84'),
+  tallbox:box('24,28 60,28 60,94 24,94','24,28 40,12 76,12 60,28','60,28 76,12 76,78 60,94'),
+  sphere:`<circle cx="50" cy="50" r="40" fill="${f}" ${s}/><ellipse cx="36" cy="33" rx="14" ry="8" fill="${l}" transform="rotate(-30 36 33)"/><path d="M13,60 Q50,82 87,60" fill="none" stroke="${d}" stroke-width="3" stroke-linecap="round"/>`,
+  cyl:`<path d="M22,24 V78 A28,10 0 0 0 78,78 V24" fill="${f}" ${s}/><ellipse cx="50" cy="24" rx="28" ry="10" fill="${l}" ${s}/>`,
+  flatcyl:`<path d="M10,44 V68 A40,13 0 0 0 90,68 V44" fill="${f}" ${s}/><ellipse cx="50" cy="44" rx="40" ry="13" fill="${l}" ${s}/>`
+  })[k]||''};
+const SH=(k,c='blue',z=100,rot=0)=>`<svg class="sh" width="${z}" height="${z}" viewBox="0 0 100 100"${rot?` style="transform:rotate(${rot}deg)"`:''}>${SHP(k,c)}</svg>`;
+const PIC=(list,w=400,ht=300)=>`<svg class="sh" width="${w}" height="${ht}" viewBox="0 0 ${w} ${ht}">${list.map(([k,c,x,y,z=60,rot=0])=>`<g transform="translate(${x} ${y}) rotate(${rot} ${z/2} ${z/2}) scale(${z/100})">${SHP(k,c)}</g>`).join('')}</svg>`;
+const SCN=(list,w=520,ht=300,bg='')=>`<span class="scn" style="width:${w}px;height:${ht}px;${bg}">${list.map(([e,x,y,z=70,st=''])=>`<i style="left:${x}px;top:${y}px;font-size:${z}px;${st}">${e}</i>`).join('')}</span>`;
+const TINY=(html,k=.5,ht=100,w)=>`<span style="display:inline-block;height:${ht}px${w?`;width:${w}px`:''}"><span style="display:inline-block;transform:scale(${k});transform-origin:top ${w?'left':'center'}">${html}</span></span>`;
+const CLOCK=(hr,mn=0,z=200,nums=1)=>{const ha=(hr%12)*30+mn/2,ma=mn*6;return `<svg class="sh" width="${z}" height="${z}" viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="#fff7d6" stroke="#23314f" stroke-width="6"/>${nums?[...Array(12)].map((_,k)=>{const a=(k+1)*30*Math.PI/180;return `<text x="${100+74*Math.sin(a)}" y="${100-74*Math.cos(a)+8}" text-anchor="middle" font-size="22" font-weight="800" fill="#23314f" font-family="inherit">${k+1}</text>`}).join(''):''}<line x1="100" y1="100" x2="100" y2="38" stroke="#e5484d" stroke-width="5" stroke-linecap="round" transform="rotate(${ma} 100 100)"/><line x1="100" y1="100" x2="100" y2="60" stroke="#23314f" stroke-width="9" stroke-linecap="round" transform="rotate(${ha} 100 100)"/><circle cx="100" cy="100" r="7" fill="#23314f"/></svg>`};
+const TIMEW=(hr,half)=>half?`half past ${hr}`:`${hr} o'clock`;
+function finish(box,again){box.innerHTML='';box.append(el('div','done','🎉 Well done!<small>أحسنتِ! اضغطي السهم الأخضر للمتابعة</small>'));const b=el('button','again','↻ Again');b.onclick=again;box.append(b);sfx.win();pip('yay');$('#next').classList.add('hint')}
+function amb(node,items,n=14){const a=el('div','amb');for(let k=0;k<n;k++){const i=el('i','',items[k%items.length]);i.style.left=rnd(0,1540)+'px';i.style.fontSize=rnd(34,76)+'px';i.style.animationDuration=rnd(9,20)+'s';i.style.animationDelay=-rnd(0,20)+'s';i.style.color=['#ff7a3d','#e8479b','#2f8fe6','#2fb36b'][k%4];a.append(i)}node.prepend(a)}
+
+/* ---------- content ---------- */
+const LW={a:['apple','🍎'],b:['ball','⚽'],c:['cat','🐱'],d:['dog','🐶'],e:['egg','🥚'],f:['fish','🐟'],g:['goat','🐐'],h:['hat','🎩'],i:['ink','✒️'],j:['juice','🧃'],k:['kite','🪁'],l:['lion','🦁'],m:['moon','🌙'],n:['nose','👃'],o:['orange','🍊'],p:['pen','🖊️'],q:['queen','👑'],r:['rabbit','🐰'],s:['sun','☀️'],t:['tree','🌳'],u:['umbrella','☂️'],v:['van','🚐'],w:['water','💧'],x:['box','📦'],y:['yo-yo','🪀'],z:['zebra','🦓']};
+const capQ=l=>{const U=l.toUpperCase(),o=shuffle([U,...shuffle('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter(x=>x!==U)).slice(0,3)]);return{p:`<span style="font-size:150px;line-height:1;color:var(--c)" class="e a-bob">${l}</span>`,o,a:o.indexOf(U),full:l}};
+/* Maths is Fun (Rayhan Math Book) — Grade 1, Unit 1 = book Chapter 1 "Numbers 0 to 20".
+   Lesson A count, read and write 0-20 (parts a, b, c) · Lesson B patterns without counting (part d) ·
+   Lesson C estimate and check (part e) · review (part f). Student's Book pages 1-17, Activity Book pages 1-10.
+   Concept, vocabulary and exercise types follow the book; every story, example, object and picture here is our own.
+   Helpers from the engine: E, CNT, row, mk, gap, who, shuffle, NW, TF, GRP, TBX, NPIC, DICE, DOM, PAT, near. */
+const UNIT={pill:'Unit 1 · Numbers to 20',word:'Numbers',icon:'🔢',tag:'Maths is Fun · Grade 1 · Unit 1',hello:"Let's count!",mapTitle:'Our <em>counting trip</em>',
+  doneAr:'ممتاز! أنتِ نجمة الأعداد حتى 20',
+  parts:{a:['🖐️','A · 0 to 10','الأعداد من 0 إلى 10'],b:['🖍️','A · 11 to 20','الأعداد من 11 إلى 20'],c:['🎯','A · Practise','تمارين الدرس الأول'],
+         d:['🎲','B · Patterns','العدد من شكله دون عدّ'],e:['🧺','C · Estimate','التقدير ثم التحقق'],f:['🏁','Review','مراجعة الوحدة']}};
+const AR=['صفر','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة','أحد عشر','اثنا عشر','ثلاثة عشر','أربعة عشر','خمسة عشر','ستة عشر','سبعة عشر','ثمانية عشر','تسعة عشر','عشرون'];
+const SM=t=>`<span style="flex-basis:100%;font-size:46px">${t}</span>`;
+const BIG=(n,z=200)=>`<b class="e a-pulse" style="font-size:${z}px;line-height:1;color:var(--accent)">${n}</b>`;
+const numCard=n=>[NPIC(n,TF(n,20)),NW[n],AR[n]];
+const teenCard=n=>[TBX('🖍️',n-10,16),`<span style="font-size:32px">${n} · ${NW[n]}</span>`,AR[n],NW[n]];
+const pick=(list,k)=>shuffle(list).slice(0,k);
+const range=(a,b)=>[...Array(b-a+1)].map((_,k)=>a+k);
+const listenQ=(a,b,k)=>()=>pick(range(a,b),k).map(n=>{const o=near(n,a,b);return{say:NW[n],o,a:o.indexOf(n)}});
+const S=[
+ {type:'title',ar:'اكتبي اسمكِ بالإنجليزية ثم اضغطي الزر البرتقالي'},
+ {type:'map',ar:'اختاري المحطة التي تريدين زيارتها، أو تابعي بالسهم'},
+
+ /* ===== Part a: 0 to 10 (Student's Book 1-4) ===== */
+ {part:'a',type:'story',title:"Sami's <em>balloons</em>",ar:'استمعي للقصة وعُدّي مع سامي، ثم اضغطي ▶',amb:['🎈','☁️','🐦'],ref:['1–2',null,'sb'],pages:[
+   [E('👦','bob',170)+E('🎈','swing',110)+E('🎈','swing',110,'animation-delay:-.4s')+E('🎈','swing',110,'animation-delay:-.8s'),'Sami has three balloons.'],
+   [E('👦','bob',160)+CNT(130),'Count with Sami: one, two, three!'],
+   [E('👦','bob',160)+E('🎈','swing',110)+E('🎈','swing',110,'animation-delay:-.4s')+E('🎈','fly',90,'margin-left:120px'),'Whoosh! One balloon flies away.'],
+   [E('👦','bob',170)+E('🎈','swing',110)+E('🎈','swing',110,'animation-delay:-.4s')+BIG(2,150),'Now Sami has two balloons.'],
+   [E('💨','walk',110)+E('👦','bob',160)+E('🎈','fly',90,'margin-left:110px')+E('🎈','fly',90,'animation-delay:-1.5s'),'Oh no! Two more fly away.'],
+   [E('👦','bob',180)+E('😮','pulse',100)+BIG(0,170),'Now Sami has zero balloons.'],
+   [BIG(0,220)+E('🤷','bob',150),'Zero means there is nothing to count.'],
+   [E('👧','bob',160)+GRP('🎈',10,78)+E('👦','dance',160),'Lulu gives Sami ten new balloons. Hooray!']]},
+ {part:'a',type:'cards',title:'Numbers <em>0 to 5</em>',ar:'اضغطي على كل بطاقة لتسمعي اسم العدد وتشاهدي إطار العشرة',amb:['0','1','2','3','4','5'],ref:['3',null,'sb'],cols:3,
+   items:range(0,5).map(numCard)},
+ {part:'a',type:'tapcount',hi:10,title:'Tap and <em>count</em>',ar:'المسي كل شيء مرة واحدة وعُدّي بصوت عالٍ، ثم اختاري العدد',amb:['⭐','✨'],ref:['3','1','both'],qs:[
+   {e:'🍌',n:3,one:'banana',many:'bananas'},{e:'🌙',n:1,one:'moon',many:'moons'},{e:'🐟',n:5,one:'fish',many:'fish'},
+   {e:'🎈',n:0,one:'balloon',many:'balloons'},{e:'⭐',n:2,one:'star',many:'stars'},{e:'🐞',n:4,one:'ladybird',many:'ladybirds'}]},
+ {part:'a',type:'cards',title:'Numbers <em>6 to 10</em>',ar:'اضغطي على كل بطاقة لتسمعي اسم العدد',amb:['6','7','8','9','10'],ref:['4',null,'sb'],
+   items:range(6,10).map(numCard)},
+ {part:'a',type:'tapcount',hi:10,title:'Count <em>more</em>',ar:'عُدّي باللمس حتى آخر واحد، ثم اختاري العدد الصحيح',amb:['🌸','🍓'],ref:['4','1','both'],qs:[
+   {e:'🐢',n:6,one:'turtle',many:'turtles'},{e:'🍓',n:8,one:'strawberry',many:'strawberries'},{e:'🦆',n:10,one:'duck',many:'ducks'},
+   {e:'🌸',n:7,one:'flower',many:'flowers'},{e:'🐝',n:9,one:'bee',many:'bees'}]},
+ {part:'a',type:'tenframe',title:'Fill the <em>ten frame</em>',ar:'ضعي العدد المطلوب من الأقراص في إطار العشرة ثم اضغطي ✔',tip:'A <b>ten frame</b> has <b>10</b> boxes.',ref:['3–4',null,'sb'],qs:[4,7,0,10,9]},
+ {part:'a',type:'quiz',title:'Read the <em>ten frame</em>',ar:'كم قرصًا في الإطار؟ اختاري العدد',amb:['🔴','🟡'],ref:['3–4',null,'sb'],
+   qs:()=>pick(range(0,10),6).map(n=>{const o=near(n,0,10);return{p:TF(n,64),o,a:o.indexOf(n),full:NW[n]}})},
+ {part:'a',type:'balloons',title:'Listen and <em>pop</em>',ar:'استمعي لاسم العدد ثم فرقعي البالون الصحيح',amb:['🎈'],ref:['3–4',null,'sb'],qs:listenQ(0,10,6)},
+ {part:'a',type:'ink',title:'Write the <em>numbers</em>',ar:'تتبّعي الأعداد بإصبعكِ أو بالفأرة ثم اضغطي ✔',ref:['3–4','1','both'],items:[{guide:'0 1 2 3'},{guide:'4 5 6 7'},{guide:'8 9 10'}]},
+ {part:'a',type:'match',title:'Match <em>word</em> and <em>number</em>',ar:'اضغطي على الكلمة ثم على العدد الذي يطابقها',ref:['3–4','1','both'],
+   pairs:[['zero','0'],['three','3'],['six','6'],['eight','8'],['ten','10']]},
+ {part:'a',type:'match',title:'Match <em>picture</em> and <em>number</em>',ar:'عُدّي الصورة ثم صِليها بعددها',ref:['3–4','1','both'],
+   pairs:[[GRP('🍓',2,34),'2','two'],[GRP('🍓',5,34),'5','five'],[GRP('🍓',7,34),'7','seven'],[GRP('🍓',9,34),'9','nine'],[GRP('🍓',4,34),'4','four']]},
+ {part:'a',type:'numline',lo:0,hi:10,title:'The <em>number line</em>',ar:'ساعدي الضفدع: اقفزي إلى العدد المطلوب، أو اختاري العدد الناقص',amb:['🪷','🌿'],ref:['3–4',null,'sb'],
+   qs:[{find:6},{miss:4},{find:9},{miss:7},{find:0},{miss:10}]},
+ {part:'a',type:'train',title:'Number <em>train</em>',ar:'رتّبي العربات من الأصغر إلى الأكبر',amb:['🚂','☁️'],ref:['3–4',null,'sb'],qs:['0 1 2 3 4 5','6 7 8 9 10']},
+
+ /* ===== Part b: 11 to 20 (Student's Book 5-6) ===== */
+ {part:'b',type:'story',title:'Ten and <em>some more</em>',ar:'استمعي: نعدّ عشرة أولًا، ثم نكمل العدّ بعدها',amb:['🖍️','✨'],ref:['5',null,'sb'],pages:[
+   [E('🧒','bob',170)+TBX('🖍️',0,62),'Hana has a box of ten crayons.'],
+   [E('🧒','bob',150)+TBX('🖍️',1,62)+BIG(11,150),'She finds one more. Ten and one is eleven!'],
+   [E('🧒','bob',150)+TBX('🖍️',2,62)+BIG(12,150),'Two more? Ten and two is twelve!'],
+   [E('🧒','dance',150)+TBX('🖍️',3,62)+BIG(13,150),'Start at ten, then count on: 11, 12, 13!'],
+   [TBX('🖍️',0,56)+TBX('🖍️',0,56)+BIG(20,150),'Ten and ten is twenty. Two full boxes!']]},
+ {part:'b',type:'cards',title:'Numbers <em>11 to 15</em>',ar:'اضغطي على كل بطاقة: علبة العشرة ثم الزيادة',amb:['11','12','13','14','15'],ref:['5',null,'sb'],items:range(11,15).map(teenCard)},
+ {part:'b',type:'cards',title:'Numbers <em>16 to 20</em>',ar:'اضغطي على كل بطاقة لتسمعي اسم العدد',amb:['16','17','18','19','20'],ref:['6',null,'sb'],items:range(16,20).map(teenCard)},
+ {part:'b',type:'tapcount',lo:10,hi:20,title:'Count on <em>from 10</em>',ar:'العلبة فيها عشرة. أكملي العدّ باللمس: 11، 12، …',tip:'First count <b>10</b>.<br>Then count on!',ref:['5–6','1','both'],qs:[
+   {e:'🍪',n:12,one:'cookie',many:'cookies',ten:1},{e:'🐠',n:15,one:'fish',many:'fish',ten:1},{e:'🥕',n:11,one:'carrot',many:'carrots',ten:1},
+   {e:'🌼',n:18,one:'flower',many:'flowers',ten:1},{e:'🚀',n:20,one:'rocket',many:'rockets',ten:1}]},
+ {part:'b',type:'tenframe',title:'Two <em>ten frames</em>',ar:'الإطار الأول ممتلئ بعشرة. أضيفي الأقراص حتى تصلي إلى العدد',ref:['5–6',null,'sb'],
+   qs:[11,14,17,20,13].map(n=>({n,pre:10,p:`Ten are ready. Make <b>${n}</b>`,say:`Ten are ready. Make ${NW[n]}.`}))},
+ {part:'b',type:'balloons',title:'Listen and <em>pop</em>',ar:'استمعي لاسم العدد ثم فرقعي البالون الصحيح',amb:['🎈'],ref:['5–6',null,'sb'],qs:listenQ(11,20,6)},
+ {part:'b',type:'ink',title:'Write <em>11 to 20</em>',ar:'تتبّعي الأعداد ثم اضغطي ✔',ref:['5–6','1','both'],items:[{guide:'11 12 13'},{guide:'14 15 16'},{guide:'17 18'},{guide:'19 20'}]},
+ {part:'b',type:'match',title:'Match <em>word</em> and <em>number</em>',ar:'اضغطي على الكلمة ثم على العدد الذي يطابقها',ref:['5–6','1','both'],
+   pairs:[['eleven','11'],['twelve','12'],['fifteen','15'],['eighteen','18'],['twenty','20']]},
+ {part:'b',type:'match',title:'Match <em>frames</em> and <em>number</em>',ar:'إطار ممتلئ بعشرة وزيادة: صِلي كل صورة بعددها',ref:['5–6','1','both'],
+   pairs:[13,14,16,17,19].map(n=>[TF(n,17),String(n),NW[n]])},
+ {part:'b',type:'train',title:'Count on <em>train</em>',ar:'رتّبي العربات من الأصغر إلى الأكبر',amb:['🚂','☁️'],ref:['5–6',null,'sb'],qs:['11 12 13 14 15','16 17 18 19 20']},
+
+ /* ===== Part c: practise (Student's Book 7-8, Activity Book 1-3) ===== */
+ {part:'c',type:'tapcount',lo:0,hi:10,title:'At the <em>pond</em>',ar:'عُدّي نوعًا واحدًا فقط في كل مرة. انتبهي: قد يكون الجواب صفرًا!',ref:['7','2','both'],qs:[
+   {e:'🦆',n:6,one:'duck',many:'ducks',mix:[['🐸',4],['🐢',3],['🦋',5]]},{e:'🐸',n:4,one:'frog',many:'frogs',mix:[['🦆',6],['🐢',3],['🦋',5]]},
+   {e:'🐘',n:0,one:'elephant',many:'elephants',mix:[['🦆',6],['🐸',4],['🐢',3],['🦋',5]]},
+   {e:'🦋',n:5,one:'butterfly',many:'butterflies',mix:[['🦆',6],['🐸',4],['🐢',3]]},{e:'🐢',n:3,one:'turtle',many:'turtles',mix:[['🦆',6],['🐸',4],['🦋',5]]}]},
+ {part:'c',type:'tapcount',lo:10,hi:20,title:'Count them <em>all</em>',ar:'عدد كبير! المسي كل واحد مرة واحدة حتى لا تنسي شيئًا',amb:['✨'],ref:['7','1','both'],qs:[
+   {e:'🐝',n:13,one:'bee',many:'bees'},{e:'🍒',n:16,one:'cherry',many:'cherries'},{e:'🐠',n:19,one:'fish',many:'fish'}]},
+ {part:'c',type:'train',spell:1,title:'Spell the <em>number word</em>',ar:'رتّبي الحروف لتكتبي اسم العدد',ref:['7','2','both'],
+   qs:['z e r o','f i v e','e i g h t','e l e v e n','t w e l v e','t w e n t y'],pics:['0','5','8','11','12','20']},
+ {part:'c',type:'basket',title:'Drag and <em>count</em>',ar:'اسحبي العدد المطلوب إلى الداخل (أو اضغطي على الشيء لينتقل)، ثم اضغطي ✔',ref:['8',null,'sb'],qs:[
+   {e:'🐑',n:4,one:'sheep',many:'sheep',into:'farm',zone:'🏡'},{e:'🍋',n:7,one:'lemon',many:'lemons'},{e:'🥚',n:9,one:'egg',many:'eggs'}]},
+ {part:'c',type:'numline',lo:0,hi:20,title:'Count on with <em>the frog</em>',ar:'ابدئي من العدد الأول واقفزي عددًا عددًا حتى تصلي إلى الهدف',ref:['8',null,'sb'],
+   qs:[{on:[5,9]},{on:[8,14]},{on:[12,20]}]},
+ {part:'c',type:'tenframe',title:'How many <em>more</em>?',ar:'أضيفي الأقراص الحمراء حتى يكتمل العدد المطلوب',ref:[null,'3','ab'],qs:[
+   {n:16,pre:12,two:1,p:'Lulu wants <b>16</b> stars. She has <b>12</b>. Add more!',say:'Lulu wants sixteen stars. She has twelve. Add more!',full:'sixteen stars'},
+   {n:12,pre:9,two:1,p:'Sami wants <b>12</b> shells. He has <b>9</b>. Add more!',say:'Sami wants twelve shells. He has nine. Add more!',full:'twelve shells'},
+   {n:19,pre:15,two:1,p:'Hana wants <b>19</b> beads. She has <b>15</b>. Add more!',say:'Hana wants nineteen beads. She has fifteen. Add more!',full:'nineteen beads'}]},
+ {part:'c',type:'quiz',title:'Number <em>words</em>',ar:'اقرئي العدد ثم اختاري اسمه',amb:['0','7','12','20'],ref:['7','1–2','both'],
+   qs:()=>pick(range(0,20),6).map(n=>{const o=near(n,0,20);return{p:BIG(n,170),o:o.map(v=>NW[v]),a:o.indexOf(n),full:NW[n]}})},
+
+ /* ===== Part d: Lesson B, tell numbers in patterns without counting (Student's Book 9-12, Activity Book 4-6) ===== */
+ {part:'d',type:'story',title:"Kiwi's <em>quick eyes</em>",ar:'استمعي: كيوي يعرف العدد من شكله دون أن يعدّ',amb:['🎲','✨'],ref:['9',null,'sb'],pages:[
+   [E('🦜','bob',160)+DICE(5,170),'Kiwi rolls a dice. How many dots?'],
+   [E('🦜','dance',160)+DICE(5,170)+BIG(5,150),'Kiwi does not count. He just knows: five!'],
+   [DICE(4,150)+PAT(4,1,60)+PAT(4,2,60),'Dots can sit in a square or in a line.'],
+   [PAT(6,0,60)+PAT(6,1,60,'#e8479b')+PAT(6,2,60,'#2fb36b')+BIG(6,150),'They look different, but they are all six.'],
+   [E('👧','bob',150)+TF(7,60)+E('👀','pulse',100),'Look for a pattern. Then you just know!']]},
+ {part:'d',type:'cards',cols:3,title:'Dice <em>patterns</em>',ar:'اضغطي على كل بطاقة واحفظي شكل العدد',amb:['🎲'],ref:['10–11',null,'sb'],items:range(1,6).map(n=>[DICE(n,96),NW[n],AR[n]])},
+ {part:'d',type:'flash',lo:1,hi:6,title:'Quick <em>look</em>',ar:'انظري بسرعة ثم اختاري العدد دون عدّ. زر 👀 يعيد الصورة',ref:['10–11','6','both'],
+   qs:()=>shuffle(range(1,6)).map(n=>({pic:DICE(n,200),n}))},
+ {part:'d',type:'flash',lo:1,hi:10,title:'Dot <em>patterns</em>',ar:'النقاط مرتّبة في نمط. اعرفي العدد من الشكل',tip:'Do not count.<br><b>Look for a pattern!</b>',ref:['10–11','6','both'],
+   qs:()=>pick(range(2,10),7).map(n=>({pic:PAT(n,Math.random()*3|0,46),n}))},
+ {part:'d',type:'flash',lo:1,hi:10,title:'Frames and <em>dominoes</em>',ar:'إطار العشرة وقطع الدومينو: كم العدد؟',ref:['10–11','4','both'],
+   qs:()=>shuffle([...pick(range(1,10),3).map(n=>({pic:TF(n,84),n})),...pick([[1,2],[2,2],[3,2],[3,3],[4,3],[4,4],[5,4],[5,5]],3).map(([a,b])=>({pic:DOM(a,b,130),n:a+b}))])},
+ {part:'d',type:'match',title:'Match the <em>pattern</em>',ar:'صِلي كل نمط بعدده دون أن تعدّي',ref:['10–11','4','both'],
+   pairs:[[DICE(5,76),'5','five'],[DOM(3,1,70),'4','four'],[TF(2,17),'2','two'],[PAT(6,1,22),'6','six'],[PAT(9,0,22),'9','nine']]},
+ {part:'d',type:'pickall',title:'Same number, <em>new look</em>',ar:'اضغطي على كل الصور التي تُظهر العدد المطلوب',ref:['12',null,'sb'],qs:[
+   {n:6,items:[[PAT(6,0,40),6],[PAT(5,0,40),5],[DICE(6,130),6],[PAT(6,1,40),6],[PAT(7,1,40),7]]},
+   {n:4,items:[[DICE(4,130),4],[PAT(4,1,40),4],[DICE(3,130),3],[DOM(2,2,90),4],[PAT(5,2,40),5]]},
+   {n:8,items:[[PAT(8,0,36),8],[TF(8,34),8],[PAT(9,0,36),9],[PAT(8,1,36),8],[TF(7,34),7]]},
+   {n:10,items:[[TF(10,34),10],[PAT(10,0,34),10],[PAT(9,1,34),9],[DOM(5,5,90),10],[PAT(8,2,34),8]]}]},
+ {part:'d',type:'colourby',title:'Colour by <em>number</em>',ar:'اختاري لونًا ثم اضغطي على كل نمط يساوي عدده',ref:[null,'5','ab'],key:[[3,'red'],[5,'blue'],[6,'yellow']],items:[
+   [DICE(3,90),3],[PAT(5,0,30,'#23314f'),5],[DICE(6,90),6],[PAT(3,1,30,'#23314f'),3],[DICE(5,90),5],[PAT(6,1,30,'#23314f'),6],[DOM(2,1,70),3],[PAT(6,2,30,'#23314f'),6]]},
+ {part:'d',type:'tenframe',title:'Show it <em>your way</em>',ar:'ضعي العدد نفسه بترتيب من اختياركِ ثم اضغطي ✔',ref:['12',null,'sb'],qs:[
+   {n:5,p:`Hana shows <b>5</b> like this: ${PAT(5,0,22)} Show 5 your way!`,say:'Hana shows five like this. Show five your way!'},
+   {n:8,p:`Sami shows <b>8</b> like this: ${PAT(8,1,20)} Show 8 your way!`,say:'Sami shows eight like this. Show eight your way!'},
+   {n:6,p:`Lulu shows <b>6</b> like this: ${PAT(6,1,20)} Show 6 your way!`,say:'Lulu shows six like this. Show six your way!'}]},
+ {part:'d',type:'quiz',title:'Who is <em>correct</em>?',ar:'فكّري: هل يمكن أن يظهر العدد نفسه بشكلين مختلفين؟',ref:[null,'6','ab'],qs:[
+   {p:row(`<span>Sami<br>${PAT(5,0,40,'#e8479b')}</span><span>Lulu<br>${PAT(5,1,40)}</span>`)+SM('They both want to show 5. Who is correct?'),o:['Sami','Lulu','Both'],a:2,full:'Both are correct. Five can look different.'},
+   {p:row(PAT(7,0,40)+PAT(7,2,40,'#2fb36b'))+SM('Do they show the same number?'),o:['Yes','No'],a:0,full:'Yes. They both show seven.'},
+   {p:row(PAT(6,0,40)+PAT(8,0,40,'#2fb36b'))+SM('Do they show the same number?'),o:['Yes','No'],a:1,full:'No. Six and eight.'},
+   {p:row(DICE(4,120)+PAT(4,1,40,'#e8479b'))+SM('Do they show the same number?'),o:['Yes','No'],a:0,full:'Yes. They both show four.'}]},
+
+ /* ===== Part e: Lesson C, estimate then check by counting (Student's Book 13-15, Activity Book 7-9) ===== */
+ {part:'e',type:'story',title:'About <em>how many</em>?',ar:'استمعي: هناء تقدّر العدد أولًا ثم تعدّ لتتأكد',amb:['🍋','🤔'],ref:['13',null,'sb'],pages:[
+   [E('🧒','bob',160)+E('🧺','bob',190),'Hana has a basket of lemons. How many?'],
+   [E('🧒','bob',150)+E('🤔','pulse',120)+GRP('🍋',10,56),'She does not count. She makes a smart guess.'],
+   [E('🧒','bob',150)+BIG('≈ 10',150),'"About ten," says Hana. That is an estimate.'],
+   [GRP('🍋',10,56)+GRP('🍋',2,56)+BIG(12,150),'Now she counts to check: twelve lemons!'],
+   [E('🧒','dance',160)+E('👍','pulse',130),'Twelve is close to ten. Good estimate!']]},
+ {part:'e',type:'estimate',title:'Make an <em>estimate</em>',ar:'لا تعدّي! اختاري أقرب تقدير، ثم شاهدي العدّ للتحقق',tip:'An <b>estimate</b> is a smart guess.',ref:['14','7','both'],qs:[
+   {e:'🐚',n:11,one:'shell',many:'shells',opts:[5,10,20]},{e:'🍄',n:6,one:'mushroom',many:'mushrooms',opts:[5,10,20]},{e:'🧁',n:19,one:'cupcake',many:'cupcakes',opts:[5,10,20]},
+   {e:'🐌',n:9,one:'snail',many:'snails',opts:[5,10,20]},{e:'🎾',n:4,one:'ball',many:'balls',opts:[5,10,20]}]},
+ {part:'e',type:'estimate',title:'Closer to <em>10 or 20</em>?',ar:'هل العدد أقرب إلى 10 أم إلى 20؟ قدّري ثم تحقّقي بالعدّ',ref:['15','8','both'],qs:[
+   {e:'🍪',n:12,one:'cookie',many:'cookies',opts:[10,20]},{e:'🦀',n:18,one:'crab',many:'crabs',opts:[10,20]},
+   {e:'🌟',n:8,one:'star',many:'stars',opts:[10,20]},{e:'🐜',n:17,one:'ant',many:'ants',opts:[10,20]}]},
+ {part:'e',type:'quiz',title:'Which <em>box</em>?',ar:'اختاري الصندوق الذي فيه العدد التقريبي المطلوب دون عدّ',ref:[null,'8','ab'],qs:()=>[
+   mk(SM('Lulu needs about <b>10</b> pencils. Which box?'),GRP('✏️',9,32),[GRP('✏️',3,32)],'This box has about ten pencils.'),
+   mk(SM('Sami needs about <b>20</b> beads. Which box?'),GRP('🔵',19,26),[GRP('🔵',8,26)],'This box has about twenty beads.'),
+   mk(SM('Hana needs about <b>5</b> buttons. Which box?'),GRP('🟣',6,32),[GRP('🟣',14,32)],'This box has about five buttons.')]},
+ {part:'e',type:'quiz',title:'Is it a <em>good estimate</em>?',ar:'فكّري: هل التقدير قريب من العدد الحقيقي؟',ref:['15','9','both'],qs:[
+   {p:SM('Lulu says: about <b>10</b>. She counts <b>11</b>. Is her estimate close?'),o:['Yes','No'],a:0,full:'Yes. Eleven is close to ten.'},
+   {p:SM('Hana says: about <b>20</b>. She counts <b>9</b>. Is her estimate close?'),o:['Yes','No'],a:1,full:'No. Nine is not close to twenty.'},
+   {p:row(GRP('🔴',5,40))+SM('One scoop holds about <b>5</b> beads. Sami wants about <b>10</b>. How many scoops?'),o:['1','2','5'],a:1,full:'Two scoops. Five and five is ten.'}]},
+ {part:'e',type:'quiz',title:'Letters in a <em>name</em>',ar:'قدّري عدد الحروف أولًا، ثم عُدّيها واختاري',ref:[null,'10','ab'],qs:()=>{const nm=who(),L=nm.replace(/[^A-Za-z]/g,'').length,o=near(L,1,12),w=pick(['twelve','sixteen','eleven','twenty','fifteen'],1)[0],o2=near(w.length,3,10);
+   const pic=t=>`<span style="letter-spacing:12px;color:var(--accent)">${t}</span>`;
+   return[{p:pic(nm)+SM('How many letters are in your name?'),o,a:o.indexOf(L),full:`${NW[L]} letters`},{p:pic(w)+SM('How many letters are in this number word?'),o:o2,a:o2.indexOf(w.length),full:`${NW[w.length]} letters`}]}},
+
+ /* ===== Part f: review (Student's Book 16-17, Activity Book 10) ===== */
+ {part:'f',type:'board',pet:'🐱',title:"Biscuit's <em>race to 20</em>",ar:'ارمي النرد، واعرفي العدد دون عدّ، لتتقدّم بسكويت نحو النهاية',ref:['16',null,'sb']},
+ {part:'f',type:'balloons',title:'Listen: <em>0 to 20</em>',ar:'استمعي لاسم العدد ثم فرقعي البالون الصحيح',amb:['🎈'],ref:['17',null,'sb'],qs:listenQ(0,20,7)},
+ {part:'f',type:'chant',title:'Counting <em>chant</em>',ar:'اضغطي ▶ وردّدي النشيد مع الإيقاع',amb:['🎵','🎶'],band:E('🥁','dance',110)+E('🦜','bob',100),lines:[
+   'Zero, one, two — I count with you!','Three, four, five — bees in a hive!','Six, seven, eight — numbers are great!',
+   'Nine and ten — count them again!','Ten and more — eleven, twelve, soar!','Up to twenty — hooray, that is plenty!']},
+ {part:'f',type:'check',title:'What can <em>I do</em> now?',ar:'اختاري الوجه الذي يعبّر عنكِ لكل جملة',ref:['15','10','both'],lines:['I can count, read and write 0 to 20.','I can tell numbers without counting.','I can estimate, then count to check.']},
+ {type:'final',ar:'مبروك! أنهيتِ الوحدة الأولى'}
+];
+
+
+/* ---------- engines ---------- */
+const ENG={
+cards(s,body){const g=el('div','cards'+(s.four?' four':''));if(s.cols){g.style.gridTemplateColumns=`repeat(${s.cols},1fr)`;g.style.width=Math.min(1440,s.cols*300)+'px'}const seen=new Set();
+  s.items.forEach(([pic,w,t,sp],k)=>{const c=el('button','card',`<div class="pic">${pic}</div><div class="w">${w}</div><div class="t">${t}</div>`);c.style.animationDelay=k*.06+'s';
+    c.onclick=()=>{sfx.tap();say(sp||w);c.classList.remove('hit');void c.offsetWidth;c.classList.add('hit','seen');seen.add(k);if(seen.size===s.items.length){star(s.id);pip('yay');$('#next').classList.add('hint')}};g.append(c)});
+  body.append(g);s.max=1},
+quiz(s,body){const box=el('div','quiz');body.append(box);let i=0,qs=[];
+  const draw=()=>{box.innerHTML='';if(i>=qs.length)return finish(box,s.reset);
+    const q=qs[i];let first=true;const pr=el('div','prompt',q.p),os=el('div','opts');os.dataset.a=q.a;
+    q.o.forEach((t,k)=>{const b=el('button','opt'+(q.pics?' pic':'')+(s.long?' long':''),t);
+      b.onclick=()=>{if(k===q.a){b.classList.add('ok');$$('button',os).forEach(x=>x.disabled=true);const g=$('.gap',pr);if(g){g.textContent=t;g.style.animation='none'}if(first)star(s.id+'-'+i);good();say(q.full);const my=TOK;setTimeout(()=>{if(my===TOK){i++;draw()}},1700)}
+        else{first=false;bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}};os.append(b)});
+    box.append(pr,os,progress(qs.length,i))};
+  s.reset=()=>{qs=typeof s.qs==='function'?s.qs():s.qs;i=0;draw()};s.max=(typeof s.qs==='function'?s.qs():s.qs).length},
+balloons(s,body){const box=el('div','quiz');body.append(box);let i=0,qs=[];
+  const draw=()=>{box.innerHTML='';if(i>=qs.length)return finish(box,s.reset);
+    const q=qs[i];let first=true;const pr=el('div','prompt');
+    if(q.say){const b=el('button','speak','🔊');b.onclick=()=>say(q.say);pr.append(b);const my=TOK;setTimeout(()=>my===TOK&&say(q.say),450)}else pr.innerHTML=q.p;
+    const sky=el('div','sky');sky.dataset.a=q.a;
+    q.o.forEach((t,k)=>{const b=el('button','bal',`<span>${t}</span>`);b.style.setProperty('--h',(k*83+i*47)%360);b.style.animationDelay=-k*.8+'s';b.style.animationDuration=2.4+k%3*.5+'s';
+      b.onclick=()=>{if(k===q.a){sfx.pop();b.classList.add('pop');$$('.bal',sky).forEach(x=>{x.disabled=true;x!==b&&x.classList.add('away')});if(first)star(s.id+'-'+i);pip('yay');say(q.full||q.say);const my=TOK;setTimeout(()=>{if(my===TOK){i++;draw()}},1500)}
+        else{first=false;bad();b.classList.remove('wob');void b.offsetWidth;b.classList.add('wob')}};sky.append(b)});
+    box.append(pr,sky,progress(qs.length,i))};
+  s.reset=()=>{qs=typeof s.qs==='function'?s.qs():s.qs;i=0;draw()};s.max=(typeof s.qs==='function'?s.qs():s.qs).length},
+train(s,body){const box=el('div','quiz');body.append(box);let i=0;
+  const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
+    const target=s.qs[i].split(' ');let picked=[],first=true;
+    const rail=el('div','rail'),tr=el('div','train','<div class="loco">🚂<i>☁️</i><i>☁️</i></div>'),bank=el('div','opts');rail.append(tr);
+    const clear=()=>{$$('.car',tr).forEach(c=>c.remove());picked=[];$$('.chip',bank).forEach(x=>x.classList.remove('used'))};
+    shuffle(target).forEach(w=>{const c=el('button','chip',w);
+      c.onclick=()=>{sfx.tap();c.classList.add('used');picked.push(w);const car=el('button','car',w);car.onclick=()=>{if(rail.classList.contains('go'))return;clear()};tr.append(car);
+        if(picked.length===target.length){
+          if(picked.join(' ')===s.qs[i]){rail.classList.add('go');sfx.choo();if(first)star(s.id+'-'+i);pip('yay');say(s.spell?s.qs[i].replace(/ /g,''):s.qs[i]);const my=TOK;setTimeout(()=>{if(my===TOK){i++;draw()}},2300)}
+          else{first=false;bad();rail.classList.add('no');setTimeout(()=>{rail.classList.remove('no');clear()},650)}}};
+      bank.append(c)});
+    if(s.pics)box.append(el('div','tpic',E(s.pics[i],'bob',100)));box.append(rail,bank,progress(s.qs.length,i))};
+  s.reset=()=>{i=0;draw()};s.max=s.qs.length},
+story(s,body){const box=el('div','story');body.append(box);let i=0;
+  const sc=el('div','scene'),cap=el('div','cap'),ctl=el('div','ctl');
+  const pv=el('button','','◀'),rp=el('button','','🔊'),nx=el('button','nx','▶'),num=el('span');ctl.append(pv,rp,nx,num);box.append(sc,cap,ctl);
+  const read=async()=>{const my=TOK,sp=$$('span',cap),dur=430/.8;speak(cap.dataset.t,.75);for(const w of sp){if(my!==TOK||cap.dataset.i!=i)return;w.classList.add('hi');await wait(dur);w.classList.remove('hi')}};
+  const draw=()=>{const [pic,t]=s.pages[i];sc.innerHTML='<i class="cloud e">☁️</i>'+pic;sc.style.animation='none';void sc.offsetWidth;sc.style.animation='';
+    cap.innerHTML=t.split(' ').map(w=>`<span>${w}</span>`).join('');cap.dataset.t=t;cap.dataset.i=i;num.textContent=`${i+1} / ${s.pages.length}`;pv.disabled=i===0;nx.disabled=i===s.pages.length-1;
+    if(i===s.pages.length-1){star(s.id);$('#next').classList.add('hint')}setTimeout(read,350)};
+  pv.onclick=()=>{i--;sfx.tap();draw()};nx.onclick=()=>{i++;sfx.tap();draw()};rp.onclick=read;
+  s.reset=()=>{i=0;draw()};s.max=1},
+chant(s,body){const box=el('div','chant');body.append(box);
+  const cl=el('div','clines'),band=el('div','band',s.band),pb=el('button','playb','▶ Play');band.append(pb);box.append(cl,band);
+  s.lines.forEach(t=>cl.append(el('div','cline',t.split(' ').map(w=>`<span>${w}</span>`).join(''))));
+  let playing=false;
+  pb.onclick=async()=>{if(playing)return;playing=true;const my=TOK;pb.textContent='♪ ♪ ♪';const beat=setInterval(()=>my===TOK?sfx.tick():clearInterval(beat),500);
+    for(const ln of $$('.cline',cl)){if(my!==TOK)break;ln.classList.add('now');const sp=$$('span',ln);const p=speak(ln.textContent,.85);
+      for(const w of sp){if(my!==TOK)break;w.classList.add('hi');await wait(400);w.classList.remove('hi')}await p;ln.classList.remove('now')}
+    clearInterval(beat);playing=false;pb.textContent='▶ Play again';if(my===TOK){star(s.id);sfx.win();pip('yay');$('#next').classList.add('hint')}};
+  s.reset=()=>{playing=false;pb.textContent='▶ Play';$$('.now',cl).forEach(x=>x.classList.remove('now'))};s.max=1},
+abc(s,body){const box=el('div','quiz');body.append(box);const bar=el('div','abcbar','Tap a letter! 👆'),g=el('div','abc');const seen=new Set();
+  'abcdefghijklmnopqrstuvwxyz'.split('').forEach((l,k)=>{const b=el('button','lt',l);b.style.animationDelay=k*.09+'s';
+    b.onclick=()=>{const up=b.classList.toggle('up');b.innerHTML=(up?l.toUpperCase():l)+`<small>${LW[l][1]}</small>`;sfx.tap();{const my=TOK;sound(l).then(()=>my===TOK&&speak(LW[l][0]))};
+      bar.innerHTML=`<span style="color:var(--c)">${l}</span> <span style="color:var(--b)">${l.toUpperCase()}</span> — ${LW[l][1]} ${LW[l][0]} &nbsp; <small style="color:var(--soft)">${seen.add(l).size} / 26</small>`;
+      if(seen.size===26){star(s.id);sfx.win();pip('yay');$('#next').classList.add('hint')}};g.append(b)});
+  box.append(bar,g);s.max=1},
+merge(s,body){const box=el('div','quiz');body.append(box);let i=0;
+  const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
+    const [e1,t1,e2,t2,r]=s.qs[i];const m=el('div','merge'),res=el('div','mres','');
+    const a=el('div','mcard',E(e1,'bob',96)+t1),b=el('div','mcard',E(e2,'bob',96,'animation-delay:-1s')+t2),and=el('button','andb','and');
+    and.onclick=()=>{if(m.classList.contains('joined'))return;m.classList.add('joined');star(s.id+'-'+i);good();res.textContent=r;say(r);const my=TOK;setTimeout(()=>{if(my===TOK){i++;draw()}},2600)};
+    m.append(a,and,b);box.append(m,res,progress(s.qs.length,i))};
+  s.reset=()=>{i=0;draw()};s.max=s.qs.length},
+plural(s,body){const IT=s.items;
+  const box=el('div','plu'),picks=el('div','picks'),things=el('div','things'),sent=el('div','psent'),pm=el('div','pm');body.append(box);
+  let k=0,n=1;const made=new Set();
+  const draw=(spk=true)=>{const [e,w]=IT[k];$$('button',picks).forEach((b,j)=>b.classList.toggle('sel',j===k));
+    things.innerHTML=E(e,'bob',n>4?84:110).repeat(n);$$('.e',things).forEach((x,j)=>x.style.animationDelay=`0s,${-j*.25}s`);
+    const t=n===1?`Here is the ${w}.`:`Here are the ${w}s.`;sent.innerHTML=n===1?`<u>Here is</u> the ${w}.`:`<u>Here are</u> the ${w}<span class="s">s</span>.`;
+    $('span',pm).textContent=n;if(spk)say(t);if(n>1){made.add(k);if(made.size<=3)star(s.id+'-'+made.size);if(made.size===3){pip('yay');$('#next').classList.add('hint')}}};
+  IT.forEach(([e],j)=>{const b=el('button','',e);b.style.animationDelay=-j*.3+'s';b.onclick=()=>{k=j;n=1;sfx.tap();draw()};picks.append(b)});
+  const mi=el('button','','−'),pl=el('button','','+');pm.append(mi,el('span','','1'),pl);
+  mi.onclick=()=>{if(n>1){n--;sfx.tap();draw()}};pl.onclick=()=>{if(n<6){n++;sfx.pop();draw()}};
+  box.append(picks,things,sent,pm);s.reset=()=>{k=0;n=1;draw(false)};s.max=3},
+wheel(s,body){const V=s.verbs.map(v=>v[0]),EM=s.verbs.map(v=>v[1]);
+  const box=el('div','wheelbox'),ww=el('div','wheelwrap'),w=el('div','wheel'),res=el('div','wres','<div class="big">🎡</div><div class="word">Spin!</div><p>مثّلي الحركة التي تختارها العجلة</p>');
+  EM.forEach((e,i)=>{const x=el('i','',e);x.style.transform=`rotate(${i*60+30}deg) translateY(-150px) rotate(${-(i*60+30)}deg)`;w.append(x)});
+  const sb=el('button','playb','🎡 Spin');let ang=0,n=0,busy=false;ww.append(w);
+  sb.onclick=()=>{if(busy)return;busy=true;ang+=1080+Math.floor(rnd(0,360));w.style.transform=`rotate(${ang}deg)`;const my=TOK;let t=0;const tk=setInterval(()=>{sfx.tick();if(++t>18)clearInterval(tk)},160);
+    setTimeout(()=>{busy=false;if(my!==TOK)return;const i=Math.floor(((360-ang%360)%360)/60),v=V[i];res.innerHTML=`<div class="big">${s.verbs[i][2]}</div><div class="word">${v}</div><p>Act it out! · مثّلي الحركة</p>`;good();say(s.verbs[i][3]||`I ${v}.`);if(n<3)star(s.id+'-'+(n++));if(n===3)$('#next').classList.add('hint')},3300)};
+  const left=el('div');left.style.cssText='display:flex;flex-direction:column;align-items:center;gap:26px';left.append(ww,sb);box.append(left,res);body.append(box);s.max=3},
+room(s,body){const O=s.objects;
+  const wrap=el('div','roomwrap'),bar=el('div','rbar'),room=el('div','room '+(s.cls||''),s.extra||'');
+  const nodes=O.map(([w,h,x,y],k)=>{const b=el('button','obj',h);b.dataset.w=w;b.style.left=x+'px';b.style.top=y+'px';b.style.animationDelay=-k*.4+'s';room.append(b);return b});
+  wrap.append(bar,room);body.append(wrap);
+  const act=b=>{b.classList.remove('act');void b.offsetWidth;b.classList.add('act')};
+  const sen=s.sen||(w=>`Here is the ${w}.`),fnd=s.find||(w=>`Find the ${w}`);
+  if(s.mode==='explore'){const seen=new Set();
+    nodes.forEach(b=>b.onclick=()=>{const w=b.dataset.w;act(b);b.classList.add('found');sfx.tap();say(sen(w));seen.add(w);star(s.id+'-'+w);bar.innerHTML=`${sen(w).replace(w,'<b>'+w+'</b>')} &nbsp;<small style="color:var(--soft)">${seen.size} / ${O.length}</small>`;if(seen.size===O.length){sfx.win();pip('yay');$('#next').classList.add('hint')}});
+    s.reset=()=>{seen.clear();nodes.forEach(b=>b.classList.remove('found'));bar.innerHTML=s.hint||'Tap the things! 👆'};s.max=O.length}
+  else{let order=[],i=0,first=true;
+    const ask=()=>{if(i>=order.length){bar.innerHTML='🎉 Well done!';sfx.win();pip('yay');$('#next').classList.add('hint');return}
+      first=true;bar.innerHTML=`<button class="speak">🔊</button> ${fnd(order[i]).replace(order[i],'<b>'+order[i]+'</b>')}${/[?!.]$/.test(fnd(order[i]))?'':'!'}`;$('.speak',bar).onclick=()=>say(fnd(order[i]));const my=TOK;setTimeout(()=>my===TOK&&say(fnd(order[i])),400)};
+    nodes.forEach(b=>b.onclick=()=>{if(i>=order.length)return;if(b.dataset.w===order[i]){act(b);b.classList.add('found');if(first)star(s.id+'-'+i);good();say(sen(order[i]));i++;const my=TOK;setTimeout(()=>my===TOK&&ask(),1500)}else{first=false;bad();act(b)}});
+    s.reset=()=>{order=shuffle(O.map(o=>o[0]));i=0;nodes.forEach(b=>b.classList.remove('found'));ask()};s.max=O.length}},
+poster(s,body){const ST=s.stickers;
+  const SN=s.sents;
+  const wrap=el('div','pwrap'),po=el('div','poster',`<h2>${s.ptitle}</h2><div class="lines"></div>`),pal=el('div','ppal'),sk=el('div','stks'),sn=el('div','sents');
+  const chk=()=>{if($$('.stk',po).length>=3&&$$('.sel',sn).length>=1){star(s.id);pip('yay');$('#next').classList.add('hint')}};
+  ST.forEach((e,j)=>{const b=el('button','',e);b.style.animationDelay=-j*.2+'s';b.onclick=()=>{sfx.pop();const x=el('div','stk',e);x.style.left=rnd(40,680)+'px';x.style.top=rnd(70,300)+'px';x.style.animationDelay=-rnd(0,2)+'s';
+      x.onpointerdown=ev=>{x.setPointerCapture(ev.pointerId);const ox=ev.clientX,oy=ev.clientY,l=parseFloat(x.style.left),t=parseFloat(x.style.top);x.style.zIndex=9;
+        x.onpointermove=m=>{x.style.left=Math.max(-20,Math.min(740,l+(m.clientX-ox)/K))+'px';x.style.top=Math.max(40,Math.min(430,t+(m.clientY-oy)/K))+'px'};
+        x.onpointerup=()=>{x.onpointermove=null;x.style.zIndex=''}};po.append(x);chk()};sk.append(b)});
+  SN.forEach(t=>{const b=el('button','',t);b.onclick=()=>{b.classList.toggle('sel');sfx.tap();if(b.classList.contains('sel'))say(t);$('.lines',po).innerHTML=$$('.sel',sn).map(x=>x.textContent).join('<br>');chk()};sn.append(b)});
+  const clr=el('button','again','🧽 Clear');clr.onclick=()=>{$$('.stk',po).forEach(x=>x.remove());$$('.sel',sn).forEach(x=>x.classList.remove('sel'));$('.lines',po).innerHTML=''};
+  pal.append(sk,sn,clr);wrap.append(po,pal);body.append(wrap);s.max=1},
+ink(s,body){const box=el('div','quiz');body.append(box);let i=0;
+  const draw=()=>{box.innerHTML='';if(i>=s.items.length)return finish(box,s.reset);
+    const it=s.items[i],W=it.free?760:1240,H=it.free?350:300,pad=el('div','pad'+(it.free?' free':''));pad.style.width=W+'px';pad.style.height=H+'px';
+    if(!it.free)pad.append(el('div','guide',it.guide));
+    const cv=el('canvas');cv.width=W;cv.height=H;pad.append(cv);const cx=cv.getContext('2d');cx.lineCap=cx.lineJoin='round';cx.lineWidth=it.free?10:14;let col='#23314f',ink=0,last=null;
+    const pos=ev=>{const r=cv.getBoundingClientRect();return[(ev.clientX-r.left)*W/r.width,(ev.clientY-r.top)*H/r.height]};
+    const ok=el('button','okb','✔ Done');
+    cv.onpointerdown=ev=>{try{cv.setPointerCapture(ev.pointerId)}catch(x){}last=pos(ev)};
+    cv.onpointermove=ev=>{if(!last)return;const p=pos(ev);cx.strokeStyle=col;cx.beginPath();cx.moveTo(last[0],last[1]);cx.lineTo(p[0],p[1]);cx.stroke();ink+=Math.hypot(p[0]-last[0],p[1]-last[1]);last=p;if(ink>(it.free?500:it.guide.length*110))ok.classList.add('ready')};
+    cv.onpointerup=cv.onpointercancel=()=>{last=null};
+    const capT=it.free?(typeof it.cap==='function'?it.cap():it.cap):it.guide;
+    const cap=el('div','inkcap',it.free?`${E('🎨','swing',70)} ${capT}`:`${E('✏️','write',70)} &nbsp; Trace ${s.what||'the numbers'}: <b>${it.guide}</b>`),ctl=el('div','opts');
+    if(it.free)['#23314f','#e5484d','#ff7a3d','#ffc93c','#2fb36b','#2f8fe6','#e8479b','#8a5a2b'].forEach((c,k)=>{const b=el('button','dot'+(k?'':' sel'));b.style.background=c;b.style.animationDelay=-k*.2+'s';b.onclick=()=>{col=c;sfx.tap();$$('.dot',ctl).forEach(x=>x.classList.toggle('sel',x===b))};ctl.append(b)});
+    const clr=el('button','again','🧽 Clear');clr.onclick=()=>{cx.clearRect(0,0,W,H);ink=0;ok.classList.remove('ready')};
+    ok.onclick=()=>{if(!ok.classList.contains('ready')){bad();return}star(s.id+'-'+i);good();say(capT);const my=TOK;setTimeout(()=>{if(my===TOK){i++;draw()}},1400)};
+    ctl.append(clr,ok);box.append(cap,pad,ctl,progress(s.items.length,i))};
+  s.reset=()=>{i=0;draw()};s.max=s.items.length},
+caps(s,body){const box=el('div','quiz');body.append(box);let i=0;
+  const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
+    const t=s.qs[i],line=el('div','capline');let left=(t.match(/[A-Z]/g)||[]).length,first=true;
+    [...t].forEach(ch=>{if(!/[A-Za-z]/.test(ch)){line.append(el('span','',ch===' '?'&nbsp;':ch));return}
+      const b=el('button','ch',ch);b.onclick=()=>{if(b.classList.contains('hit'))return;
+        if(ch===ch.toUpperCase()){b.classList.add('hit');sfx.pop();if(--left===0){if(first)star(s.id+'-'+i);good();say(t);const my=TOK;setTimeout(()=>{if(my===TOK){i++;draw()}},1800)}}
+        else{first=false;bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}};line.append(b)});
+    box.append(el('div','inkcap',`${E('🔍','swing',70)} Tap all the <b>UPPER CASE</b> letters`),line,progress(s.qs.length,i))};
+  s.reset=()=>{i=0;draw()};s.max=s.qs.length},
+toy(s,body){const box=el('div','quiz'),sc=el('div','toysc',s.scene),sent=el('div','psent',''),os=el('div','opts');const seen=new Set();
+  s.states.forEach(([lab,cls,t],k)=>{const b=el('button','opt',lab);b.style.cssText='font-size:38px;min-width:0;padding:6px 26px';
+    b.onclick=()=>{sc.className='toysc '+cls;sfx.pop();sent.innerHTML=t.replace(lab,`<u>${lab}</u>`);say(t);$$('button',os).forEach(x=>x.classList.toggle('ok',x===b));seen.add(k);star(s.id+'-'+k);
+      if(seen.size===s.states.length){pip('yay');$('#next').classList.add('hint')}};os.append(b)});
+  box.append(sc,sent,os);body.append(box);s.reset=()=>{sc.className='toysc';sent.innerHTML=s.hint||'&nbsp;';$$('button',os).forEach(x=>x.classList.remove('ok'))};s.max=s.states.length},
+wsearch(s,body){const box=el('div','wsbox'),grid=el('div','wsgrid'),list=el('div','wslist');box.append(grid,list);body.append(box);const N=8;
+  const build=()=>{grid.innerHTML='';list.innerHTML='';let left=s.words.length;const rows=shuffle([...Array(N).keys()]),cells=[...Array(N)].map(()=>Array(N).fill(null)),tags={};
+    s.words.forEach((w,k)=>{const off=Math.floor(Math.random()*(N-w.length+1));[...w].forEach((c,j)=>cells[rows[k]][off+j]={c,w});tags[w]=el('span','',w);list.append(tags[w])});
+    cells.forEach(row=>row.forEach(cell=>{const b=el('button','',cell?cell.c:'bdfghjknqvxyz'[Math.random()*13|0]);if(cell)b.dataset.w=cell.w;
+      b.onclick=()=>{const w=b.dataset.w;if(!w){bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return}if(tags[w].classList.contains('got'))return;
+        $$('button',grid).filter(x=>x.dataset.w===w).forEach(x=>x.classList.add('got'));tags[w].classList.add('got');star(s.id+'-'+w);good();say(w);if(--left===0){sfx.win();$('#next').classList.add('hint')}};
+      grid.append(b)}))};
+  s.reset=build;s.max=s.words.length},
+count(s,body){const box=el('div','plu'),picks=el('div','picks'),things=el('div','things'),sent=el('div','psent'),pm=el('div','pm');body.append(box);
+  const lo=s.lo||1,hi=s.hi||10;let k=0,n=lo;const seen=new Set();
+  const draw=(spk=true)=>{const [e,one,many]=s.items[k];$$('button',picks).forEach((b,j)=>b.classList.toggle('sel',j===k));
+    things.innerHTML=`<span class="cgrid">${E(e,'bob',n>10?52:n>5?70:96).repeat(n)}</span>`;$$('.e',things).forEach((x,j)=>x.style.animationDelay=-(j%5)*.2+'s');
+    const w=n===1?one:many;sent.innerHTML=`I can see <u>${NW[n]}</u> ${w}.`;$('.cnum',pm).textContent=n;
+    if(spk){say(`I can see ${NW[n]} ${w}.`);if(!seen.has(n)){seen.add(n);star(s.id+'-'+n);if(seen.size===hi-lo+1){pip('yay');sfx.win();$('#next').classList.add('hint')}}}};
+  s.items.forEach(([e],j)=>{const b=el('button','',e);b.style.animationDelay=-j*.3+'s';b.onclick=()=>{k=j;sfx.tap();draw()};picks.append(b)});
+  const mi=el('button','','−'),pl=el('button','','+');pm.append(mi,el('span','cnum',''),pl);
+  mi.onclick=()=>{if(n>lo){n--;sfx.tap();draw()}};pl.onclick=()=>{if(n<hi){n++;sfx.pop();draw()}};
+  box.append(picks,things,sent,pm);s.reset=()=>{k=0;n=lo;draw(false)};s.max=hi-lo+1},
+paint(s,body){const box=el('div','quiz');body.append(box);let i=0;const tc=c=>c==='white'?'#9aa4bb':COLS[c];
+  const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
+    const [c1,c2]=s.qs[i];let cur=null,first=true;const fill=[null,null];
+    const cap=el('div','inkcap',`${E('🖌️','swing',64)} A <b style="color:${tc(c1)}">${c1}</b> and <b style="color:${tc(c2)}">${c2}</b> butterfly`);
+    const bf=el('div','bfly',`<svg viewBox="0 0 300 220"><path class="an" d="M146 62 C136 30 120 22 108 20 M154 62 C164 30 180 22 192 20"/>
+      <path class="z" data-z="0" d="M150 100 C100 10 10 20 40 100 C55 130 120 120 150 110 Z"/><path class="z" data-z="0" d="M150 100 C200 10 290 20 260 100 C245 130 180 120 150 110 Z"/>
+      <path class="z" data-z="1" d="M150 115 C110 125 50 130 60 180 C70 215 130 190 150 130 Z"/><path class="z" data-z="1" d="M150 115 C190 125 250 130 240 180 C230 215 170 190 150 130 Z"/>
+      <ellipse class="bd" cx="150" cy="118" rx="11" ry="56"/></svg>`),pal=el('div','opts');
+    Object.keys(COLS).forEach((c,j)=>{const b=el('button','dot');b.style.background=COLS[c];b.style.animationDelay=-j*.2+'s';b.dataset.c=c;b.setAttribute('aria-label',c);
+      b.onclick=()=>{cur=c;sfx.tap();say(c);$$('.dot',pal).forEach(x=>x.classList.toggle('sel',x===b))};pal.append(b)});
+    $$('.z',bf).forEach(z=>z.onclick=()=>{if(!cur){bad();return}const k=+z.dataset.z;fill[k]=cur;$$('.z',bf).filter(x=>+x.dataset.z===k).forEach(x=>x.style.fill=COLS[cur]);sfx.pop();
+      if(fill[0]&&fill[1]){if((fill[0]===c1&&fill[1]===c2)||(fill[0]===c2&&fill[1]===c1)){if(first)star(s.id+'-'+i);good();say(`I can see a ${c1} and ${c2} butterfly.`);$$('.z',bf).forEach(x=>x.onclick=null);const my=TOK;setTimeout(()=>{if(my===TOK){i++;draw()}},2400)}
+        else{first=false;bad()}}});
+    const my=TOK;setTimeout(()=>my===TOK&&say(`Colour the butterfly ${c1} and ${c2}.`),450);
+    box.append(cap,bf,pal,progress(s.qs.length,i))};
+  s.reset=()=>{i=0;draw()};s.max=s.qs.length},
+/* ===== maths activities ===== */
+tapcount(s,body){const box=el('div','quiz');body.append(box);let i=0;
+  const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
+    const q=s.qs[i],n=q.n,w=n===1?q.one:q.many,base=q.ten?10:0,my=TOK;let c=base,first=true,asked=false;
+    const cap=el('div','inkcap',q.ten?`${E('👆','bob',60)} Count <b>10</b> first. Then count on!`:`${E('👆','bob',60)} Tap and count the <b>${q.many}</b>`),rowd=el('div','tcrow'),field=el('div','field'),num=el('div','bignum',base),os=el('div','opts hold');
+    const ask=()=>{if(asked||my!==TOK)return;asked=true;cap.innerHTML=`How many <b>${q.many}</b>?`;near(n,s.lo??0,s.hi||20).forEach(v=>{const b=el('button','opt',v);
+        b.onclick=()=>{if(v===n){b.classList.add('ok');$$('button',os).forEach(x=>x.disabled=true);num.innerHTML=`${n}<small>${NW[n]}</small>`;if(first)star(s.id+'-'+i);good();say(`${NW[n]} ${w}`);setTimeout(()=>{if(my===TOK){i++;draw()}},1900)}
+          else{first=false;bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}};os.append(b)})};
+    const add=(e,x,y,z,mine,j)=>{const b=el('button','thing',`<i class="e">${e}</i>`);b.style.cssText=`left:${x}px;top:${y}px;font-size:${z}px;animation-delay:${-j*.3}s`;b.dataset.mine=mine?1:0;
+      b.onclick=()=>{if(b.classList.contains('got')||asked)return;if(!mine){first=false;bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return}
+        c++;b.classList.add('got');b.append(el('span','badge',c));sfx.pop();say(NW[c]);num.textContent=c;num.classList.remove('bump');void num.offsetWidth;num.classList.add('bump');if(c===n)setTimeout(ask,600)};field.append(b)};
+    if(q.ten){field.append(el('div','tenbox','<b>10</b>'+`<i class="e">${q.e}</i>`.repeat(10)));for(let j=0;j<n-10;j++)add(q.e,476+(j%5)*90,50+(j/5|0)*126,76,true,j)}
+    else{const all=shuffle([...Array(n).fill([q.e,true]),...(q.mix||[]).flatMap(([e,k])=>Array(k).fill([e,false]))]),big=all.length>10,cols=big?7:5,slots=shuffle([...Array(big?21:10).keys()]);
+      all.forEach(([e,mine],j)=>{const cell=slots[j];add(e,(big?14:18)+(cell%cols)*(big?130:180)+rnd(0,big?24:40),(big?20:18)+(cell/cols|0)*(big?96:146)+rnd(0,big?10:22),big?76:104,mine,j)})}
+    rowd.append(field,num);box.append(cap,rowd,os,progress(s.qs.length,i));if(c===n)setTimeout(ask,q.ten?900:300)};
+  s.reset=()=>{i=0;draw()};s.max=s.qs.length},
+tenframe(s,body){const box=el('div','quiz');body.append(box);let i=0;
+  const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
+    const q=typeof s.qs[i]==='number'?{n:s.qs[i]}:s.qs[i],n=q.n,two=n>10||q.two,pre=q.pre||0,my=TOK;let first=true,done=false;
+    const t=q.say||`Show ${NW[n]}.`,cap=el('div','inkcap',`<button class="speak sm">🔊</button> ${q.p||`Put <b>${n}</b> counters on the ten frame`}`);$('.speak',cap).onclick=()=>say(t);
+    const rowd=el('div','tfrow'),tfs=el('div','tfs'),num=el('div','bignum',pre),ok=el('button','okb ready','✔ Check'),count=()=>$$('.on',tfs).length;
+    for(let f=0;f<(two?2:1);f++){const tf=el('div','tf');tf.style.setProperty('--z',two?'84px':'112px');
+      for(let k=0;k<10;k++){const c=el('button','tfc'),id=f*10+k;if(id<pre){c.classList.add('on','pre');c.disabled=true}
+        c.onclick=()=>{if(done)return;const on=c.classList.toggle('on');on?sfx.pop():sfx.tap();const v=count();num.textContent=v;if(on)say(NW[v])};tf.append(c)}tfs.append(tf)}
+    ok.onclick=()=>{if(done)return;if(count()===n){done=true;num.innerHTML=`${n}<small>${NW[n]}</small>`;if(first)star(s.id+'-'+i);good();say(q.full||NW[n]);setTimeout(()=>{if(my===TOK){i++;draw()}},1900)}
+      else{first=false;bad();tfs.classList.remove('no');void tfs.offsetWidth;tfs.classList.add('no')}};
+    rowd.append(tfs,num);box.append(cap,rowd,ok,progress(s.qs.length,i));setTimeout(()=>my===TOK&&say(t),450)};
+  s.reset=()=>{i=0;draw()};s.max=s.qs.length},
+match(s,body){const box=el('div','mt');body.append(box);
+  const build=()=>{box.innerHTML='<svg></svg>';const svg=$('svg',box),L=el('div','mcol'),R=el('div','mcol'),N=s.pairs.length;box.append(L,R);box.style.setProperty('--h',(N>4?96:N>3?118:140)+'px');
+    let sel=null,left=N;const miss=new Set();
+    const mkb=(k,side)=>{const b=el('button','mb',s.pairs[k][side]);b.dataset.k=k;b.dataset.side=side;
+      b.onclick=()=>{if(b.classList.contains('ok'))return;sfx.tap();
+        if(!sel||sel.dataset.side===b.dataset.side){if(sel)sel.classList.remove('sel');sel=b;b.classList.add('sel');return}
+        const a=sel;sel=null;a.classList.remove('sel');
+        if(a.dataset.k===b.dataset.k){[a,b].forEach(x=>x.classList.add('ok'));const l=a.dataset.side==='0'?a:b,r=l===a?b:a,ln=document.createElementNS('http://www.w3.org/2000/svg','line');
+          ln.setAttribute('x1',l.offsetLeft+l.offsetWidth);ln.setAttribute('y1',l.offsetTop+l.offsetHeight/2);ln.setAttribute('x2',r.offsetLeft);ln.setAttribute('y2',r.offsetTop+r.offsetHeight/2);svg.append(ln);
+          if(!miss.has(k))star(s.id+'-'+k);good();say(s.pairs[k][2]||plain(s.pairs[k][0]));if(--left===0){const my=TOK;setTimeout(()=>my===TOK&&sfx.win(),700);$('#next').classList.add('hint')}}
+        else{miss.add(+a.dataset.k);miss.add(k);bad();[a,b].forEach(x=>{x.classList.remove('no');void x.offsetWidth;x.classList.add('no')})}};return b};
+    const idx=[...Array(N).keys()],lo=shuffle(idx);let ro=shuffle(idx);for(let t=0;t<8&&N>2&&ro.some((v,j)=>v===lo[j]);t++)ro=shuffle(idx);
+    lo.forEach(k=>L.append(mkb(k,0)));ro.forEach(k=>R.append(mkb(k,1)))};
+  s.reset=build;s.max=s.pairs.length},
+numline(s,body){const box=el('div','quiz');body.append(box);const lo=s.lo??0,hi=s.hi??10,X=v=>60+(v-lo)*1220/(hi-lo);let i=0;
+  const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
+    const q=s.qs[i],mode=q.on?'on':q.miss!=null?'miss':'find',n=mode==='on'?q.on[1]:mode==='miss'?q.miss:q.find,my=TOK;const st=mode==='on'?q.on[2]||1:1,how=st===1?'Count on':`Count ${st>0?'on':'back'} in ${Math.abs(st)}s`;let first=true,done=false,exp=mode==='on'?q.on[0]+st:n;
+    const t=q.say||(mode==='on'?`Start at ${NW[q.on[0]]}. ${how} to ${NW[n]}.`:mode==='miss'?'Which number is missing?':`Hop to ${NW[n]}.`);
+    const cap=el('div','inkcap',`<button class="speak sm">🔊</button> ${q.p||(mode==='on'?`Start at <b>${q.on[0]}</b>. <b>${how}</b> to <b>${n}</b>`:mode==='miss'?'Which number is <b>missing</b>?':`Hop to <b>${NW[n]}</b>`)}`);$('.speak',cap).onclick=()=>say(t);
+    const nl=el('div','nl'+(hi-lo>10?' dense':'')),frog=el('div','frog',`<i>${s.pet||'🐸'}</i>`),os=el('div','opts hold'),ticks={};frog.style.left=X(mode==='on'?q.on[0]:q.from??lo)+'px';nl.append(frog);
+    const hop=v=>{frog.style.left=X(v)+'px';frog.classList.remove('hop');void frog.offsetWidth;frog.classList.add('hop')};
+    const win=()=>{done=true;const tk=ticks[n];tk.classList.remove('q');tk.classList.add('ok');$('span',tk).textContent=n;hop(n);if(first)star(s.id+'-'+i);good();say(q.full||NW[n]);setTimeout(()=>{if(my===TOK){i++;draw()}},1900)};
+    const no=x=>{first=false;bad();x.classList.remove('no');void x.offsetWidth;x.classList.add('no')};
+    for(let v=lo;v<=hi;v++){const tk=el('button','nlt'+(mode==='miss'&&v===n?' q':''),`<span>${mode==='miss'&&v===n?'?':v}</span>`);tk.style.left=X(v)+'px';ticks[v]=tk;if(mode==='on'&&v===q.on[0])tk.classList.add('ok');
+      if(mode!=='miss')tk.onclick=()=>{if(done)return;if(v!==exp)return no(tk);if(mode==='find'){sfx.tap();return win()}
+        if(v===n)return win();hop(v);tk.classList.add('ok');sfx.pop();say(NW[v]);exp+=st};nl.append(tk)}
+    if(mode==='miss')near(n,lo,hi).forEach(v=>{const b=el('button','opt',v);b.onclick=()=>{if(done)return;if(v===n){b.classList.add('ok');win()}else no(b)};os.append(b)});
+    box.append(cap,nl,os,progress(s.qs.length,i));setTimeout(()=>my===TOK&&say(t),450)};
+  s.reset=()=>{i=0;draw()};s.max=s.qs.length},
+basket(s,body){const box=el('div','quiz');body.append(box);let i=0;
+  const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
+    const q=s.qs[i],n=q.n,tot=q.total||Math.min(10,n+3),w=n===1?q.one:q.many,into=q.into||s.into||'basket',my=TOK;let first=true,done=false;
+    const t=`Put ${NW[n]} ${w} in the ${into}.`,cap=el('div','inkcap',`<button class="speak sm">🔊</button> Put <b>${n}</b> ${w} in the ${into}`);$('.speak',cap).onclick=()=>say(t);
+    const bk=el('div','bk'),zone=el('div','bkzone','<b>0</b>'),items=[];zone.dataset.e=q.zone||s.zone||'🧺';bk.append(zone);
+    const lay=()=>{let k=0;items.forEach(it=>{if(it.drag)return;if(it.in){it.b.style.left=896+(k%5)*84+'px';it.b.style.top=84+(k/5|0)*100+'px';k++}else{it.b.style.left=it.hx+'px';it.b.style.top=it.hy+'px'}});
+      const c=items.filter(x=>x.in).length;$('b',zone).textContent=c;return c};
+    for(let j=0;j<tot;j++){const b=el('div','bki',q.e),it={b,in:false,hx:30+(j%5)*158+rnd(0,30),hy:40+(j/5|0)*160+rnd(0,30)};items.push(it);
+      b.onpointerdown=ev=>{if(done)return;try{b.setPointerCapture(ev.pointerId)}catch(x){}const ox=ev.clientX,oy=ev.clientY,l=parseFloat(b.style.left),tp=parseFloat(b.style.top);let moved=false;it.drag=true;b.classList.add('drag');
+        b.onpointermove=m=>{const dx=(m.clientX-ox)/K,dy=(m.clientY-oy)/K;if(Math.hypot(dx,dy)>8)moved=true;b.style.left=Math.max(-10,Math.min(1260,l+dx))+'px';b.style.top=Math.max(-10,Math.min(300,tp+dy))+'px';zone.classList.toggle('over',parseFloat(b.style.left)+40>870)};
+        b.onpointerup=b.onpointercancel=()=>{b.onpointermove=b.onpointerup=b.onpointercancel=null;it.drag=false;b.classList.remove('drag');zone.classList.remove('over');const was=it.in;it.in=moved?parseFloat(b.style.left)+40>870:!it.in;
+          if(it.in!==was){items.splice(items.indexOf(it),1);items.push(it)}const c=lay();if(it.in!==was){it.in?sfx.pop():sfx.tap();say(NW[c])}}};
+      bk.append(b)}
+    const ok=el('button','okb ready','✔ Check');
+    ok.onclick=()=>{if(done)return;if(lay()===n){done=true;if(first)star(s.id+'-'+i);good();say(`${NW[n]} ${w}`);setTimeout(()=>{if(my===TOK){i++;draw()}},1900)}else{first=false;bad();bk.classList.remove('no');void bk.offsetWidth;bk.classList.add('no')}};
+    box.append(cap,bk,ok,progress(s.qs.length,i));lay();setTimeout(()=>my===TOK&&say(t),450)};
+  s.reset=()=>{i=0;draw()};s.max=s.qs.length},
+flash(s,body){const box=el('div','quiz');body.append(box);let i=0,qs=[];const get=()=>typeof s.qs==='function'?s.qs():s.qs;
+  const draw=()=>{box.innerHTML='';if(i>=qs.length)return finish(box,s.reset);
+    const q=qs[i],n=q.n,my=TOK;let first=true,done=false;
+    const cap=el('div','inkcap',`${E('👀','pulse',60)} Look! How many? <b>Do not count.</b>`),fl=el('div','flbox',q.pic+'<div class="cover">🙈</div>'),os=el('div','opts'),again=el('button','again','👀 Look again');
+    const show=()=>{fl.classList.remove('hid');setTimeout(()=>{if(my===TOK&&!done)fl.classList.add('hid')},s.ms||1700)};
+    again.onclick=()=>{if(!done){sfx.tap();show()}};const o=near(n,s.lo??1,s.hi||10);os.dataset.a=o.indexOf(n);
+    o.forEach(v=>{const b=el('button','opt',v);b.onclick=()=>{if(done)return;if(v===n){done=true;b.classList.add('ok');fl.classList.remove('hid');if(first)star(s.id+'-'+i);good();say(NW[n]);setTimeout(()=>{if(my===TOK){i++;draw()}},1900)}
+      else{first=false;bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}};os.append(b)});
+    box.append(cap,fl,os,again,progress(qs.length,i));show()};
+  s.reset=()=>{qs=get();i=0;draw()};s.max=get().length},
+line(s,body){const box=el('div','quiz');body.append(box);let i=0;
+  const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
+    const q=s.qs[i],my=TOK,ans=[].concat(q.a),t=q.say||q.p;let first=true,left=ans.length;
+    const cap=el('div','inkcap',`<button class="speak sm">🔊</button> <span>${q.p}</span>`),ln=el('div','ln live'+(q.row.length>7?' many':''));$('.speak',cap).onclick=()=>say(t);
+    if(q.l)ln.append(el('em','lnend',q.l));
+    q.row.forEach((it,k)=>{const [e,lb]=Array.isArray(it)?it:[it];const b=el('button','lni',`<i>${e}</i>${lb?`<small>${lb}</small>`:''}`);b.dataset.ok=ans.includes(k)?1:0;b.style.animationDelay=k*.05+'s';
+      b.onclick=()=>{if(b.classList.contains('ok')||!left)return;if(!ans.includes(k)){first=false;bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return}
+        b.classList.add('ok');if(q.reveal)$('i',b).textContent=q.reveal;if(q.tag)b.append(el('u','',q.tag));sfx.pop();
+        if(--left===0){if(first)star(s.id+'-'+i);good();say(q.full||t);setTimeout(()=>{if(my===TOK){i++;draw()}},2100)}};ln.append(b)});
+    if(q.r)ln.append(el('em','lnend',q.r));
+    box.append(cap,ln,progress(s.qs.length,i));setTimeout(()=>my===TOK&&say(t),450)};
+  s.reset=()=>{i=0;draw()};s.max=s.qs.length},
+sort(s,body){const box=el('div','quiz');body.append(box);let i=0,items=[],got=[[],[]];
+  const draw=()=>{box.innerHTML='';if(i>=items.length)return finish(box,s.reset);
+    const [lab,bin,pic,sp]=items[i],my=TOK,t=s.say||`${s.bins[0]} or ${s.bins[1]}?`;let first=true,done=false;
+    const cap=el('div','inkcap',`<button class="speak sm">🔊</button> <span>${s.p||`Is it <b>${s.bins[0]}</b> or <b>${s.bins[1]}</b>? Tap the box`}</span>`),w=el('div','srt');$('.speak',cap).onclick=()=>say(t);w.dataset.a=bin;
+    const mkb=k=>{const b=el('button','srtbin',`${s.bins[k]}<div class="got">${got[k].map(x=>`<span>${x}</span>`).join('')}</div>`);
+      b.onclick=()=>{if(done)return;if(k!==bin){first=false;bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return}
+        done=true;got[k].push(lab);b.classList.add('ok');$('.got',b).append(el('span','',lab));if(first)star(s.id+'-'+i);good();say(sp||`${lab} is ${s.bins[k]}`);setTimeout(()=>{if(my===TOK){i++;draw()}},1500)};return b};
+    w.append(mkb(0),el('div','srtcur',`<b>${lab}</b>${pic||''}`),mkb(1));box.append(cap,w,progress(items.length,i));if(i===0)setTimeout(()=>my===TOK&&say(t),450)};
+  s.reset=()=>{items=s.keep?s.items:shuffle(s.items);got=[[],[]];i=0;draw()};s.max=s.items.length},
+maze(s,body){const box=el('div','quiz');body.append(box);
+  const build=()=>{box.innerHTML='';const my=TOK,cols=s.grid[0].length,key=([r,c])=>r*cols+c,t=s.say||s.p;let at=0,first=true;
+    const cap=el('div','inkcap',`<button class="speak sm">🔊</button> <span>${s.p}</span>`),w=el('div','mzw'),g=el('div','mzg'),pz=el('div','mzp'),cells=[],pet=el('u','',s.pet||'🐸');$('.speak',cap).onclick=()=>say(t);
+    g.style.gridTemplateColumns=`repeat(${cols},auto)`;
+    const mark=()=>cells.forEach((b,k)=>b.dataset.next=at+1<s.path.length&&k===key(s.path[at+1])?1:0);
+    s.grid.forEach((rw,r)=>rw.forEach((v,c)=>{const b=el('button','mzc',v),k=r*cols+c;cells.push(b);
+      b.onclick=()=>{if(at+1>=s.path.length||b.classList.contains('ok'))return;if(k!==key(s.path[at+1])){first=false;bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return}
+        at++;b.classList.add('ok');b.append(pet);sfx.pop();say(NW[v]||String(v));mark();
+        if(at+1===s.path.length){$$('i',pz)[s.path[at][0]].classList.add('win');if(first)star(s.id+'-clean');star(s.id);sfx.win();pip('yay');$('#next').classList.add('hint');setTimeout(()=>my===TOK&&say(s.full||'Well done!'),900)}};g.append(b)}));
+    s.prizes.forEach(e=>pz.append(el('i','','➡ '+e)));const st=cells[key(s.path[0])];st.classList.add('ok');st.append(pet);mark();
+    w.append(g,pz);box.append(cap,w);setTimeout(()=>my===TOK&&say(t),450)};
+  s.reset=build;s.max=2},
+split(s,body){const box=el('div','quiz');body.append(box);let i=0;
+  const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
+    const q=s.qs[i],my=TOK,n=q.n,ways=q.ways||1,found=[],t=q.say||q.p,lab=q.labels||['part','part'];let b=0,lock=false;
+    const cap=el('div','inkcap',`<button class="speak sm">🔊</button> <span>${q.p}</span>`);$('.speak',cap).onclick=()=>say(t);
+    const w=el('div','spw'),bd=el('div'),pa=el('div','spp'),pb=el('div','spp'),ok=el('button','okb ready',ways>1?'✔ This is one way':'✔ Check'),log=el('div','splog'),rw=el('div','sprow');
+    w.dataset.need=q.need??'';w.dataset.ways=ways;pa.dataset.l=lab[0];pb.dataset.l=lab[1];
+    const upd=()=>{bd.innerHTML=BOND(n,[n-b,b])};
+    for(let k=0;k<n;k++){const it=el('button','spi',q.e);it.onclick=()=>{if(lock)return;sfx.tap();if(it.parentNode===pa){pb.append(it);b++}else{pa.append(it);b--}upd()};pa.append(it)}
+    ok.onclick=()=>{if(lock)return;const a=n-b,key=Math.min(a,b)+'-'+Math.max(a,b),dup=found.includes(key);
+      if((q.need!=null&&b!==q.need)||dup){bad();w.classList.remove('no');void w.offsetWidth;w.classList.add('no');say(dup?'Find a different way.':q.hint||'Try again.');return}
+      found.push(key);star(s.id+'-'+i+'-'+found.length);good();log.append(el('span','',`${n} = ${a} and ${b}`));say(`${NW[a]} and ${NW[b]} make ${NW[n]}.`);
+      if(found.length>=ways){lock=true;setTimeout(()=>{if(my===TOK){i++;draw()}},2400)}};
+    upd();w.append(bd,pa,pb);rw.append(ok,log);box.append(cap,w,rw,progress(s.qs.length,i));setTimeout(()=>my===TOK&&say(t),450)};
+  s.reset=()=>{i=0;draw()};s.max=s.qs.reduce((a,q)=>a+(q.ways||1),0)},
+spot(s,body){const box=el('div','quiz');body.append(box);let i=0;
+  const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
+    const q=s.qs[i],my=TOK,t=q.say||q.p;let first=true,done=false;
+    const cap=el('div','inkcap',`<button class="speak sm">🔊</button> <span>${q.p}</span>`),sc=el('div','scn');$('.speak',cap).onclick=()=>say(t);
+    sc.style.cssText=`width:${q.w||s.w||760}px;height:${q.h||s.h||340}px;${q.bg||s.bg||''}`;
+    q.things.forEach(([e,x,y,z=70,st=''],k)=>{const tap=!q.only||q.only.includes(k),b=el(tap?'button':'i',tap?'scb':'',e);b.style.cssText=`left:${x}px;top:${y}px;font-size:${z}px;${st}`;
+      if(tap){b.dataset.ok=k===q.a?1:0;b.onclick=()=>{if(done)return;if(k!==q.a){first=false;bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return}
+        done=true;b.classList.add('ok');if(q.reveal)b.innerHTML=q.reveal;if(first)star(s.id+'-'+i);good();say(q.full||t);setTimeout(()=>{if(my===TOK){i++;draw()}},2200)}}sc.append(b)});
+    box.append(cap,sc,progress(s.qs.length,i));setTimeout(()=>my===TOK&&say(t),450)};
+  s.reset=()=>{i=0;draw()};s.max=s.qs.length},
+turn(s,body){const box=el('div','quiz');body.append(box);let i=0;
+  const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
+    const q=s.qs[i],my=TOK,sym=q.sym||360,z=q.z||190,t=q.say||'Tap the shape to rotate it. Make it look like the dotted one.';let rot=q.from||0,first=true,done=false,n=0;
+    while((((q.from||0)+90*n-q.to)%sym+sym)%sym)n++;
+    const cap=el('div','inkcap',`<button class="speak sm">🔊</button> <span>${q.p||'Tap the shape to <b>rotate</b> it. Make it look like the dotted one'}</span>`),w=el('div','trw'),b=el('button','trbox trn',SH(q.k,q.c,z,rot)+'<span>↻ tap to rotate</span>'),g=el('div','trbox ghost',SH(q.k,q.c,z,q.to)+'<span>like this</span>'),ok=el('button','okb ready','✔ Check');
+    $('.speak',cap).onclick=()=>say(t);b.dataset.n=n;
+    b.onclick=()=>{if(done)return;rot+=90;sfx.tap();$('svg',b).style.transform=`rotate(${rot}deg)`};
+    ok.onclick=()=>{if(done)return;if(((rot-q.to)%sym+sym)%sym){first=false;bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return}
+      done=true;if(first)star(s.id+'-'+i);good();say(q.full||'It is still the same shape.');setTimeout(()=>{if(my===TOK){i++;draw()}},2100)};
+    w.append(b,g);box.append(cap,w,ok,progress(s.qs.length,i));if(i===0)setTimeout(()=>my===TOK&&say(t),450)};
+  s.reset=()=>{i=0;draw()};s.max=s.qs.length},
+walk(s,body){const box=el('div','quiz');body.append(box);let i=0;const D={U:[-1,0,'⬆','up'],D:[1,0,'⬇','down'],L:[0,-1,'⬅','left'],R:[0,1,'➡','right']};
+  const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
+    const q=s.qs[i],my=TOK,t=q.say||q.p,blk=new Map(q.blocks.map(([r,c,e])=>[r+','+c,e]));let pos=[...q.start],done=false;
+    const free=(r,c)=>r>=0&&c>=0&&r<q.rows&&c<q.cols&&!blk.has(r+','+c);
+    const seen=new Map([[pos+'','']]),qu=[[...pos]];let sol='';while(qu.length){const [r,c]=qu.shift();if(r===q.goal[0]&&c===q.goal[1]){sol=seen.get(r+','+c);break}for(const d in D){const nr=r+D[d][0],nc=c+D[d][1];if(free(nr,nc)&&!seen.has(nr+','+nc)){seen.set(nr+','+nc,seen.get(r+','+c)+d);qu.push([nr,nc])}}}
+    const cap=el('div','inkcap',`<button class="speak sm">🔊</button> <span>${q.p}</span>`),w=el('div','wkw'),g=el('div','wkg'),pad=el('div','wkp'),cells=[];$('.speak',cap).onclick=()=>say(t);w.dataset.sol=sol;
+    g.style.gridTemplateColumns=`repeat(${q.cols},auto)`;
+    const paint=()=>cells.forEach((cl,k)=>{const r=k/q.cols|0,c=k%q.cols;cl.textContent=r===pos[0]&&c===pos[1]?(q.pet||'🧒'):r===q.goal[0]&&c===q.goal[1]?(q.home||'🏠'):blk.get(r+','+c)||''});
+    for(let k=0;k<q.rows*q.cols;k++){const cl=el('div','wkc');cells.push(cl);g.append(cl)}
+    [['U','1/2'],['L','2/1'],['R','2/3'],['D','3/2']].forEach(([d,area])=>{const b=el('button','wkb',D[d][2]);b.dataset.d=d;b.style.gridArea=area;
+      b.onclick=()=>{if(done)return;const nr=pos[0]+D[d][0],nc=pos[1]+D[d][1];if(!free(nr,nc)){bad();w.classList.remove('no');void w.offsetWidth;w.classList.add('no');return}
+        cells[pos[0]*q.cols+pos[1]].classList.add('trail');pos=[nr,nc];sfx.tap();paint();
+        if(nr===q.goal[0]&&nc===q.goal[1]){done=true;star(s.id+'-'+i);good();say(q.full||'Home! Well done.');setTimeout(()=>{if(my===TOK){i++;draw()}},2200)}else say(D[d][3])};pad.append(b)});
+    paint();w.append(g,pad);box.append(cap,w,progress(s.qs.length,i));setTimeout(()=>my===TOK&&say(t),450)};
+  s.reset=()=>{i=0;draw()};s.max=s.qs.length},
+cross(s,body){const box=el('div','quiz');body.append(box);let i=0;
+  const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
+    const q=s.qs[i],my=TOK,n=q.n,kk=q.k,t=q.say||`Take away ${NW[kk]}. Tap ${NW[kk]} ${kk===1?q.one:q.many} to cross them out.`;let c=0,first=true,done=false;
+    const cap=el('div','inkcap',`<button class="speak sm">🔊</button> <span>${q.p||`Take away <b>${kk}</b>. Tap <b>${kk}</b> ${kk===1?q.one:q.many} to cross them out`}</span>`),w=el('div','crw'),sen=el('div','crs'),ok=el('button','okb ready','✔ Check');
+    $('.speak',cap).onclick=()=>say(t);w.dataset.k=kk;
+    const upd=()=>{sen.innerHTML=`${n} − <b>${c}</b> = ${done?n-c:'?'}`};
+    for(let j=0;j<n;j++){const b=el('button','crx',q.e);b.onclick=()=>{if(done)return;sfx.tap();c+=b.classList.toggle('x')?1:-1;upd()};w.append(b)}
+    ok.onclick=()=>{if(done)return;if(c!==kk){first=false;bad();w.classList.remove('no');void w.offsetWidth;w.classList.add('no');say(c<kk?'Cross out more.':'That is too many.');return}
+      done=true;upd();if(first)star(s.id+'-'+i);good();say(q.full||`${NW[n]} minus ${NW[kk]} equals ${NW[n-kk]}. ${NW[n-kk]} ${n-kk===1?q.one:q.many} are left.`);setTimeout(()=>{if(my===TOK){i++;draw()}},2600)};
+    upd();box.append(cap,w,sen,ok,progress(s.qs.length,i));setTimeout(()=>my===TOK&&say(t),450)};
+  s.reset=()=>{i=0;draw()};s.max=s.qs.length},
+picto(s,body){const box=el('div','quiz');body.append(box);let i=0;
+  const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
+    const q=s.qs[i],my=TOK,t=q.say||q.p,max=q.max||8,cnt=q.cats.map(()=>0);let first=true,done=false;
+    const cap=el('div','inkcap',`<button class="speak sm">🔊</button> <span>${q.p}</span>`),w=el('div','pgw'),ok=el('button','okb ready','✔ Check');$('.speak',cap).onclick=()=>say(t);
+    q.cats.forEach(([icon,label,need,col],k)=>{const c=el('div','pgc'),st=el('div','pgs'+(q.block?' blk':'')),bt=el('div','pgb'),mi=el('button','','−'),pl=el('button','pgadd','+');c.dataset.need=need;if(col)st.style.setProperty('--bc',col);
+      pl.onclick=()=>{if(done||cnt[k]>=max)return;cnt[k]++;sfx.tap();st.append(el('i','',q.block?'':icon))};
+      mi.onclick=()=>{if(done||!cnt[k])return;cnt[k]--;sfx.tap();st.lastElementChild.remove()};
+      bt.append(mi,pl);c.append(st,el('div','pgl',label),bt);w.append(c)});
+    ok.onclick=()=>{if(done)return;if(q.cats.some((c,k)=>cnt[k]!==c[2])){first=false;bad();w.classList.remove('no');void w.offsetWidth;w.classList.add('no');say('Count again.');return}
+      done=true;if(first)star(s.id+'-'+i);good();say(q.full||'Well done!');setTimeout(()=>{if(my===TOK){i++;draw()}},2400)};
+    box.append(cap,w,ok,progress(s.qs.length,i));setTimeout(()=>my===TOK&&say(t),450)};
+  s.reset=()=>{i=0;draw()};s.max=s.qs.length},
+setclock(s,body){const box=el('div','quiz');body.append(box);let i=0;
+  const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
+    const q=s.qs[i],my=TOK,want=TIMEW(q.h,q.half),t=q.say||`Show ${want}.`;let hr=12,half=false,first=true,done=false;
+    const cap=el('div','inkcap',`<button class="speak sm">🔊</button> <span>${q.p||`Show <b>${want}</b> on the clock`}</span>`),rw=el('div','ckrow'),w=el('div','ckw'),side=el('div','ckside'),tx=el('div','ckt'),ok=el('button','okb ready','✔ Check'),ms=[];$('.speak',cap).onclick=()=>say(t);
+    w.dataset.h=q.h;w.dataset.half=q.half?1:0;
+    const upd=()=>{$$('svg',w).forEach(x=>x.remove());w.insertAdjacentHTML('afterbegin',CLOCK(hr,half?30:0,340,0));$$('.ckn',w).forEach(b=>b.classList.toggle('sel',+b.dataset.h===hr));ms.forEach((b,k)=>b.classList.toggle('sel',!!k===half));tx.textContent=TIMEW(hr,half)};
+    for(let n=1;n<=12;n++){const a=n*30*Math.PI/180,b=el('button','ckn',n);b.dataset.h=n;b.style.left=170+128*Math.sin(a)+'px';b.style.top=170-128*Math.cos(a)+'px';b.onclick=()=>{if(done)return;hr=n;sfx.tap();upd()};w.append(b)}
+    ["o'clock",'half past'].forEach((l,k)=>{const b=el('button','ckm',l);b.dataset.m=k;b.onclick=()=>{if(done)return;half=!!k;sfx.tap();upd()};ms.push(b);side.append(b)});
+    ok.onclick=()=>{if(done)return;if(hr!==q.h||half!==!!q.half){first=false;bad();w.classList.remove('no');void w.offsetWidth;w.classList.add('no');return}
+      done=true;if(first)star(s.id+'-'+i);good();say(q.full||`It is ${want}.`);setTimeout(()=>{if(my===TOK){i++;draw()}},2200)};
+    side.append(tx,ok);rw.append(w,side);upd();box.append(cap,rw,progress(s.qs.length,i));setTimeout(()=>my===TOK&&say(t),450)};
+  s.reset=()=>{i=0;draw()};s.max=s.qs.length},
+pickall(s,body){const box=el('div','quiz');body.append(box);let i=0;
+  const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
+    const q=s.qs[i],my=TOK,t=q.say||`Tap every picture that shows ${NW[q.n]}.`;let first=true,left=q.items.filter(x=>x[1]===q.n).length;
+    const cap=el('div','inkcap',`<button class="speak sm">🔊</button> ${q.p||`Tap <b>every</b> picture that shows <b>${q.n}</b>`}`),pk=el('div','pks');$('.speak',cap).onclick=()=>say(t);
+    shuffle(q.items).forEach(([h,v],k)=>{const b=el('button','pk',h);b.style.animationDelay=k*.07+'s';b.dataset.ok=v===q.n?1:0;
+      b.onclick=()=>{if(b.classList.contains('ok')||!left)return;if(v!==q.n){first=false;bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return}
+        b.classList.add('ok');sfx.pop();if(--left===0){if(first)star(s.id+'-'+i);good();say(q.full||NW[q.n]);setTimeout(()=>{if(my===TOK){i++;draw()}},1900)}};pk.append(b)});
+    box.append(cap,pk,progress(s.qs.length,i));setTimeout(()=>my===TOK&&say(t),450)};
+  s.reset=()=>{i=0;draw()};s.max=s.qs.length},
+colourby(s,body){const box=el('div','quiz');body.append(box);
+  const build=()=>{box.innerHTML='';let cur=null,left=s.items.length;const miss=new Set(),col=Object.fromEntries(s.key);
+    const cap=el('div','inkcap',`${E('🖌️','swing',60)} ${s.p||'Pick a colour. Tap the pictures with <b>that number</b>'}`),keys=el('div','keyrow'),pk=el('div','pks');
+    s.key.forEach(([n,c])=>{const b=el('button','keyb',`<i style="background:${COLS[c]}"></i>${n}`);b.dataset.n=n;b.onclick=()=>{cur=n;sfx.tap();say(`${NW[n]} is ${c}`);$$('.keyb',keys).forEach(x=>x.classList.toggle('sel',x===b))};keys.append(b)});
+    shuffle(s.items.map((it,k)=>[it,k])).forEach(([[h,n],k],j)=>{const b=el('button','pk',h);b.style.animationDelay=j*.06+'s';b.dataset.n=n;b.style.height='150px';b.style.minWidth='200px';
+      b.onclick=()=>{if(b.classList.contains('done'))return;if(cur!==n){miss.add(k);bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return}
+        b.classList.add('done');b.style.background=COLS[col[n]];sfx.pop();if(!miss.has(k))star(s.id+'-'+k);if(--left===0){sfx.win();pip('yay');$('#next').classList.add('hint')}};pk.append(b)});
+    box.append(cap,keys,pk)};
+  s.reset=build;s.max=s.items.length},
+estimate(s,body){const box=el('div','quiz');body.append(box);let i=0;
+  const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
+    const q=s.qs[i],n=q.n,w=n===1?q.one:q.many,my=TOK,best=[...q.opts].sort((a,b)=>Math.abs(a-n)-Math.abs(b-n))[0];let chosen=null;
+    const t=`About how many ${q.many}? Do not count!`,cap=el('div','inkcap',`<button class="speak sm">🔊</button> About how many <b>${q.many}</b>? Do not count!`);$('.speak',cap).onclick=()=>say(t);
+    const rowd=el('div','tcrow'),field=el('div','field calm'),num=el('div','bignum','?'),os=el('div','opts'),msg=el('div','estmsg','');
+    const slots=shuffle([...Array(21).keys()]).slice(0,n).sort((a,b)=>a-b),things=slots.map((cell,j)=>{const b=el('div','thing',`<i class="e">${q.e}</i>`);b.style.cssText=`left:${14+(cell%7)*130+rnd(0,24)}px;top:${20+(cell/7|0)*96+rnd(0,10)}px;font-size:76px`;field.append(b);return b});
+    q.opts.forEach(v=>{const b=el('button','opt','about '+v);b.dataset.best=v===best?1:0;
+      b.onclick=async()=>{if(chosen!=null)return;chosen=v;sfx.tap();$$('button',os).forEach(x=>x.disabled=true);b.style.background='var(--sun)';cap.innerHTML=`${E('👆','bob',60)} Now count to check!`;num.textContent=0;
+        for(let c=1;c<=n;c++){await wait(170);if(my!==TOK)return;things[c-1].classList.add('got');things[c-1].append(el('span','badge',c));num.textContent=c;sfx.tick()}
+        await wait(350);if(my!==TOK)return;num.innerHTML=`${n}<small>${NW[n]}</small>`;b.style.background='';$$('button',os).find(x=>x.dataset.best==='1').classList.add('ok');
+        if(v===best){star(s.id+'-'+i);good();msg.innerHTML=`${n} is close to ${v}. <span style="color:var(--ok)">Good estimate!</span>`;say(`${NW[n]} ${w}. About ${NW[v]} is a good estimate!`)}
+        else{b.classList.add('no');bad();msg.innerHTML=`${n} is closer to <span style="color:var(--ok)">${best}</span>.`;say(`${NW[n]} ${w}. That is closer to ${NW[best]}.`)}
+        setTimeout(()=>{if(my===TOK){i++;draw()}},3000)};os.append(b)});
+    rowd.append(field,num);box.append(cap,rowd,os,msg,progress(s.qs.length,i));setTimeout(()=>my===TOK&&say(t),450)};
+  s.reset=()=>{i=0;draw()};s.max=s.qs.length},
+board(s,body){const box=el('div','quiz');body.append(box);const hi=s.hi||20,goal=s.goal||4,X=v=>60+v*1220/hi;
+  const build=()=>{box.innerHTML='';let pos=0,d=0,wins=0,first=true,busy=false;const my=TOK;
+    const cap=el('div','inkcap',`${E('🎲','swing',60)} Roll the dice. Tell the number <b>without counting</b>!`),nl=el('div','nl track'+(hi>10?' dense':'')),tok=el('div','frog token',`<i>${s.pet||'🐱'}</i>`),rowd=el('div','bdrow'),roll=el('button','playb','🎲 Roll'),face=el('div',''),os=el('div','opts');
+    const ticks=[...Array(hi+1)].map((_,v)=>{const tk=el('div','nlt'+(v?'':' ok'),`<span>${v===hi?'🏁':v}</span>`);tk.style.left=X(v)+'px';nl.append(tk);return tk});tok.style.left=X(0)+'px';nl.append(tok);
+    roll.onclick=()=>{if(busy||pos>=hi)return;busy=true;first=true;d=1+Math.floor(Math.random()*6);sfx.pop();face.innerHTML=DICE(d,130);os.innerHTML='';const o=near(d,1,6);os.dataset.a=o.indexOf(d);
+      o.forEach(v=>{const b=el('button','opt',v);b.onclick=()=>{if(!busy)return;if(v!==d){first=false;bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return}
+        b.classList.add('ok');busy=false;pos=Math.min(hi,pos+d);for(let k=0;k<=pos;k++)ticks[k].classList.add('ok');tok.style.left=X(pos)+'px';tok.classList.remove('hop');void tok.offsetWidth;tok.classList.add('hop');
+        if(first&&wins<goal)star(s.id+'-'+wins++);good();say(pos>=hi?'Twenty! You win!':`${NW[d]}. Now we are on ${NW[pos]}.`);$$('button',os).forEach(x=>x.disabled=true);
+        if(pos>=hi){roll.disabled=true;roll.textContent='🏁 Finish!';setTimeout(()=>my===TOK&&sfx.win(),600);$('#next').classList.add('hint')}};os.append(b)})};
+    rowd.append(roll,face,os);box.append(cap,nl,rowd)};
+  s.reset=build;s.max=goal},
+check(s,body){const box=el('div','chk');s.lines.forEach(t=>{const r=el('div','',`<span>${t}</span><span></span>`);
+    ['😐','🙂','🤩'].forEach(f=>{const b=el('button','',f);b.onclick=()=>{$$('button',r).forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sfx.ok();pip('yay');if($$('.sel',box).length===s.lines.length)$('#next').classList.add('hint')};r.lastChild.append(b)});box.append(r)});
+  body.append(box);s.max=0}
+};
+
+/* ---------- special slides ---------- */
+function title(s,node){
+  node.innerHTML=`<div class="sun"></div><i class="cloud e" style="top:40px">☁️</i><i class="cloud e" style="top:170px;animation-delay:-12s;font-size:90px">☁️</i>
+   <i class="bird e">🐦</i><i class="bird e" style="top:230px;animation-delay:-6s,-.4s;font-size:40px">🐦</i><i class="bus e">🚌</i>
+   <div class="school">${UNIT.icon}</div><h1>${UNIT.word.split('').map((c,i)=>`<span style="animation-delay:${i*.12}s">${c}</span>`).join('')}</h1>
+   <div class="tag">${UNIT.tag}</div>
+   <div class="namebox"><span>What is your name?</span><input id="nm" maxlength="12" placeholder="Write your name" autocomplete="off" spellcheck="false"></div>
+   <div id="nmNote"></div><button class="go" id="start">▶ Let's go!</button>`;
+  const inp=$('#nm',node),note=$('#nmNote',node);
+  inp.oninput=()=>{let v=inp.value.replace(/[^A-Za-z ]/g,'');if(v&&v[0]!==v[0].toUpperCase()){v=v[0].toUpperCase()+v.slice(1);note.textContent='✨ A name starts with an upper case letter!';sfx.ok()}inp.value=v;NAME=v.trim()};
+  $('#start',node).onclick=()=>{sfx.win();say((NAME?`Hello, ${NAME}! `:'Hello! ')+UNIT.hello);go(1)};
+}
+function map(s,node){
+  const first=p=>S.findIndex(x=>x.part===p);
+  node.innerHTML=`<h1>${UNIT.mapTitle}</h1><div class="body"><div class="map"><svg viewBox="0 0 1460 600"><path class="road" d="M40 520 C160 520 200 440 300 420 C460 390 520 250 700 250 C880 250 900 440 1080 430 C1240 420 1300 260 1400 180"/><path class="dash" d="M40 520 C160 520 200 440 300 420 C460 390 520 250 700 250 C880 250 900 440 1080 430 C1240 420 1300 260 1400 180"/></svg>
+    <div class="mbus"><span>🚌</span></div></div></div>`;
+  const m=$('.map',node);
+  const SEG=[[40,520,160,520,200,440,300,420],[300,420,460,390,520,250,700,250],[700,250,880,250,900,440,1080,430],[1080,430,1240,420,1300,260,1400,180]];
+  const at=u=>{const g=SEG[Math.min(3,Math.floor(u))],x=Math.min(1,u-Math.min(3,Math.floor(u))),y=1-x,f=k=>y*y*y*g[k]+3*y*y*x*g[k+2]+3*y*x*x*g[k+4]+x*x*x*g[k+6];return[f(0),f(1)]};
+  const keys=Object.keys(UNIT.parts);if(keys.length>4)m.classList.add('many');
+  [...keys.map((p,k)=>{const [x,y]=at(keys.length===3?k+1:(k+1)*3.4/keys.length);return[p,x,y-30,...UNIT.parts[p]]}),['fin',1380,130,'🏆','Finish!','النهاية']].forEach(([p,x,y,e,t,ar])=>{
+    const b=el('button','stn',`<b>${e}</b><span>${t}</span><small>${ar}</small>`);b.style.left=x+'px';b.style.top=y+'px';b.style.setProperty('--k',p==='fin'?'#2fb36b':`var(--${p})`);
+    b.onclick=()=>{sfx.win();go(p==='fin'?S.length-1:first(p))};m.append(b)});
+  node.dataset.part='a';
+}
+let fxRun=0;
+function final(s,node){node.id='sF';
+  node.innerHTML=`<canvas id="fx" width="1600" height="900"></canvas><div class="body"><div class="cert"><div class="cup">🏆</div><h2>Certificate of a Super Star</h2><div class="nm" id="cnm"></div><p>finished <span style="color:var(--a)">${UNIT.pill}</span></p><p id="tot"></p><div class="ar" id="totAr"></div></div></div>`;
+  const cv=$('#fx',node),cx=cv.getContext('2d');let ps=[];
+  const loop=id=>{if(id!==fxRun)return;cx.fillStyle='rgba(17,26,48,.22)';cx.fillRect(0,0,1600,900);
+    if(Math.random()<.07){const x=rnd(150,1450),y=rnd(90,480),h=rnd(0,360);for(let k=0;k<46;k++){const a=rnd(0,6.28),v=rnd(1.5,7);ps.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,h})}tone(rnd(300,700),.25,'triangle',.03)}
+    ps=ps.filter(p=>p.l>0);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.l-=.013;cx.fillStyle=`hsla(${p.h},95%,65%,${p.l})`;cx.beginPath();cx.arc(p.x,p.y,4,0,7);cx.fill()});requestAnimationFrame(()=>loop(id))};
+  s.enter=()=>{$('#cnm').textContent=NAME||'Super Star';$('#tot').textContent=`⭐ ${stars} of ${TOTAL} stars`;
+    $('#totAr').textContent=stars>=TOTAL*.8?(UNIT.doneAr||'ممتاز! أنتِ نجمة الرياضيات'):stars>=TOTAL*.4?'أحسنتِ! عودي للأنشطة لتجمعي نجومًا أكثر':'بداية جميلة! جرّبي الأنشطة لتجمعي النجوم';
+    sfx.win();say(`Well done${NAME?', '+NAME:''}! You are a super star!`);const id=++fxRun;loop(id)};
+  s.leave=()=>{fxRun++};
+}
+
+/* ---------- mount ---------- */
+document.title=UNIT.pill;$('.unit').textContent=UNIT.pill;if(UNIT.css)document.head.append(el('style','',UNIT.css));
+const wrap=$('#slides');
+S.forEach((s,n)=>{const node=el('section','slide');s.id=node.id='s'+n;s.node=node;if(s.part)node.dataset.part=s.part;
+  if(s.type==='title')title(s,node);else if(s.type==='map')map(s,node);else if(s.type==='final')final(s,node);
+  else{node.innerHTML=`<h1>${s.title}</h1>${s.tip?`<div class="tip">${s.tip}</div>`:''}<div class="body"></div>`;ENG[s.type](s,$('.body',node))}
+  if(s.amb)amb(node,s.amb);wrap.append(node)});
+const TOTAL=S.reduce((a,s)=>a+(s.max||0),0);
+function go(n){n=Math.max(0,Math.min(S.length-1,n));if(S[cur].leave)S[cur].leave();cur=n;TOK++;try{speechSynthesis.cancel()}catch(e){}if(CLIP){try{CLIP.pause()}catch(e){}CLIP=null}
+  const s=S[n];S.forEach((x,k)=>x.node.classList.toggle('on',k===n));
+  $('#partLbl').textContent=s.part?UNIT.parts[s.part][1]:'';$('#bar').style.visibility=n===0?'hidden':'visible';$('#nav').style.visibility=n===0?'hidden':'visible';
+  $('#prev').disabled=n===0;const nx=$('#next');nx.disabled=n===S.length-1;nx.classList.remove('hint');
+  const pc=n/(S.length-1)*100;$('#pfill').style.width=pc+'%';$('#pbus').style.left=pc+'%';$('#pnum').textContent=`${n+1} / ${S.length}`;
+  $('#stage').classList.toggle('dark',s.type==='final');
+  const rf=s.ref;$('#refs').innerHTML=rf?`<span class="rf sb${rf[2]!=='ab'?' on':''}">📘 Student Book ${rf[0]||'—'}</span><span class="rf ab${rf[2]!=='sb'?' on':''}">📗 Activity Book ${rf[1]||'—'}</span>`:'';
+  const b=$('#bub');b.textContent=s.ar||'';b.style.display=s.ar?'':'none';b.classList.remove('new');void b.offsetWidth;b.classList.add('new');
+  if(s.reset)s.reset();if(s.enter)s.enter();
+}
+$('#prev').onclick=()=>{sfx.tap();go(cur-1)};$('#next').onclick=()=>{sfx.tap();go(cur+1)};
+$('#mapB').onclick=()=>go(1);$('#pip').onclick=()=>{pip('yay');sfx.ok()};
+$('#muteB').onclick=e=>{MUTE=!MUTE;e.currentTarget.textContent=MUTE?'🔇':'🔊';if(MUTE)try{speechSynthesis.cancel()}catch(x){}};
+$('#fsB').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight'||e.key==='PageDown')go(cur+1);if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1)});
+function fit(){K=Math.min(innerWidth/1600,innerHeight/900);$('#stage').style.transform=`scale(${K}) translate(-50%,-50%)`}
+addEventListener('resize',fit);fit();go(0);
+</script>
+</body>
+</html>

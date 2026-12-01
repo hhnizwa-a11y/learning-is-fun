@@ -1,0 +1,32 @@
+{
+ "lang": "ar",
+ "dir": "rtl",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#fff8ef",
+ "theme_color": "#23314f",
+ "id": "maths",
+ "name": "Maths is Fun",
+ "short_name": "Maths is Fun",
+ "description": "عروض تفاعلية لكتاب الرياضيات للصف الأول — الوحدات من ١ إلى ١٤",
+ "start_url": "./",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
