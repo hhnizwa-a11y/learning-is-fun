@@ -20,7 +20,7 @@
 :root{--ink:#23314f;--paper:#fffdf6;--a:#ff7a3d;--c:#2f8fe6;--ok:#2fb36b;--sun:#ffc93c;--line:#e7dcc6;--soft:#5b6884}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
-body{min-height:100vh;background:linear-gradient(#fff8ef,#ffe9d6) fixed;font-family:"Baloo Bhaijaan 2","Baloo 2",system-ui,sans-serif;color:var(--ink);font-weight:700;line-height:1.6;overflow-x:hidden}
+body{min-height:100vh;background:#c3e5ec;font-family:"Baloo Bhaijaan 2","Baloo 2",system-ui,sans-serif;color:var(--ink);font-weight:700;line-height:1.6;overflow-x:hidden}
 a,button{touch-action:manipulation}
 .en{font-family:"Baloo 2",system-ui,sans-serif;direction:ltr;unicode-bidi:isolate}
 main{max-width:980px;margin:0 auto;padding:22px 16px 40px}
@@ -52,6 +52,15 @@ h1 small{display:block;font-size:.4em;font-weight:700;color:var(--soft);line-hei
 .btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(35,49,79,.18)}
 .btn.wa{background:#25D366;color:#fff}.btn.call{background:#dff0ff}.btn.ig{background:linear-gradient(90deg,#fdd6e8,#e8dcff)}
 footer{margin-top:26px;text-align:center;font-size:14px;color:#6b7791;line-height:1.8}
+/* the page's own clay scene, fixed behind everything (a fixed layer: iPhone ignores a fixed background on body): tall
+   on an upright phone, wide on other screens; the sky colour shows while it loads. What stands on the scene itself and
+   not on a card (the title, the question, the footer) gets a pale glass, so it reads over the sky and over the hills. */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:#c3e5ec url(bg-hub-tall.webp) center bottom/cover no-repeat}
+@media (min-aspect-ratio:4/5){body::before{background-image:url(bg-hub-wide.webp)}}
+header,.ask,footer{background:rgba(255,253,246,.8);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);border-radius:24px;box-shadow:0 4px 14px rgba(35,49,79,.08)}
+header{padding:10px 14px}
+.ask{display:inline-block;padding:2px 18px}
+footer{padding:8px 14px;color:#56627c}
 @media (hover:hover){.cur:hover{transform:translateY(-4px)}}
 @media (max-width:640px){
   main{padding:14px 12px 30px}
