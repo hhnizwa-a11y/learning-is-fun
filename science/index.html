@@ -308,7 +308,7 @@ footer{margin-top:26px;text-align:center;font-size:14px;color:#6b7791;line-heigh
     <div id="instNote"></div>
     <div class="row"><input id="code" placeholder="NIZ-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" aria-label="رمز التفعيل"><button class="btn go" id="go">تفعيل</button></div>
     <div class="msg" id="msg" role="status"></div>
-    
+    <p style="font-size:13px;opacity:.75;margin:8px 0 0">عند التفعيل يصل إلى المطوّر رقم الرمز ونوع الجهاز وبلده (من المنطقة الزمنية) فقط، ليعرف أنّ الرمز فُعِّل. لا يُرسَل اسم ولا رقم هاتف ولا موقع دقيق.</p>
   </section>
 
   <section class="box">
@@ -316,6 +316,7 @@ footer{margin-top:26px;text-align:center;font-size:14px;color:#6b7791;line-heigh
     <p><span class="en">Hamza · Nizwadeveloper</span></p>
     <div class="row"><button class="btn" id="ph">📞 <span class="en">97247727</span></button><a class="btn ig" id="ig" target="_blank" rel="noopener">📷 <span class="en">@nizwadeveloper</span></a></div>
     <div class="row" id="two"><a class="btn call" id="call">📞 اتصال</a><a class="btn wa" id="wa" target="_blank" rel="noopener">💬 رسالة واتساب</a></div>
+    <p class="price"><span>🏷️ خصم خاص</span>سعر الباقة (الوحدات ١–٩): <s>١٤ ريالًا</s> <b>الآن ١٠ ريالات فقط</b></p>
     <p style="margin:10px 0 0">💳 التحويل: <b class="en" style="font-size:22px;font-weight:800">95153392</b> <button class="btn xferCopy" type="button" style="padding:4px 12px;font-size:14px">📋 نسخ الرقم</button></p>
   </section>
 
@@ -333,6 +334,7 @@ footer{margin-top:26px;text-align:center;font-size:14px;color:#6b7791;line-heigh
   <a class="btn call" id="cCall">📞 اتصال <span class="en">97247727</span></a>
   <a class="btn wa" id="cWa" target="_blank" rel="noopener">💬 رسالة واتساب</a>
   <a class="btn ig" id="cIg" target="_blank" rel="noopener">📷 <span class="en">@nizwadeveloper</span></a>
+  <p class="price"><span>🏷️ خصم خاص</span>سعر الباقة (الوحدات ١–٩): <s>١٤ ريالًا</s> <b>الآن ١٠ ريالات فقط</b></p>
   <button class="btn xferCopy" type="button" style="white-space:nowrap" aria-label="نسخ رقم التحويل 95153392">💳 التحويل: <span class="en">95153392</span></button>
   <button class="btn go" id="cApp">⬇️ حفظ التطبيق كملف كامل</button>
   <button class="btn" id="cFile" style="display:none">⬇️ حفظ التطبيق كملف كامل</button>
@@ -1031,7 +1033,7 @@ const INST=(()=>{
   /* activation notice (web app only): once per device, the developer's sheet gets the code's serial and licence number,
      a random number for this device, and what kind of device it is. No name, no phone number. A failure is retried on the
      next start and never touches the app. */
-  const ACT='';
+  const ACT='https://script.google.com/macros/s/AKfycbyYBV4msuNI0hiGUAUO5WgvkpbbpZBSAlRyPfcCrZfbMjEomJ6UuoQ_zoWMvI5Azr9Rog/exec';
   function device(cb){
     const ua=navigator.userAgent||'',ipad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
     const r={k:ipad||(/Android/.test(ua)&&!/Mobile/.test(ua))?'tablet':/iPhone|iPod|Android|Mobi/.test(ua)?'phone':'computer',
