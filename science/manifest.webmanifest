@@ -1,0 +1,32 @@
+{
+ "lang": "ar",
+ "dir": "rtl",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#fff8ef",
+ "theme_color": "#23314f",
+ "id": "science",
+ "name": "Science is Fun",
+ "short_name": "Science is Fun",
+ "description": "عروض تفاعلية لكتاب العلوم للصف الأول — الوحدات من ١ إلى ٩",
+ "start_url": "./",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

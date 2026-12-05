@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#23314f">
+<title>Science is Fun · صفحة وليّ الأمر</title>
+<link rel="manifest" href="parent.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/parent-192.png">
+<link rel="apple-touch-icon" href="icons/parent-apple.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="وليّ الأمر">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* The parent's page of Science is Fun (written by science-is-fun/tools/port.mjs from the sister app). Same palette and fonts as the app (src/shell.html).
+   It reads the children's progress and writes the goal; the child's side is src/family.js. */
+:root{--ink:#23314f;--paper:#fffdf6;--a:#ff7a3d;--b:#e8479b;--c:#2f8fe6;--ok:#2fb36b;--sun:#ffc93c;--line:#e7dcc6;--soft:#5d6a88}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{min-height:100vh;background:linear-gradient(#fff8ef,#ffe9d6) fixed;font-family:"Baloo Bhaijaan 2","Baloo 2",system-ui,sans-serif;color:var(--ink);font-weight:700;line-height:1.7;overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+.en{font-family:"Baloo 2",system-ui,sans-serif;direction:ltr;unicode-bidi:isolate}
+main{max-width:720px;margin:0 auto;padding:16px 16px 48px}
+header.top{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+header.top img{width:58px;height:58px;border-radius:16px;border:3px solid var(--ink);object-fit:cover;background:#fff;flex:none}
+header.top h1{font-size:24px;font-weight:800;line-height:1.5;flex:1;min-width:0}
+header.top h1 small{display:block;font-size:15px;color:var(--soft);font-weight:700;line-height:1.6}
+.card{background:#fff;border:4px solid var(--ink);border-radius:24px;padding:16px;box-shadow:0 7px 0 rgba(35,49,79,.14);margin-bottom:14px}
+.card h3{font-size:21px;font-weight:800;line-height:1.6;margin-bottom:6px}
+.btn{min-height:50px;border:4px solid var(--ink);border-radius:16px;background:#fff;font-weight:800;font-size:18px;padding:6px 18px;line-height:1.6}
+.btn:active{transform:translateY(2px)}
+.btn:disabled{opacity:.5}
+.btn.go{background:var(--a);color:#fff}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.lite{border-width:3px;font-size:16px;min-height:44px;padding:4px 14px}
+.btn.bad{border-color:#c0392b;color:#c0392b}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input.f{width:100%;min-height:54px;border:4px solid var(--ink);border-radius:16px;padding:6px 14px;font-size:20px;font-weight:800;background:var(--paper);line-height:1.7}
+input.f:focus,.pin input:focus{outline:4px solid var(--sun)}
+label.l{display:block;font-size:16px;margin:10px 2px 4px;line-height:1.7}
+.hint{font-size:15px;color:var(--soft);font-weight:500;line-height:1.8}
+.msg{font-size:16px;line-height:1.8;margin-top:8px;min-height:1em}
+.msg.bad{color:#c0392b}
+.pin{display:flex;gap:10px;direction:ltr;justify-content:center;margin:10px 0}
+.pin input{width:58px;height:66px;text-align:center;font-size:30px;border:4px solid var(--ink);border-radius:16px;background:var(--paper);font-family:"Baloo 2",sans-serif;font-weight:800}
+.kids{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.kid{border:4px solid var(--ink);border-radius:99px;background:#fff;padding:4px 18px;font-size:18px;font-weight:800;min-height:46px;line-height:1.6}
+.kid[aria-pressed=true]{background:var(--c);color:#fff}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:14px}
+@media(max-width:560px){.stats{grid-template-columns:minmax(0,1fr)}}
+.stats .wide{grid-column:1/-1}
+.stat{min-width:0;background:#fff;border:4px solid var(--ink);border-radius:20px;padding:10px 12px;text-align:center}
+.stat .n{font-size:34px;font-weight:800;line-height:1.4}
+.stat .t{font-size:15px;color:var(--soft);line-height:1.7}
+.week{display:flex;gap:6px;justify-content:center;margin-top:4px}
+.week i{width:32px;height:32px;border-radius:50%;border:3px solid var(--ink);font-style:normal;font-size:14px;display:flex;align-items:center;justify-content:center;background:#fff;line-height:1}
+.week i.on{background:var(--ok);color:#fff}
+.meds{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.meds img{width:46px;height:46px;object-fit:contain;filter:grayscale(1);opacity:.35}
+.meds img.on{filter:none;opacity:1}
+/* a medal pressed in the row opens large over the page (its full face, with what it is and how it is earned) */
+.meds img{cursor:pointer;border-radius:50%}.meds img:focus-visible{outline:3px solid var(--sun,#ffc93c);outline-offset:2px}
+.mbig{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;background:rgba(20,28,48,.9);text-align:center;color:#fff;cursor:pointer}
+.mbig[hidden]{display:none}
+.mbig .mb-w{perspective:900px}
+.mbig img{display:block;width:min(78vw,52vh,420px);height:auto;filter:drop-shadow(0 16px 24px rgba(0,0,0,.5));animation:mbIn .55s cubic-bezier(.2,1.3,.4,1) both,mbSway 4.5s ease-in-out .55s infinite}
+.mbig img.off{filter:grayscale(1) brightness(.75) drop-shadow(0 16px 24px rgba(0,0,0,.5));opacity:.6}
+.mbig b{font-size:clamp(20px,5.4vw,26px);line-height:1.5}.mbig span{font-size:clamp(15px,4.2vw,18px);line-height:1.7;max-width:30em}
+.mbig button{margin-top:6px;font:inherit;font-weight:800;font-size:17px;padding:9px 26px;border:0;border-radius:999px;background:#ffc93c;color:#23314f;cursor:pointer}
+@keyframes mbIn{from{transform:scale(.15) rotateY(200deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes mbSway{0%,100%{transform:rotateY(-18deg)}50%{transform:rotateY(18deg)}}
+@media (prefers-reduced-motion:reduce){.mbig img{animation:none}}
+.bar{height:20px;border:3px solid var(--ink);border-radius:99px;background:#f1ebdd;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sun),var(--a));border-radius:99px;transition:width .5s}
+.goal{background:linear-gradient(#fff7db,#ffeeb5)}
+.goal .prize{font-size:26px;font-weight:800;line-height:1.6;overflow-wrap:anywhere}
+.slots{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
+.slots i{font-style:normal;font-size:28px;line-height:1.3;filter:grayscale(1);opacity:.35}
+.slots i.on{filter:none;opacity:1}
+.unit{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:2px dashed var(--line)}
+details.ud{border-top:2px dashed var(--line)}
+details.ud:first-child{border-top:0}
+details.ud>summary{list-style:none;cursor:pointer;border-top:0}
+details.ud>summary::-webkit-details-marker{display:none}
+details.ud[open]>summary{background:var(--paper);border-radius:14px}
+.unit .sub{font-size:13px;color:var(--soft);font-weight:500;line-height:1.7}
+.ubody{padding:6px 4px 14px}
+.merow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.merow>div{flex:1;min-width:130px}
+.merow b{display:block;font-size:19px;font-weight:800;line-height:1.7;overflow-wrap:anywhere}.merow small{display:block;font-size:13.5px;line-height:1.8;opacity:.75}
+.av{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;border:3px solid var(--ink);background:#fff;font-size:26px;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.kid img{width:30px;height:30px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-inline-end:6px;border:2px solid var(--ink)}
+#meCard{margin-bottom:14px}
+.fact{display:grid;grid-template-columns:28px 1fr;gap:6px;font-size:15px;font-weight:500;line-height:1.9;padding:3px 0}
+.fact b{font-weight:800}
+.fact small{display:block;color:var(--soft);font-size:13px;line-height:1.8}
+.fact ul{margin:2px 18px 0 0;padding:0}
+.parts{display:grid;gap:6px;margin:8px 0}
+.parts .pn{font-size:14px;font-weight:700;line-height:1.7}
+.parts .bar{height:12px}
+details.all{margin-top:8px}
+details.all>summary{cursor:pointer;font-size:18px;font-weight:700;line-height:2.1;color:var(--c)}
+.tw{overflow-x:auto;margin-top:6px}
+.tw table{border-collapse:collapse;width:100%;font-size:14px;font-weight:500;line-height:1.7}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:start;vertical-align:top}
+.tw th{font-weight:800;white-space:nowrap}
+.tw tr.un td{color:var(--soft)}
+.now{font-size:16px;font-weight:500;line-height:1.8;margin:0 2px 12px}
+.day{padding:8px 0;border-top:2px dashed var(--line)}
+.day:first-child{border-top:0}
+.day .dn{font-size:16px;font-weight:800;line-height:1.7}
+.day .dl{font-size:15px;font-weight:500;line-height:1.8;color:var(--soft)}
+.unit .ic{width:46px;height:46px;border-radius:14px;background:var(--paper);border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:24px;line-height:1}
+.unit .nm{font-size:16px;line-height:1.6}
+.unit .sc{font-size:16px;white-space:nowrap;line-height:1.6}
+.unit .bar{height:14px;margin-top:3px}
+.unit .bar::after{content:"";position:absolute;inset-block:0;inset-inline-start:70%;width:3px;background:var(--ink);opacity:.45}
+.unit.done .bar i{background:var(--ok)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:3px solid var(--ink);border-radius:99px;background:#fff;padding:3px 14px;font-size:16px;font-weight:700;min-height:44px;line-height:1.7}
+.chip[aria-pressed=true]{background:var(--sun)}
+.foot{font-size:14px;color:var(--soft);font-weight:500;line-height:1.9;text-align:center;margin-top:18px}
+.foot a{color:inherit}
+.inst{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;border:4px solid var(--ink);border-radius:20px;background:var(--c);color:#fff;padding:8px 14px;font-size:19px;font-weight:800;line-height:1.7;text-align:start;margin-bottom:14px;box-shadow:0 6px 0 rgba(35,49,79,.18)}
+.inst:active{transform:translateY(2px)}
+.inst img{width:46px;height:46px;border-radius:12px;border:2px solid #fff;flex:none}
+.inst span{flex:1;min-width:0}
+.inst small{display:block;font-size:14px;font-weight:500;line-height:1.8}
+#instHelp ol{margin:4px 22px 0 0;font-size:16px;font-weight:500;line-height:2}
+#instHelp ol b{font-weight:800}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header class="top"><img src="logo.webp" alt=""><h1>صفحة وليّ الأمر<small><span class="en">Science is Fun</span> – تابعوا تقدّم طفلكم وضعوا له هدفًا</small></h1></header>
+
+  <!-- the page as an app of its own: shown on every screen, gone only inside the installed parent app -->
+  <button class="inst" id="instBtn" hidden aria-controls="instHelp"><img src="icons/parent-192.png" alt=""><span>📲 تنزيل تطبيق وليّ الأمر<small>يظهر على شاشة هاتفكم بأيقونته ويفتح على متابعة طفلكم</small></span></button>
+  <div class="card" id="instHelp" hidden>
+    <h3 id="instH">طريقة التنزيل</h3>
+    <p class="hint" id="instTxt"></p>
+    <ol id="instSteps"></ol>
+    <div class="row" style="margin-top:12px"><a class="btn go" id="instOpen" hidden style="text-decoration:none">فتح في Chrome</a><button class="btn lite" id="instCopy" hidden>نسخ رابط الصفحة</button><button class="btn lite" id="instX">إغلاق</button></div>
+    <p class="msg" id="instMsg" role="status"></p>
+  </div>
+
+  <div class="card" id="s_off" hidden>
+    <h3>⏳ قريبًا</h3>
+    <p class="hint">صفحة وليّ الأمر قيد التجهيز وستعمل قريبًا بإذن الله.</p>
+    <div class="row" style="margin-top:10px"><a class="btn go" href="./" style="text-decoration:none">العودة إلى التطبيق</a></div>
+  </div>
+
+  <!-- 1 – the family's activation code links this page to the child's app -->
+  <div class="card" id="s_code" hidden>
+    <h3>👋 أهلًا بوليّ الأمر</h3>
+    <p class="hint">اكتبوا رمز التفعيل نفسه الذي فعّلتم به تطبيق طفلكم. الرمز هو ما يربط هذه الصفحة بتطبيقه.</p>
+    <label class="l" for="code">رمز التفعيل</label>
+    <input class="f en" id="code" placeholder="NIZ-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20">
+    <div class="row" style="margin-top:12px"><button class="btn go" id="codeGo">متابعة</button></div>
+    <p class="msg" id="codeMsg" role="status"></p>
+  </div>
+
+  <!-- 2 – the parent's own 4 digits, so the child cannot change the goal -->
+  <div class="card" id="s_pin" hidden>
+    <h3 id="pinH">🔒 الرقم السري</h3>
+    <p class="hint" id="pinT"></p>
+    <div class="pin" id="pinBox"><input inputmode="numeric" autocomplete="off" maxlength="1" aria-label="الرقم الأول"><input inputmode="numeric" autocomplete="off" maxlength="1" aria-label="الرقم الثاني"><input inputmode="numeric" autocomplete="off" maxlength="1" aria-label="الرقم الثالث"><input inputmode="numeric" autocomplete="off" maxlength="1" aria-label="الرقم الرابع"></div>
+    <div class="row" style="justify-content:center"><button class="btn go" id="pinGo">دخول</button><button class="btn lite" id="pinForgot" hidden>نسيتُ الرقم السري</button></div>
+    <p class="msg" id="pinMsg" role="status" style="text-align:center"></p>
+  </div>
+
+  <!-- 3 – the dashboard -->
+  <div id="s_dash" hidden>
+      <div class="card" id="meCard">
+        <div class="merow"><span class="av" id="meAv">👤</span><div><b id="meName"></b><small>ملفكم على هذا الجهاز فقط</small></div><button class="btn lite" id="meEdit">تعديل ملفي</button></div>
+        <div id="meForm" hidden>
+          <label class="l" for="meIn">اسمكم</label>
+          <input class="f" id="meIn" maxlength="30" placeholder="مثال: أم ريحان">
+          <div class="row" style="margin-top:12px"><button class="btn lite" id="mePic">📷 اختيار صورة</button><button class="btn lite" id="meNoPic">إزالة الصورة</button><button class="btn go" id="meSave">حفظ</button></div>
+          <p class="hint" style="margin-top:8px">اسمكم وصورتكم يبقيان على هذا الجهاز ولا يُرسلان إلى أي مكان.</p>
+        </div>
+      </div>
+    <div class="card" id="noKids" hidden>
+      <h3>🧒 لم يظهر طفلكم بعد</h3>
+      <p class="hint">افتحوا تطبيق <span class="en">Science is Fun</span> على جهاز طفلكم وهو متصل بالإنترنت ومفعَّل بالرمز نفسه. يظهر اسمه هنا خلال دقيقة أو دقيقتين، ولا يحتاج الطفل إلى فعل شيء.</p>
+    </div>
+    <div id="hasKids" hidden>
+      <div class="kids" id="kids"></div>
+      <p class="now" id="nowL" hidden></p>
+      <div class="stats">
+        <div class="stat wide"><div class="n" id="stMed">٠</div><div class="t">ميدالية من ٩</div><div class="meds" id="meds"></div></div>
+        <div class="stat"><div class="n" id="stTot">٠</div><div class="t">نجمة من <span id="stMax"></span><br>(سؤال ونشاط)</div></div>
+        <div class="stat"><div class="n" id="stSl">٠</div><div class="t">شريحة شاهدها من <span id="stSlMax"></span></div></div>
+        <div class="stat wide"><div class="t">أيام المذاكرة هذا الأسبوع</div><div class="week" id="week"></div><div class="t" id="stLast" style="margin-top:4px"></div></div>
+      </div>
+
+      <div class="card goal" id="goalCard"></div>
+
+      <div class="card" id="goalForm" hidden>
+        <h3>🎯 هدف جديد</h3>
+        <label class="l" for="gPrize">ما الجائزة؟</label>
+        <input class="f" id="gPrize" maxlength="40" placeholder="مثال: نزهة إلى الحديقة">
+        <div class="chips" id="gSug" style="margin-top:8px"></div>
+        <p class="l" id="gKindL">على ماذا تكون المكافأة؟</p>
+        <div class="chips" id="gKind" role="group" aria-labelledby="gKindL"></div>
+        <p class="l" id="gNeedL">كم ميدالية يجمع ليحصل عليها؟</p>
+        <div class="chips" id="gNeed" role="group" aria-labelledby="gNeedL"></div>
+        <p class="hint" id="gHelp" style="margin-top:8px"></p>
+        <div class="row" style="margin-top:12px"><button class="btn go" id="gSave">حفظ الهدف</button><button class="btn lite" id="gCancel">إلغاء</button></div>
+        <p class="msg" id="gMsg" role="status"></p>
+      </div>
+
+      <div class="card">
+        <h3>📚 تقدّم الوحدات</h3>
+        <p class="hint">اضغطوا أي وحدة لتروا تفاصيلها: الشرائح، الأسئلة، المحاولات، نقاط القوة والضعف. ميدالية الوحدة تُمنح عند ٧٠٪ من نجومها (الخط على الشريط).</p>
+        <div id="units"></div>
+      </div>
+      <div class="card">
+        <h3>🗓️ سجلّ النشاط</h3>
+        <div id="log"></div>
+      </div>
+      <div class="row" style="justify-content:center"><button class="btn lite bad" id="kidDel"></button></div>
+    </div>
+    <p class="msg" id="dashMsg" role="status" style="text-align:center"></p>
+    <details class="card" id="addCard">
+      <summary style="cursor:pointer;font-size:18px;font-weight:800;line-height:2">➕ إضافة طفل آخر</summary>
+      <p class="hint">لكل طفل رمز تفعيل خاص به. اكتبوا رمز الطفل الآخر ليظهر هنا مع إخوته، وتتنقّلون بينهم بضغطة.</p>
+      <label class="l" for="addCode">رمز تفعيل الطفل الآخر</label>
+      <input class="f en" id="addCode" placeholder="NIZ-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20">
+      <div class="row" style="margin-top:12px"><button class="btn go" id="addGo">إضافة</button></div>
+      <p class="msg" id="addMsg" role="status"></p>
+    </details>
+    <div class="row" style="justify-content:center;margin-top:10px"><a class="btn lite" href="./" style="text-decoration:none">فتح تطبيق الطفل</a><a class="btn lite en" href="../" style="text-decoration:none">Learning is Fun</a><button class="btn lite" id="lock">🔒 قفل الصفحة</button></div>
+  </div>
+
+  <p class="foot">ما يُحفظ على الخادم لأجل هذه الصفحة: الاسم الذي كتبه الطفل في التطبيق، وصورة مصغّرة لملفه إن اختار واحدة (يراها من يحمل رمز التفعيل فقط)، نجومه وميدالياته، الشرائح التي فتحها ومحاولاته الخاطئة ووقته في كل وحدة، أيام مذاكرته، والهدف الذي تضعونه. لا يُحفظ رمز التفعيل ولا رقم هاتف ولا موقع ولا ما يكتبه الطفل أو يرسمه.<br>© Hamza — Nizwa Developer – <a href="https://wa.me/96897247727">واتساب 97247727</a></p>
+</main>
+
+<script>
+/* the page installs as an app of its own (parent.webmanifest). The button is on every screen. Where the browser offers
+   its install window (Chrome, Edge) the button opens it; where it does not (Safari, or a browser that keeps quiet) the
+   button explains the way by hand. It is gone only inside the installed parent app itself: the installed app starts at
+   parent.html?app=1, and a page opened inside the child's app (a window with no address bar too) comes from the app's
+   own link, so it still shows the button and says to open the page in the browser first. */
+(()=>{const $=id=>document.getElementById(id);
+  if(!/^https?:$/.test(location.protocol))return;
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  /* as in the child's app: a newer version that has just taken charge shows at once, but only on the first screens (the
+     code or the secret number), with nothing typed in them and nothing open; on the dashboard it waits for the next
+     opening. (The first screen puts the cursor in its code box by itself, so an empty box with the cursor is not typing.) */
+  if('serviceWorker' in navigator&&navigator.serviceWorker.controller){const UK='upd:'+location.pathname;let due=false;
+    const calm=()=>{if(!$('s_dash').hidden||!$('instHelp').hidden)return false;
+      return [...document.querySelectorAll('input,textarea')].every(i=>i.type==='hidden'||i.type==='file'||!i.value)};
+    const go=()=>{if(!due)return;if(!calm()){setTimeout(go,3000);return}
+      try{if(Date.now()-(+sessionStorage.getItem(UK)||0)<60000)return;sessionStorage.setItem(UK,String(Date.now()))}catch(e){}
+      location.reload()};
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{due=true;go()})}
+  const alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const SS=(k,v)=>{try{return v===undefined?sessionStorage.getItem(k):sessionStorage.setItem(k,v)}catch(e){return null}};
+  let own=SS('sif-parent-app');
+  if(own===null){let same=false;try{same=!!document.referrer&&new URL(document.referrer).origin===location.origin}catch(e){}
+    own=alone&&(/[?&]app=1\b/.test(location.search)||!same)?'1':'0';SS('sif-parent-app',own)}
+  if(alone&&own==='1')return;
+  const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/android/i.test(ua);
+  const link=location.origin+location.pathname;
+  let dp=null;
+  const help=()=>{let t,steps,open=false,copy=false;
+    if(alone){copy=true;open=android;
+      t='أنتم الآن داخل تطبيق الطفل، وتطبيق وليّ الأمر يُنزَّل من المتصفح.';
+      steps=ios?['انسخوا رابط الصفحة بالزر في الأسفل.','افتحوا <b>Safari</b> والصقوا الرابط.','اضغطوا زر المشاركة ثم <b>«إضافة إلى الشاشة الرئيسية»</b>.']
+        :['افتحوا هذه الصفحة في متصفح <b>Chrome</b> (بالزر في الأسفل، أو انسخوا الرابط والصقوه فيه).','اضغطوا هناك زر <b>«تنزيل تطبيق وليّ الأمر»</b> مرة أخرى.'];
+    }else if(ios){copy=true;
+      t='على آيفون وآيباد يُضاف التطبيق من متصفح Safari:';
+      steps=['افتحوا هذه الصفحة في <b>Safari</b>.','اضغطوا زر المشاركة (المربّع الذي يخرج منه سهم). إن لم يظهر فاضغطوا <b>•••</b> أولًا.','اختاروا <b>«إضافة إلى الشاشة الرئيسية»</b> ثم «إضافة».',
+        'إن لم تجدوا هذا الخيار فالصفحة مفتوحة داخل تطبيق آخر: انسخوا الرابط بالزر في الأسفل وافتحوه في <b>Safari</b>.'];
+    }else if(android){
+      /* a browser inside another app (it says who it is) cannot install: Chrome first */
+      const inapp=/FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|musical_ly|Bytedance|Snapchat|Twitter|LinkedInApp|; wv\)/i.test(ua),samsung=/SamsungBrowser/i.test(ua);
+      if(inapp){open=true;copy=true}
+      t=inapp?'هذه الصفحة مفتوحة داخل تطبيق آخر، ومنه لا يُنزَّل التطبيق. افتحوها في Chrome بالزر في الأسفل، ثم:':'إن لم تظهر نافذة التثبيت تلقائيًّا فالطريقة من قائمة المتصفح:';
+      steps=[samsung?'اضغطوا رمز التنزيل <b>⤓</b> في شريط العنوان، أو القائمة <b>≡</b> أسفل المتصفح.':'اضغطوا القائمة <b>⋮</b> في أعلى المتصفح.','اختاروا <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.','اضغطوا «تثبيت».'];
+    }else{
+      t='على الحاسوب يُثبَّت التطبيق من متصفح Chrome أو Edge:';
+      steps=['اضغطوا رمز التثبيت في طرف شريط العنوان، أو افتحوا قائمة المتصفح <b>⋮</b>.','اختاروا <b>«تثبيت التطبيق»</b>.'];
+    }
+    $('instTxt').textContent=t;$('instSteps').innerHTML=steps.map(s=>'<li>'+s+'</li>').join('');
+    $('instOpen').hidden=!open;if(open)$('instOpen').href='intent://'+location.host+location.pathname+'#Intent;scheme='+location.protocol.slice(0,-1)+';package=com.android.chrome;end';
+    $('instCopy').hidden=!copy;$('instMsg').textContent='';$('instHelp').hidden=false;$('instHelp').scrollIntoView({block:'nearest'})};
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
+  addEventListener('appinstalled',()=>{$('instBtn').hidden=true;$('instHelp').hidden=true});
+  $('instBtn').onclick=async()=>{
+    if(!dp){$('instHelp').hidden?help():($('instHelp').hidden=true);return}
+    const p=dp;dp=null;let r=null;try{p.prompt();r=await p.userChoice}catch(e){}
+    if(r&&r.outcome==='accepted'){$('instBtn').hidden=true;$('instHelp').hidden=true}else help()};
+  $('instX').onclick=()=>{$('instHelp').hidden=true};
+  $('instCopy').onclick=async()=>{let done=false;try{await navigator.clipboard.writeText(link);done=true}catch(e){}
+    $('instMsg').textContent=done?'نُسخ الرابط. الصقوه في المتصفح.':'الرابط: '+link};
+  $('instBtn').hidden=false;
+})();
+</script>
+<script type="application/json" id="vault">{"salt":"saQdw3e6dpbSHJcP1su7+g==","iter":300000,"share":0.7,"meta":[{"n":1,"title":"Our Body","ar":"جسمنا","icon":"🧒","slides":56,"stars":168},{"n":2,"title":"Alive or Not","ar":"حيّ ولم يكن حيًّا قط","icon":"🐈","slides":40,"stars":122},{"n":3,"title":"Plants","ar":"النباتات","icon":"🌻","slides":44,"stars":126},{"n":4,"title":"Materials","ar":"المواد","icon":"🧱","slides":44,"stars":139},{"n":5,"title":"Movement","ar":"حركة الأجسام","icon":"🚗","slides":43,"stars":113},{"n":6,"title":"Sounds","ar":"الأصوات","icon":"🔔","slides":42,"stars":98},{"n":7,"title":"Electricity","ar":"الكهرباء","icon":"⚡","slides":34,"stars":86},{"n":8,"title":"Magnets","ar":"المغناطيس","icon":"🧲","slides":33,"stars":85},{"n":9,"title":"Earth and the Sun","ar":"الأرض والشمس","icon":"🌍","slides":37,"stars":92}],"info":{"1":{"total":168,"parts":{"a":["🧍","A · Body parts","أجزاء الجسم"],"b":["👁️","B · See and smell","البصر والشم"],"c":["👂","B · Hear and taste","السمع والذوق"],"d":["✋","B · Touch","اللمس والحواس معًا"],"e":["👫","C · Same or different","التشابه والاختلاف"],"f":["🏆","Review","مراجعة الوحدة"]},"s":[{"t":"Unit 1 · Our Body","y":"title","p":0,"m":0},{"t":"Map","y":"map","p":0,"m":0},{"t":"Lulu's morning","y":"story","p":"a","m":1},{"t":"My body","y":"body","p":"a","m":1},{"t":"Body words","y":"cards","p":"a","m":1},{"t":"Find the part","y":"body","p":"a","m":10},{"t":"Label the body","y":"fill","p":"a","m":7},{"t":"What do they do ?","y":"quiz","p":"a","m":4},{"t":"Spell the body word","y":"train","p":"a","m":5},{"t":"What covers our body?","y":"quiz","p":"a","m":4},{"t":"How many ?","y":"quiz","p":"a","m":4},{"t":"What can I do now?","y":"check","p":"a","m":0},{"t":"The picnic","y":"story","p":"b","m":1},{"t":"Our five senses","y":"cards","p":"b","m":1},{"t":"Sense and body part","y":"match","p":"b","m":5},{"t":"The senses lab","y":"sense","p":"b","m":3},{"t":"Eyes and sight","y":"cards","p":"b","m":1},{"t":"I spy …","y":"quiz","p":"b","m":4},{"t":"Nose and smell","y":"sort","p":"b","m":6},{"t":"Thinking cap","y":"quiz","p":"b","m":3},{"t":"Ears and sound","y":"cards","p":"c","m":1},{"t":"Loud or quiet ?","y":"sort","p":"c","m":6},{"t":"Take care of your ears","y":"quiz","p":"c","m":3},{"t":"The string phone","y":"predict","p":"c","m":3},{"t":"Talking far away","y":"quiz","p":"c","m":3},{"t":"Tongue and taste","y":"cards","p":"c","m":1},{"t":"What is the taste ?","y":"sort","p":"c","m":6},{"t":"Safe to taste ?","y":"quiz","p":"c","m":4},{"t":"Skin and touch","y":"cards","p":"d","m":1},{"t":"The feely box","y":"quiz","p":"d","m":4},{"t":"Hot! Do not touch","y":"pickall","p":"d","m":1},{"t":"The blindfold walk","y":"blind","p":"d","m":2},{"t":"After the walk","y":"quiz","p":"d","m":4},{"t":"Which sense ?","y":"match","p":"d","m":5},{"t":"Pop the body part","y":"balloons","p":"d","m":5},{"t":"The mango test","y":"quiz","p":"d","m":3},{"t":"What can I do now?","y":"check","p":"d","m":0},{"t":"Lulu and Hana","y":"story","p":"e","m":1},{"t":"Similar and different","y":"cards","p":"e","m":1},{"t":"Straight or curly ?","y":"sort","p":"e","m":6},{"t":"You and me","y":"me","p":"e","m":4},{"t":"True about us","y":"pickall","p":"e","m":1},{"t":"True or false ?","y":"quiz","p":"e","m":5},{"t":"Be the eye doctor","y":"quiz","p":"e","m":4},{"t":"Take care of your eyes","y":"quiz","p":"e","m":4},{"t":"Without sight","y":"cards","p":"e","m":1},{"t":"Read with your fingers","y":"quiz","p":"e","m":4},{"t":"Kind to everyone","y":"quiz","p":"e","m":3},{"t":"What can I do now?","y":"check","p":"e","m":0},{"t":"Map it !","y":"fill","p":"f","m":9},{"t":"Word whizz","y":"train","p":"f","m":5},{"t":"On my face","y":"pickall","p":"f","m":1},{"t":"Which sense ?","y":"quiz","p":"f","m":5},{"t":"Five senses chant","y":"chant","p":"f","m":1},{"t":"I am a scientist !","y":"check","p":"f","m":0},{"t":"Certificate","y":"final","p":0,"m":0}]},"2":{"total":122,"parts":{"a":["🐈","A · Living things","الكائنات الحية"],"b":["🤖","A · Never been alive","أشياء لم تكن حية أبدًا"],"c":["💧","B · Needs","ما تحتاجه الكائنات الحية"],"d":["🩺","B · Taking care","نعتني بالحيوانات"],"e":["🏆","Review","مراجعة الوحدة"]},"s":[{"t":"Unit 2 · Alive or Not","y":"title","p":0,"m":0},{"t":"Map","y":"map","p":0,"m":0},{"t":"Biscuit and the teddy","y":"story","p":"a","m":1},{"t":"Let us group !","y":"sort","p":"a","m":6},{"t":"Living things can …","y":"cards","p":"a","m":1},{"t":"The alive test","y":"tests","p":"a","m":3},{"t":"Living things grow","y":"order","p":"a","m":3},{"t":"Animals and plants","y":"quiz","p":"a","m":4},{"t":"Long ago and now","y":"quiz","p":"a","m":3},{"t":"What can I do now?","y":"check","p":"a","m":0},{"t":"Never been alive","y":"cards","p":"b","m":1},{"t":"Test it again","y":"tests","p":"b","m":3},{"t":"The robot test","y":"predict","p":"b","m":2},{"t":"I spy with my little eye","y":"spy","p":"b","m":9},{"t":"Group them another way","y":"sort","p":"b","m":6},{"t":"Model it !","y":"sort","p":"b","m":6},{"t":"Thinking cap","y":"quiz","p":"b","m":3},{"t":"Fix the table","y":"quiz","p":"b","m":3},{"t":"What can I do now?","y":"check","p":"b","m":0},{"t":"Kiwi is thirsty","y":"story","p":"c","m":1},{"t":"To survive","y":"cards","p":"c","m":1},{"t":"Pick a pet","y":"care","p":"c","m":9},{"t":"Suitable food","y":"match","p":"c","m":5},{"t":"What will happen ?","y":"predict","p":"c","m":3},{"t":"Pack the camping bag","y":"sort","p":"c","m":6},{"t":"Thinking cap","y":"quiz","p":"c","m":3},{"t":"Science at work","y":"cards","p":"d","m":1},{"t":"At the vet","y":"quiz","p":"d","m":4},{"t":"We take care of our pets","y":"quiz","p":"d","m":3},{"t":"What I need","y":"pickall","p":"d","m":1},{"t":"What can I do now?","y":"check","p":"d","m":0},{"t":"True or false ?","y":"quiz","p":"e","m":5},{"t":"Find the living things","y":"pickall","p":"e","m":2},{"t":"Word whizz","y":"fill","p":"e","m":5},{"t":"Map it !","y":"fill","p":"e","m":9},{"t":"Spell the science word","y":"train","p":"e","m":5},{"t":"Pop the living thing","y":"balloons","p":"e","m":4},{"t":"Alive chant","y":"chant","p":"e","m":1},{"t":"I am a scientist !","y":"check","p":"e","m":0},{"t":"Certificate","y":"final","p":0,"m":0}]},"3":{"total":126,"parts":{"a":["🌻","A · Parts of a plant","أجزاء النبات"],"b":["🍃","A · Leaves, stems, flowers","أوراق وسيقان وأزهار"],"c":["☀️","B · What plants need","ما يحتاجه النبات"],"d":["🪴","B · Caring for plants","نعتني بالنباتات"],"e":["🏆","Review","مراجعة الوحدة"]},"s":[{"t":"Unit 3 · Plants","y":"title","p":0,"m":0},{"t":"Map","y":"map","p":0,"m":0},{"t":"Lulu's sunflower","y":"story","p":"a","m":1},{"t":"Parts of a plant","y":"cards","p":"a","m":1},{"t":"Meet the plant","y":"plant","p":"a","m":4},{"t":"Find the part","y":"plant","p":"a","m":4},{"t":"Word whizz","y":"train","p":"a","m":4},{"t":"Body parts, plant parts","y":"quiz","p":"a","m":5},{"t":"Not a plant part","y":"pickall","p":"a","m":1},{"t":"What can I do now?","y":"check","p":"a","m":0},{"t":"So many leaves","y":"cards","p":"b","m":1},{"t":"Collecting leaves","y":"sort","p":"b","m":6},{"t":"Similar or different ?","y":"quiz","p":"b","m":4},{"t":"Thick or thin ?","y":"sort","p":"b","m":6},{"t":"A tree is a plant too","y":"plant","p":"b","m":4},{"t":"So many flowers","y":"cards","p":"b","m":1},{"t":"Look closely","y":"quiz","p":"b","m":4},{"t":"Find the flowers","y":"pickall","p":"b","m":2},{"t":"What can I do now?","y":"check","p":"b","m":0},{"t":"Hana plants seeds","y":"story","p":"c","m":1},{"t":"Plant some seeds !","y":"order","p":"c","m":2},{"t":"Plants need …","y":"cards","p":"c","m":1},{"t":"The grow lab","y":"growlab","p":"c","m":3},{"t":"Measure with blocks","y":"quiz","p":"c","m":4},{"t":"What did we find out ?","y":"quiz","p":"c","m":5},{"t":"Tech talk","y":"quiz","p":"c","m":4},{"t":"What can I do now?","y":"check","p":"c","m":0},{"t":"Plant sitter","y":"care","p":"d","m":6},{"t":"What I need to do","y":"match","p":"d","m":4},{"t":"I am responsible","y":"quiz","p":"d","m":4},{"t":"What will happen ?","y":"predict","p":"d","m":3},{"t":"Science at work","y":"cards","p":"d","m":1},{"t":"The botanist","y":"quiz","p":"d","m":4},{"t":"What can I do now?","y":"check","p":"d","m":0},{"t":"True or false ?","y":"quiz","p":"e","m":5},{"t":"What a plant needs","y":"pickall","p":"e","m":1},{"t":"Let us review","y":"quiz","p":"e","m":4},{"t":"Plant rhyme","y":"fill","p":"e","m":6},{"t":"Map it !","y":"fill","p":"e","m":9},{"t":"Spell the science word","y":"train","p":"e","m":5},{"t":"Pop the plant","y":"balloons","p":"e","m":5},{"t":"Plant chant","y":"chant","p":"e","m":1},{"t":"I am a scientist !","y":"check","p":"e","m":0},{"t":"Certificate","y":"final","p":0,"m":0}]},"4":{"total":139,"parts":{"a":["🥄","A · Objects and materials","الأشياء والمواد"],"b":["🔍","A · Properties","خصائص المواد"],"c":["🤲","B · Changing materials","نغيّر المواد"],"d":["♻️","B · Recycle","إعادة التدوير"],"e":["🏆","Review","مراجعة الوحدة"]},"s":[{"t":"Unit 4 · Materials","y":"title","p":0,"m":0},{"t":"Map","y":"map","p":0,"m":0},{"t":"Coco's new house","y":"story","p":"a","m":1},{"t":"Objects and materials","y":"cards","p":"a","m":1},{"t":"Object or material ?","y":"sort","p":"a","m":6},{"t":"Same object, different materials","y":"quiz","p":"a","m":4},{"t":"Materials around us (1)","y":"cards","p":"a","m":1},{"t":"Materials around us (2)","y":"cards","p":"a","m":1},{"t":"What is it made of ?","y":"sort","p":"a","m":8},{"t":"Fabric, paper or rock ?","y":"sort","p":"a","m":6},{"t":"What's in my room ?","y":"spy","p":"a","m":9},{"t":"Match the material","y":"match","p":"a","m":5},{"t":"What can I do now?","y":"check","p":"a","m":0},{"t":"Properties","y":"cards","p":"b","m":1},{"t":"The materials lab","y":"tests","p":"b","m":4},{"t":"The mystery box","y":"mystery","p":"b","m":4},{"t":"The right material","y":"predict","p":"b","m":3},{"t":"Why this material ?","y":"quiz","p":"b","m":5},{"t":"Fill in the table","y":"fill","p":"b","m":8},{"t":"Soft and flexible","y":"pickall","p":"b","m":1},{"t":"Science at work","y":"cards","p":"b","m":1},{"t":"Long ago and now","y":"quiz","p":"b","m":4},{"t":"What can I do now?","y":"check","p":"b","m":0},{"t":"Crumple it !","y":"predict","p":"c","m":1},{"t":"The clay studio","y":"clay","p":"c","m":4},{"t":"Four ways to change","y":"cards","p":"c","m":1},{"t":"How do we change it?","y":"match","p":"c","m":4},{"t":"When we stop …","y":"predict","p":"c","m":3},{"t":"Measure with paper clips","y":"quiz","p":"c","m":4},{"t":"Can it stretch ?","y":"predict","p":"c","m":4},{"t":"Which way ?","y":"quiz","p":"c","m":4},{"t":"What can I do now?","y":"check","p":"c","m":0},{"t":"Recycle it!","y":"cards","p":"d","m":1},{"t":"What goes into each bin ?","y":"sort","p":"d","m":7},{"t":"We help the world","y":"quiz","p":"d","m":4},{"t":"What can I do now?","y":"check","p":"d","m":0},{"t":"True or false ?","y":"quiz","p":"e","m":5},{"t":"Which material ?","y":"quiz","p":"e","m":4},{"t":"Word whizz","y":"train","p":"e","m":6},{"t":"Map it !","y":"fill","p":"e","m":8},{"t":"Pop the material","y":"balloons","p":"e","m":5},{"t":"Materials chant","y":"chant","p":"e","m":1},{"t":"I am a scientist !","y":"check","p":"e","m":0},{"t":"Certificate","y":"final","p":0,"m":0}]},"5":{"total":113,"parts":{"a":["🚗","A · Moving objects","كيف تتحرك الأشياء"],"b":["👉","A · Push and pull","الدفع والسحب"],"c":["🛟","B · Float or sink","يطفو أم يغوص"],"d":["⛵","B · The unsinkable boat","القارب الذي لا يغرق"],"e":["🏆","Review","مراجعة الوحدة"]},"s":[{"t":"Unit 5 · Movement","y":"title","p":0,"m":0},{"t":"Map","y":"map","p":0,"m":0},{"t":"The ball that would not move","y":"story","p":"a","m":1},{"t":"Forces make objects move","y":"cards","p":"a","m":1},{"t":"Ways to move","y":"cards","p":"a","m":1},{"t":"It cannot move by itself","y":"pickall","p":"a","m":1},{"t":"The push lab","y":"roll","p":"a","m":3},{"t":"How far ?","y":"quiz","p":"a","m":3},{"t":"Moving balls","y":"predict","p":"a","m":2},{"t":"Complete the sentence","y":"quiz","p":"a","m":4},{"t":"What can I do now?","y":"check","p":"a","m":0},{"t":"Push and pull","y":"cards","p":"b","m":1},{"t":"Try a push and a pull","y":"force","p":"b","m":4},{"t":"Push or pull ?","y":"sort","p":"b","m":8},{"t":"Open and close","y":"quiz","p":"b","m":4},{"t":"Who is correct ?","y":"quiz","p":"b","m":3},{"t":"Science at work","y":"cards","p":"b","m":1},{"t":"The physicist","y":"quiz","p":"b","m":3},{"t":"What can I do now?","y":"check","p":"b","m":0},{"t":"Float and sink","y":"cards","p":"c","m":1},{"t":"Float or sink? Predict!","y":"tub","p":"c","m":5},{"t":"The big bucket test","y":"tub","p":"c","m":6},{"t":"Show it in a table","y":"sort","p":"c","m":8},{"t":"Big and small","y":"quiz","p":"c","m":4},{"t":"Does shape matter?","y":"predict","p":"c","m":2},{"t":"Stay safe in water","y":"quiz","p":"c","m":3},{"t":"What can I do now?","y":"check","p":"c","m":0},{"t":"Tech talk : ships","y":"cards","p":"d","m":1},{"t":"Why do ships float ?","y":"quiz","p":"d","m":5},{"t":"The unsinkable boat","y":"predict","p":"d","m":3},{"t":"Design my boat","y":"quiz","p":"d","m":3},{"t":"What can I do now?","y":"check","p":"d","m":0},{"t":"True or false ?","y":"quiz","p":"e","m":4},{"t":"Find the pushes","y":"pickall","p":"e","m":1},{"t":"Which force ?","y":"quiz","p":"e","m":4},{"t":"Word whizz","y":"quiz","p":"e","m":5},{"t":"Look at the glass","y":"quiz","p":"e","m":2},{"t":"Spell the science words","y":"train","p":"e","m":5},{"t":"Map it !","y":"fill","p":"e","m":5},{"t":"Pop the answer","y":"balloons","p":"e","m":5},{"t":"Movement chant","y":"chant","p":"e","m":1},{"t":"I am a scientist !","y":"check","p":"e","m":0},{"t":"Certificate","y":"final","p":0,"m":0}]},"6":{"total":98,"parts":{"a":["🔔","A · Sources of sound","مصادر الصوت"],"b":["🥁","A · Loud and quiet","صوت عالٍ وصوت هادئ"],"c":["👂","B · Travelling sound","كيف ينتقل الصوت"],"d":["🌧️","B · Rain stick and signs","عصا المطر والحديث بلا صوت"],"e":["🏆","Review","مراجعة الوحدة"]},"s":[{"t":"Unit 6 · Sounds","y":"title","p":0,"m":0},{"t":"Map","y":"map","p":0,"m":0},{"t":"Lulu, the sound detective","y":"story","p":"a","m":1},{"t":"What is a sound ?","y":"cards","p":"a","m":1},{"t":"Sources are everywhere","y":"cards","p":"a","m":1},{"t":"Sound detective in the park","y":"spy","p":"a","m":9},{"t":"What kind of source ?","y":"sort","p":"a","m":8},{"t":"Find the sources of sound","y":"pickall","p":"a","m":1},{"t":"Where can we hear it?","y":"match","p":"a","m":4},{"t":"What can I do now?","y":"check","p":"a","m":0},{"t":"Loud and quiet","y":"cards","p":"b","m":1},{"t":"Loud or quiet ?","y":"sort","p":"b","m":8},{"t":"The music lab","y":"band","p":"b","m":4},{"t":"My body makes sounds","y":"cards","p":"b","m":1},{"t":"Sounds with my body","y":"pickall","p":"b","m":1},{"t":"Small animal, big sound","y":"quiz","p":"b","m":3},{"t":"Take care of our ears","y":"quiz","p":"b","m":3},{"t":"What can I do now?","y":"check","p":"b","m":0},{"t":"Sound travels","y":"cards","p":"c","m":1},{"t":"How do we hear ?","y":"order","p":"c","m":1},{"t":"Can you hear me?","y":"hear","p":"c","m":4},{"t":"Closer or farther ?","y":"quiz","p":"c","m":4},{"t":"The ambulance drives past","y":"predict","p":"c","m":2},{"t":"Who hears it best ?","y":"quiz","p":"c","m":3},{"t":"What can I do now?","y":"check","p":"c","m":0},{"t":"The rain stick","y":"cards","p":"d","m":1},{"t":"Make a rain stick","y":"order","p":"d","m":1},{"t":"Shake the rain stick","y":"band","p":"d","m":1},{"t":"Outside the classroom","y":"predict","p":"d","m":2},{"t":"Talk without sound","y":"cards","p":"d","m":1},{"t":"No sound, please !","y":"pickall","p":"d","m":1},{"t":"Tech talk","y":"quiz","p":"d","m":3},{"t":"What can I do now?","y":"check","p":"d","m":0},{"t":"True or false ?","y":"quiz","p":"e","m":4},{"t":"Fill in the blanks","y":"quiz","p":"e","m":3},{"t":"Word whizz","y":"quiz","p":"e","m":4},{"t":"Spell the science words","y":"train","p":"e","m":5},{"t":"Map it !","y":"fill","p":"e","m":5},{"t":"Pop the answer","y":"balloons","p":"e","m":5},{"t":"Sounds chant","y":"chant","p":"e","m":1},{"t":"I am a scientist !","y":"check","p":"e","m":0},{"t":"Certificate","y":"final","p":0,"m":0}]},"7":{"total":86,"parts":{"a":["⚡","A · Electricity around us","الكهرباء من حولنا"],"b":["💡","A · What appliances do","ماذا تفعل الأجهزة"],"c":["🧑‍🔧","A · The electrician","الكهربائي والسلامة"],"d":["🌍","A · Use less electricity","نستعمل كهرباء أقل"],"e":["🏆","Review","مراجعة الوحدة"]},"s":[{"t":"Unit 7 · Electricity","y":"title","p":0,"m":0},{"t":"Map","y":"map","p":0,"m":0},{"t":"The night the lights went out","y":"story","p":"a","m":1},{"t":"What is electricity ?","y":"cards","p":"a","m":1},{"t":"Electrical appliances","y":"cards","p":"a","m":1},{"t":"Does it use electricity ?","y":"sort","p":"a","m":8},{"t":"Electricity around me","y":"spy","p":"a","m":9},{"t":"Tick the electrical ones","y":"pickall","p":"a","m":1},{"t":"What can I do now?","y":"check","p":"a","m":0},{"t":"Appliances can do many things","y":"cards","p":"b","m":1},{"t":"The switch lab","y":"power","p":"b","m":5},{"t":"What does it do ?","y":"match","p":"b","m":4},{"t":"Complete the sentence","y":"quiz","p":"b","m":4},{"t":"True or false ?","y":"quiz","p":"b","m":4},{"t":"What can I do now?","y":"check","p":"b","m":0},{"t":"Science at work","y":"cards","p":"c","m":1},{"t":"Call the electrician","y":"quiz","p":"c","m":4},{"t":"Why is the lamp not lit ?","y":"predict","p":"c","m":2},{"t":"Who is correct ?","y":"quiz","p":"c","m":3},{"t":"What can I do now?","y":"check","p":"c","m":0},{"t":"Do not waste it","y":"cards","p":"d","m":1},{"t":"Switch off or keep on ?","y":"sort","p":"d","m":6},{"t":"My poster","y":"pickall","p":"d","m":1},{"t":"Use less","y":"quiz","p":"d","m":3},{"t":"What can I do now?","y":"check","p":"d","m":0},{"t":"Find the appliances","y":"pickall","p":"e","m":1},{"t":"Which one gives light ?","y":"quiz","p":"e","m":4},{"t":"Word whizz","y":"quiz","p":"e","m":4},{"t":"Spell the science words","y":"train","p":"e","m":5},{"t":"Map it !","y":"fill","p":"e","m":6},{"t":"Pop the answer","y":"balloons","p":"e","m":5},{"t":"Electricity chant","y":"chant","p":"e","m":1},{"t":"I am a scientist !","y":"check","p":"e","m":0},{"t":"Certificate","y":"final","p":0,"m":0}]},"8":{"total":85,"parts":{"a":["🧲","A · What is a magnet?","ما المغناطيس؟"],"b":["📎","A · Magnets attract","المغناطيس يجذب"],"c":["↔️","A · Magnets repel","المغناطيس يتنافر"],"d":["🧩","A · Magnets at work","المغناطيس في حياتنا"],"e":["🏆","Review","مراجعة الوحدة"]},"s":[{"t":"Unit 8 · Magnets","y":"title","p":0,"m":0},{"t":"Map","y":"map","p":0,"m":0},{"t":"The magic picker","y":"story","p":"a","m":1},{"t":"What is a magnet ?","y":"cards","p":"a","m":1},{"t":"Magnets have many shapes","y":"cards","p":"a","m":1},{"t":"All about magnets","y":"quiz","p":"a","m":4},{"t":"What can I do now?","y":"check","p":"a","m":0},{"t":"Magnets attract","y":"cards","p":"b","m":1},{"t":"The magnet lab","y":"maglab","p":"b","m":7},{"t":"Are all metals magnetic?","y":"quiz","p":"b","m":4},{"t":"Pack the bags","y":"sort","p":"b","m":8},{"t":"Magnet hunt","y":"spy","p":"b","m":9},{"t":"Circle the magnetic ones","y":"pickall","p":"b","m":1},{"t":"What can I do now?","y":"check","p":"b","m":0},{"t":"Magnets can repel","y":"cards","p":"c","m":1},{"t":"Two magnets","y":"poles","p":"c","m":4},{"t":"What did we find ?","y":"quiz","p":"c","m":4},{"t":"Does it need to touch ?","y":"predict","p":"c","m":3},{"t":"What can I do now?","y":"check","p":"c","m":0},{"t":"The paper clip maze","y":"clipmaze","p":"d","m":2},{"t":"Magnets at work","y":"cards","p":"d","m":1},{"t":"How do magnets help ?","y":"quiz","p":"d","m":4},{"t":"What can I do now?","y":"check","p":"d","m":0},{"t":"True or false ?","y":"quiz","p":"e","m":4},{"t":"Complete the sentence","y":"quiz","p":"e","m":4},{"t":"Find the magnetic ones","y":"pickall","p":"e","m":1},{"t":"Who is correct ?","y":"quiz","p":"e","m":4},{"t":"Spell the science words","y":"train","p":"e","m":5},{"t":"Map it !","y":"fill","p":"e","m":5},{"t":"Pop the answer","y":"balloons","p":"e","m":5},{"t":"Magnet chant","y":"chant","p":"e","m":1},{"t":"I am a scientist !","y":"check","p":"e","m":0},{"t":"Certificate","y":"final","p":0,"m":0}]},"9":{"total":92,"parts":{"a":["🌍","A · Our planet Earth","كوكبنا الأرض"],"b":["🪨","A · Rock and soil","الصخر والتربة"],"c":["☀️","B · The Sun","الشمس نجم"],"d":["🕶️","B · Safe in the Sun","نحتمي من الشمس"],"e":["🏆","Review","مراجعة الوحدة"]},"s":[{"t":"Unit 9 · Earth and the Sun","y":"title","p":0,"m":0},{"t":"Map","y":"map","p":0,"m":0},{"t":"Lulu's blue ball","y":"story","p":"a","m":1},{"t":"Our planet","y":"cards","p":"a","m":1},{"t":"Explore the globe","y":"globe","p":"a","m":3},{"t":"Where is the water ?","y":"cards","p":"a","m":1},{"t":"Water or land ?","y":"sort","p":"a","m":7},{"t":"All about Earth","y":"quiz","p":"a","m":5},{"t":"Then and now","y":"quiz","p":"a","m":3},{"t":"What can I do now?","y":"check","p":"a","m":0},{"t":"What is land made of?","y":"cards","p":"b","m":1},{"t":"Science at work","y":"cards","p":"b","m":1},{"t":"Be a geologist","y":"dig","p":"b","m":6},{"t":"Where does it live ?","y":"sort","p":"b","m":6},{"t":"Rock and soil","y":"quiz","p":"b","m":4},{"t":"What can I do now?","y":"check","p":"b","m":0},{"t":"The Sun is a star","y":"cards","p":"c","m":1},{"t":"Near and far","y":"predict","p":"c","m":2},{"t":"Heat and light","y":"cards","p":"c","m":1},{"t":"Under the Sun","y":"predict","p":"c","m":3},{"t":"Why is the Sun important ?","y":"pickall","p":"c","m":1},{"t":"Sun facts","y":"quiz","p":"c","m":5},{"t":"What can I do now?","y":"check","p":"c","m":0},{"t":"Be careful outside","y":"cards","p":"d","m":1},{"t":"My safety poster","y":"pickall","p":"d","m":1},{"t":"Tech talk","y":"cards","p":"d","m":1},{"t":"Sun smart","y":"quiz","p":"d","m":4},{"t":"What can I do now?","y":"check","p":"d","m":0},{"t":"True or false ?","y":"quiz","p":"e","m":6},{"t":"Choose the word","y":"quiz","p":"e","m":5},{"t":"Who is correct ?","y":"quiz","p":"e","m":4},{"t":"Spell the science words","y":"train","p":"e","m":6},{"t":"Map it !","y":"fill","p":"e","m":6},{"t":"Pop the answer","y":"balloons","p":"e","m":5},{"t":"Earth and Sun chant","y":"chant","p":"e","m":1},{"t":"I am a scientist !","y":"check","p":"e","m":0},{"t":"Certificate","y":"final","p":0,"m":0}]}},"fam":{"p":"english-is-fun-cdec8","k":"AIzaSyBXY6KlzyR3rt6ma5WwObkm2FwQlEfWamA"}}</script>
+<script>
+/* RL — small, dependency-free crypto used by the bundle, identical in the browser and in Node.
+   Written in plain JS (not WebCrypto) because the file must also unlock when opened from WhatsApp or a
+   file manager, where the page is not always a "secure context" and crypto.subtle is missing.
+   Primitives are standard: SHA-256, HMAC-SHA256, PBKDF2-HMAC-SHA256 and AES. The cipher is AES-256 in counter
+   mode (AES-256-CTR), authenticated with a separate HMAC-SHA256 tag (encrypt-then-MAC).
+   tools/selftest.mjs checks SHA-256, HMAC, PBKDF2 and AES against Node's own crypto. */
+const RL=(()=>{
+  const K=new Int32Array(64),H0=new Int32Array(8),W=new Int32Array(64);
+  {let n=0;for(let p=2;n<64;p++){let prime=true;for(let d=2;d*d<=p;d++)if(p%d===0){prime=false;break}
+    if(prime){if(n<8)H0[n]=(Math.pow(p,1/2)%1)*4294967296|0;K[n++]=(Math.pow(p,1/3)%1)*4294967296|0}}}
+  function comp(h,b,o){
+    for(let i=0;i<16;i++,o+=4)W[i]=b[o]<<24|b[o+1]<<16|b[o+2]<<8|b[o+3];
+    for(let i=16;i<64;i++){const x=W[i-15],y=W[i-2];
+      W[i]=(W[i-16]+((x>>>7|x<<25)^(x>>>18|x<<14)^(x>>>3))+W[i-7]+((y>>>17|y<<15)^(y>>>19|y<<13)^(y>>>10)))|0}
+    let a=h[0],bb=h[1],c=h[2],d=h[3],e=h[4],f=h[5],g=h[6],hh=h[7];
+    for(let i=0;i<64;i++){
+      const t1=(hh+((e>>>6|e<<26)^(e>>>11|e<<21)^(e>>>25|e<<7))+((e&f)^(~e&g))+K[i]+W[i])|0;
+      const t2=(((a>>>2|a<<30)^(a>>>13|a<<19)^(a>>>22|a<<10))+((a&bb)^(a&c)^(bb&c)))|0;
+      hh=g;g=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0}
+    h[0]=(h[0]+a)|0;h[1]=(h[1]+bb)|0;h[2]=(h[2]+c)|0;h[3]=(h[3]+d)|0;h[4]=(h[4]+e)|0;h[5]=(h[5]+f)|0;h[6]=(h[6]+g)|0;h[7]=(h[7]+hh)|0}
+  const out=(h,o,at=0)=>{for(let i=0;i<8;i++){const v=h[i];o[at++]=v>>>24;o[at++]=v>>>16&255;o[at++]=v>>>8&255;o[at++]=v&255}return o};
+  /* finish a hash whose state h has already absorbed `pre` bytes */
+  function fin(h,data,pre){const n=data.length,p=new Uint8Array(((n+72)>>6)<<6);p.set(data);p[n]=128;
+    const bits=(pre+n)*8,L=p.length;p[L-8]=0;p[L-5]=Math.floor(bits/4294967296)&255;p[L-4]=bits>>>24;p[L-3]=bits>>>16&255;p[L-2]=bits>>>8&255;p[L-1]=bits&255;
+    for(let o=0;o<L;o+=64)comp(h,p,o);return out(h,new Uint8Array(32))}
+  const sha256=d=>fin(H0.slice(),d,0);
+  function hkey(key){if(key.length>64)key=sha256(key);const a=new Uint8Array(64),b=new Uint8Array(64);
+    for(let i=0;i<64;i++){const k=key[i]||0;a[i]=k^0x36;b[i]=k^0x5c}const I=H0.slice(),O=H0.slice();comp(I,a,0);comp(O,b,0);return{I,O}}
+  const hmac=(ks,msg)=>fin(ks.O.slice(),fin(ks.I.slice(),msg,64),64);
+  /* fast path: HMAC of a message shorter than 56 bytes, written into `o` without allocating */
+  const B1=new Uint8Array(64),B2=new Uint8Array(64),T=new Int32Array(8),D=new Uint8Array(32);
+  B2[32]=128;B2[62]=3;B2[63]=0;                                  /* outer block: 32-byte digest, total 96 bytes = 768 bits */
+  function small(ks,msg,len,o){B1.fill(0);for(let i=0;i<len;i++)B1[i]=msg[i];B1[len]=128;const bits=(64+len)*8;B1[62]=bits>>>8;B1[63]=bits&255;
+    T.set(ks.I);comp(T,B1,0);out(T,D);for(let i=0;i<32;i++)B2[i]=D[i];T.set(ks.O);comp(T,B2,0);return out(T,o)}
+  function pbkdf2(pass,salt,iter,blocks){const ks=hkey(pass),res=new Uint8Array(32*blocks),U=new Uint8Array(32);
+    for(let b=1;b<=blocks;b++){const first=new Uint8Array(salt.length+4);first.set(salt);first[salt.length+3]=b;
+      const u=hmac(ks,first),t=u.slice();U.set(u);
+      for(let j=1;j<iter;j++){small(ks,U,32,U);for(let i=0;i<32;i++)t[i]^=U[i]}
+      res.set(t,(b-1)*32)}
+    return res}
+  /* AES (FIPS-197): S-box and the four round tables are computed, not typed in */
+  const S=new Uint8Array(256),T0=new Int32Array(256),T1=new Int32Array(256),T2=new Int32Array(256),T3=new Int32Array(256);
+  {let p=1,q=1;do{p=(p^(p<<1)^(p&128?0x1b:0))&255;q^=q<<1;q^=q<<2;q^=q<<4;q&=255;if(q&128)q^=9;
+      S[p]=(q^((q<<1|q>>>7)&255)^((q<<2|q>>>6)&255)^((q<<3|q>>>5)&255)^((q<<4|q>>>4)&255)^0x63)&255}while(p!==1);S[0]=0x63;
+    for(let i=0;i<256;i++){const s=S[i],s2=(s<<1^(s&128?0x1b:0))&255,t=s2<<24|s<<16|s<<8|(s2^s);
+      T0[i]=t;T1[i]=t>>>8|t<<24;T2[i]=t>>>16|t<<16;T3[i]=t>>>24|t<<8}}
+  const sub=w=>S[w>>>24]<<24|S[w>>>16&255]<<16|S[w>>>8&255]<<8|S[w&255];
+  /* round keys for a 16-, 24- or 32-byte key (the bundle uses 32 bytes: AES-256, 14 rounds) */
+  function aesKey(key){const nk=key.length>>2,nr=nk+6,w=new Int32Array(4*(nr+1));
+    for(let i=0;i<nk;i++)w[i]=key[4*i]<<24|key[4*i+1]<<16|key[4*i+2]<<8|key[4*i+3];
+    for(let i=nk,rc=1;i<w.length;i++){let t=w[i-1];
+      if(i%nk===0){t=sub(t<<8|t>>>24)^rc<<24;rc=(rc<<1^(rc&128?0x1b:0))&255}else if(nk>6&&i%nk===4)t=sub(t);
+      w[i]=w[i-nk]^t}
+    return{w,nr}}
+  /* encrypt one 16-byte block: b[bo..] -> o[oo..] */
+  function aesBlock(rk,b,bo,o,oo){const w=rk.w,nr=rk.nr;
+    let a=(b[bo]<<24|b[bo+1]<<16|b[bo+2]<<8|b[bo+3])^w[0],c=(b[bo+4]<<24|b[bo+5]<<16|b[bo+6]<<8|b[bo+7])^w[1],
+        d=(b[bo+8]<<24|b[bo+9]<<16|b[bo+10]<<8|b[bo+11])^w[2],e=(b[bo+12]<<24|b[bo+13]<<16|b[bo+14]<<8|b[bo+15])^w[3],k=4;
+    for(let r=1;r<nr;r++,k+=4){
+      const a2=T0[a>>>24]^T1[c>>>16&255]^T2[d>>>8&255]^T3[e&255]^w[k],c2=T0[c>>>24]^T1[d>>>16&255]^T2[e>>>8&255]^T3[a&255]^w[k+1],
+            d2=T0[d>>>24]^T1[e>>>16&255]^T2[a>>>8&255]^T3[c&255]^w[k+2],e2=T0[e>>>24]^T1[a>>>16&255]^T2[c>>>8&255]^T3[d&255]^w[k+3];
+      a=a2;c=c2;d=d2;e=e2}
+    const f=[(S[a>>>24]<<24|S[c>>>16&255]<<16|S[d>>>8&255]<<8|S[e&255])^w[k],(S[c>>>24]<<24|S[d>>>16&255]<<16|S[e>>>8&255]<<8|S[a&255])^w[k+1],
+             (S[d>>>24]<<24|S[e>>>16&255]<<16|S[a>>>8&255]<<8|S[c&255])^w[k+2],(S[e>>>24]<<24|S[a>>>16&255]<<16|S[c>>>8&255]<<8|S[d&255])^w[k+3]];
+    for(let i=0;i<4;i++){const v=f[i];o[oo++]=v>>>24;o[oo++]=v>>>16&255;o[oo++]=v>>>8&255;o[oo++]=v&255}return o}
+  /* AES-256 in counter mode (NIST SP 800-38A): counter block = 12-byte nonce || 32-bit block number from 0.
+     XORs data with the keystream, so the same call encrypts and decrypts. Same output as Node's 'aes-256-ctr'. */
+  function stream(encKey,nonce,data){const rk=aesKey(encKey),m=new Uint8Array(16),blk=new Uint8Array(16),o=new Uint8Array(data.length);m.set(nonce);
+    for(let c=0,p=0;p<data.length;c++){m[12]=c>>>24;m[13]=c>>>16&255;m[14]=c>>>8&255;m[15]=c&255;aesBlock(rk,m,0,blk,0);
+      const n=Math.min(16,data.length-p);for(let i=0;i<n;i++,p++)o[p]=data[p]^blk[i]}
+    return o}
+  const cat=(...a)=>{const o=new Uint8Array(a.reduce((s,x)=>s+x.length,0));let p=0;for(const x of a){o.set(x,p);p+=x.length}return o};
+  const tag=(macKey,nonce,ct)=>hmac(hkey(macKey),cat(nonce,ct)).slice(0,16);
+  const seal=(keys,nonce,plain)=>{const ct=stream(keys.subarray(0,32),nonce,plain);return{ct,tag:tag(keys.subarray(32,64),nonce,ct)}};
+  /* returns the plaintext, or null when the code is wrong or the data was altered */
+  function open(keys,nonce,ct,tg){const t=tag(keys.subarray(32,64),nonce,ct);let d=0;for(let i=0;i<16;i++)d|=t[i]^tg[i];return d?null:stream(keys.subarray(0,32),nonce,ct)}
+  const utf8=s=>new TextEncoder().encode(s),text=b=>new TextDecoder().decode(b);
+  const b64=b=>{let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return btoa(s)};
+  const unb64=s=>{const r=atob(s),o=new Uint8Array(r.length);for(let i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o};
+  /* the code as typed: letters and digits only, upper case, so dashes, spaces and case never matter */
+  const norm=c=>String(c).toUpperCase().replace(/[^A-Z0-9]/g,'');
+  const keysFor=(code,salt,iter)=>pbkdf2(utf8(norm(code)),salt,iter,2);
+  return{sha256,hkey,hmac,pbkdf2,aesKey,aesBlock,stream,seal,open,utf8,text,b64,unb64,norm,keysFor,cat}})();
+
+</script>
+<script>
+/* FSL — the few Firestore calls the parent link needs, over Firestore's plain web (REST) interface.
+   No Firebase library is loaded: the app stays small and keeps opening with no connection.
+   cfg = { p: project id, k: web API key }   (for the local emulator: { p, h: 'http://127.0.0.1:8085' })
+   Nobody signs in. What protects a family is its id: 128 bits derived from the activation code, which the
+   security rules (firebase/firestore.rules) never let anyone list. */
+const FSL=cfg=>{
+  const root=(cfg.h||'https://firestore.googleapis.com')+'/v1/projects/'+cfg.p+'/databases/(default)/documents/';
+  const fields=o=>{const f={};for(const k in o)if(o[k]!==undefined)f[k]=enc(o[k]);return f};
+  const enc=v=>v===null?{nullValue:null}:typeof v==='string'?{stringValue:v}:typeof v==='boolean'?{booleanValue:v}
+    :typeof v==='number'?(Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v})
+    :Array.isArray(v)?{arrayValue:{values:v.map(enc)}}:{mapValue:{fields:fields(v)}};
+  const obj=f=>{const o={};for(const k in f||{})o[k]=dec(f[k]);return o};
+  const dec=v=>'stringValue' in v?v.stringValue:'integerValue' in v?+v.integerValue:'doubleValue' in v?v.doubleValue
+    :'booleanValue' in v?v.booleanValue:'arrayValue' in v?(v.arrayValue.values||[]).map(dec):'mapValue' in v?obj(v.mapValue.fields):null;
+  const url=(p,qs)=>root+p+'?'+[cfg.k?'key='+encodeURIComponent(cfg.k):''].concat(qs||[]).filter(Boolean).join('&');
+  const call=async(m,u,body)=>{
+    const r=await fetch(u,{method:m,cache:'no-store',credentials:'omit',headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined});
+    if(r.status===404)return null;
+    if(!r.ok){const e=new Error('fs '+r.status);e.status=r.status;throw e}
+    return r.json()};
+  return{
+    /* the document as a plain object, or null when there is none */
+    get:async p=>{const d=await call('GET',url(p));return d?obj(d.fields):null},
+    /* writes only the fields named in mask (a named field that is missing from o is removed); makes the document if needed */
+    set:(p,o,mask)=>call('PATCH',url(p,(mask||Object.keys(o)).map(f=>'updateMask.fieldPaths='+f)),{fields:fields(o)}),
+    list:async p=>{const d=await call('GET',url(p,['pageSize=30']));return((d&&d.documents)||[]).map(x=>Object.assign(obj(x.fields),{id:x.name.split('/').pop()}))},
+    del:p=>call('DELETE',url(p))};
+};
+
+/* A profile picture: chosen from the device, cut to a centred square of 128 px and kept as a small JPEG (a few KB).
+   The same file serves the pupil's app and the parent's page, in EnglishPath and in English is fun. The picture is
+   made on the device; what is kept or sent is only this small square, never the photo that was chosen.
+   ok() is the one test of what counts as a picture: it is used before showing one and matches the server's rule. */
+var EPAV=(function(){
+  var RE=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/,MAX=14000,S=128;
+  function ok(v){return typeof v==='string'&&v.length>100&&v.length<=MAX&&RE.test(v)}
+  function make(file,cb){var u=URL.createObjectURL(file),im=new Image();
+    function end(v){try{URL.revokeObjectURL(u)}catch(e){}cb(v)}
+    im.onload=function(){try{var c=document.createElement('canvas'),w=im.naturalWidth,h=im.naturalHeight,m=Math.min(w,h);if(!m)return end(null);
+        c.width=c.height=S;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,S,S);x.drawImage(im,(w-m)/2,(h-m)/2,m,m,0,0,S,S);
+        var q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>MAX&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}
+        end(ok(d)?d:null)}catch(e){end(null)}};
+    im.onerror=function(){end(null)};im.src=u}
+  /* opens the device's own picker; cb gets the small picture, or null when the file is not a picture */
+  function pick(cb){var i=document.getElementById('epAvIn');if(i)i.remove();
+    i=document.createElement('input');i.type='file';i.accept='image/*';i.id='epAvIn';i.hidden=true;
+    i.onchange=function(){var f=i.files&&i.files[0];if(f)make(f,cb)};document.body.appendChild(i);i.click()}
+  return{ok:ok,make:make,pick:pick,MAX:MAX}
+})();
+
+</script>
+<script>
+(()=>{'use strict';
+  const V=JSON.parse(document.getElementById('vault').textContent),$=id=>document.getElementById(id),AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+  const META=V.meta,MAX=META.reduce((a,u)=>a+u.stars,0),need=u=>Math.ceil(u.stars*V.share);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
+  const show=id=>['s_off','s_code','s_pin','s_dash'].forEach(x=>{$(x).hidden=x!==id});
+  if(!V.fam){show('s_off');return}
+  const api=FSL(V.fam),KEY='sif-parent';
+  /* what this device remembers: the family's id and the key the 4 digits are hashed with. Never the code itself. */
+  let me=null;try{me=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  const okFam=x=>!!x&&/^[0-9a-f]{32}$/.test(x.fid||'')&&/^[0-9a-f]{64}$/.test(x.pk||'');
+  if(!okFam(me))me=null;
+  /* me.more: the families of other children, each added with that child's own code (one code per child). The 4 digits
+     are those of the first family. */
+  if(me)me.more=(Array.isArray(me.more)?me.more:[]).filter(okFam).filter(x=>x.fid!==me.fid).slice(0,8);
+  const fams=()=>[me].concat(me.more||[]);
+  const keep=()=>{try{me?localStorage.setItem(KEY,JSON.stringify(me)):localStorage.removeItem(KEY)}catch(e){}};
+  const pinHashOf=(pk,p)=>hex(RL.hmac(RL.hkey(Uint8Array.from(pk.match(/../g),x=>parseInt(x,16))),RL.utf8('pin:'+p)));
+  const pinHash=p=>pinHashOf(me.pk,p);
+  let fam=null,newPin=false,kids=[],sel=null,timer=0,goalNeed=1,pinNow='',stash=[];
+  /* the family a code belongs to, or null for a wrong code; throws when the licence list cannot be reached */
+  async function famOf(code){const k=RL.keysFor(code,RL.unb64(V.salt),V.iter),hk=RL.hkey(k.subarray(32,64)),id=hex(RL.hmac(hk,RL.utf8('id'))).slice(0,16);
+    const r=await fetch('lic.json',{cache:'no-store'});if(!r.ok)throw new Error('lic');
+    const e=(await r.json())[id],p=e&&RL.open(k,RL.unb64(e.n),RL.unb64(e.c),RL.unb64(e.t));
+    return p?{fid:hex(RL.hmac(hk,RL.utf8('family'))).slice(0,32),pk:hex(RL.hmac(hk,RL.utf8('parent-pin')))}:null}
+
+  /* ---- 1 – the code ---- */
+  $('codeGo').onclick=()=>{const code=$('code').value,m=$('codeMsg');
+    if(RL.norm(code).length<6){m.className='msg bad';m.textContent='اكتبوا رمز التفعيل كاملًا.';return}
+    m.className='msg';m.textContent='جارٍ التحقق من الرمز…';$('codeGo').disabled=true;
+    /* deriving the keys is slow on purpose; let the message paint first */
+    setTimeout(async()=>{let ok=false,net=false,forgot=newPin;
+      try{const f=await famOf(code);
+        if(f){ok=true;me=f;me.more=stash.filter(x=>x.fid!==f.fid);stash=[];keep()}
+      }catch(e){net=true}
+      $('codeGo').disabled=false;
+      if(net){m.className='msg bad';m.textContent='تعذّر التحقق من الرمز. تأكدوا من الاتصال بالإنترنت ثم أعيدوا المحاولة.';return}
+      if(!ok){m.className='msg bad';m.textContent='الرمز غير صحيح. اكتبوه كما وصلكم، أو تواصلوا معنا.';return}
+      m.textContent='';$('code').value='';openFamily(forgot)},30)};
+  $('code').addEventListener('keydown',e=>{if(e.key==='Enter')$('codeGo').click()});
+
+  /* ---- 2 – the 4 digits ---- */
+  const pins=[...$('pinBox').children];
+  pins.forEach((el,i)=>{el.oninput=()=>{el.value=el.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'').slice(0,1);if(el.value&&pins[i+1])pins[i+1].focus()};
+    el.onkeydown=e=>{if(e.key==='Backspace'&&!el.value&&pins[i-1])pins[i-1].focus();if(e.key==='Enter')$('pinGo').click()}});
+  const pinMsg=(t,bad)=>{$('pinMsg').className='msg'+(bad?' bad':'');$('pinMsg').textContent=t};
+  /* Five devices per code for this page: each takes one of five seats on the server (families/<id>/dev/p1 … p5 hold
+     the device's random number; the rules let nobody replace a taken seat). True when this device holds one. The seat
+     a device took is remembered here, so the next visit asks the server about that one only; a seat is taken only
+     after all five were looked at, so a device never holds two. */
+  async function pseat(fid){let d=localStorage.getItem('sif-parent-dev');
+    if(!/^[0-9a-f]{16}$/.test(d||'')){d=hex(crypto.getRandomValues(new Uint8Array(8)));localStorage.setItem('sif-parent-dev',d)}
+    const P=k=>'sfam/'+fid+'/dev/'+k,KS=['p1','p2','p3','p4','p5'],HK='sif-parent-seat-'+fid;
+    const mine=k=>{try{localStorage.setItem(HK,k)}catch(e){}return true};
+    let h=null;try{h=localStorage.getItem(HK)}catch(e){}
+    const ord=KS.includes(h)?[h].concat(KS.filter(k=>k!==h)):KS,free=[];
+    for(const k of ord){const x=await api.get(P(k));if(x&&x.d===d)return mine(k);if(!x)free.push(k)}
+    for(const k of KS){if(!free.includes(k))continue;
+      try{await api.set(P(k),{d,t:Date.now()})}catch(e){if(e.status!==403)throw e}
+      const x=await api.get(P(k));if(x&&x.d===d)return mine(k)}
+    return false}
+  /* reset = the code was just typed again after «نسيتُ الرقم السري», so a new number may replace the old one */
+  async function openFamily(reset){show('s_pin');pins.forEach(p=>p.value='');pinMsg('جارٍ الاتصال…');$('pinGo').disabled=true;$('pinForgot').hidden=true;
+    let seated=false;
+    try{seated=await pseat(me.fid);if(seated)fam=await api.get('sfam/'+me.fid)}catch(e){pinMsg('تعذّر الاتصال بالخادم. تأكدوا من الإنترنت ثم أعيدوا تحميل الصفحة.',true);return}
+    if(!seated){me=null;keep();newPin=false;show('s_code');$('codeMsg').className='msg bad';
+      $('codeMsg').textContent='صفحة وليّ الأمر لهذا الرمز مفتوحة على خمسة أجهزة بالفعل، وهو العدد المسموح. لاستعمالها على هذا الجهاز تواصلوا معنا على واتساب 97247727.';return}
+    $('pinGo').disabled=false;pinMsg('');newPin=!fam||!fam.pin||!!reset;
+    $('pinH').textContent=newPin?'🔒 اختاروا رقمًا سريًّا':'🔒 الرقم السري';
+    $('pinT').textContent=newPin?'أربعة أرقام تعرفونها أنتم فقط. تُطلب عند فتح هذه الصفحة حتى لا يغيّر الطفل الهدف بنفسه.':'اكتبوا الأرقام الأربعة التي اخترتموها.';
+    $('pinGo').textContent=newPin?'حفظ والدخول':'دخول';$('pinForgot').hidden=newPin;pins[0].focus()}
+  $('pinGo').onclick=async()=>{if(pins.some(p=>!p.value))return pinMsg('اكتبوا الأرقام الأربعة.',true);
+    const typed=pins.map(p=>p.value).join(''),h=pinHash(typed);
+    if(newPin){$('pinGo').disabled=true;pinMsg('جارٍ الحفظ…');
+      try{await api.set('sfam/'+me.fid,{v:1,pin:{h},t:Date.now()},['v','pin','t'])}
+      catch(e){$('pinGo').disabled=false;return pinMsg('تعذّر الحفظ. تأكدوا من الإنترنت ثم أعيدوا المحاولة.',true)}
+      $('pinGo').disabled=false;newPin=false}
+    else if(h!==fam.pin.h){pins.forEach(p=>p.value='');pins[0].focus();return pinMsg('الرقم السري غير صحيح.',true)}
+    pinNow=typed;pinMsg('');dash()};
+  $('pinForgot').onclick=()=>{stash=me&&me.more||[];me=null;keep();newPin=true;show('s_code');$('codeMsg').className='msg';
+    $('codeMsg').textContent='اكتبوا رمز التفعيل من جديد، ثم اختاروا رقمًا سريًّا جديدًا.';$('code').focus()};
+
+  /* ---- 3 – the dashboard ---- */
+  const INFO=V.info,SLIDES=META.reduce((a,u)=>a+u.slides,0);
+  /* the activity types of the units, grouped into skills a parent can read */
+  const SKILL={story:'القصة والقراءة',cards:'المفردات العلمية',chant:'المفردات العلمية',balloons:'الاستماع',fill:'المفردات العلمية',quiz:'أسئلة الفهم',
+    predict:'التوقّع والتجربة',tests:'التوقّع والتجربة',roll:'التوقّع والتجربة',force:'التوقّع والتجربة',tub:'التوقّع والتجربة',growlab:'التوقّع والتجربة',power:'التوقّع والتجربة',maglab:'التوقّع والتجربة',poles:'التوقّع والتجربة',hear:'التوقّع والتجربة',band:'التوقّع والتجربة',
+    sort:'التصنيف والمطابقة',match:'التصنيف والمطابقة',pickall:'التصنيف والمطابقة',order:'التصنيف والمطابقة',train:'التصنيف والمطابقة',
+    body:'الملاحظة والاستكشاف',sense:'الملاحظة والاستكشاف',plant:'الملاحظة والاستكشاف',spy:'الملاحظة والاستكشاف',mystery:'الملاحظة والاستكشاف',blind:'الملاحظة والاستكشاف',globe:'الملاحظة والاستكشاف',dig:'الملاحظة والاستكشاف',clipmaze:'الملاحظة والاستكشاف',
+    care:'العناية والسلامة',me:'أنا وجسمي',clay:'الصنع والابتكار'};
+  const kid=()=>kids.find(k=>k.key===sel)||kids[0]||null;
+  const stars=(c,u)=>Math.min((c.best||{})[u.n]||0,u.stars);
+  const medalsOf=c=>(c.medals||[]).filter(n=>n>=1&&n<=META.length).length;
+  const kname=(c,i)=>c.name?c.name:'طفل '+AR(i+1);
+  const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const act=(c,n)=>(c.act||{})[n]||null;
+  const seenN=(c,n)=>{const a=act(c,n);return a?Math.min((a.seen||[]).length,INFO[n].s.length):0};
+  const sumW=a=>a?Object.values(a.wr||{}).reduce((x,y)=>x+y,0):0;
+  /* every slide of unit n with what this child did on it: opened, stars won (first-try answers), wrong tries */
+  const rows=(c,n)=>{const a=act(c,n);return INFO[n].s.map((s,i)=>({i,t:s.t,y:s.y,p:s.p,m:s.m,seen:!!a&&(a.seen||[]).includes(i),c:Math.min((a&&a.c&&a.c[i])||0,s.m),w:(a&&a.wr&&a.wr[i])||0}))};
+  const fullActs=c=>META.reduce((t,u)=>t+rows(c,u.n).filter(r=>r.m>0&&r.c>=r.m).length,0);
+  const totStars=c=>META.reduce((a,u)=>a+stars(c,u),0),totSeen=c=>META.reduce((a,u)=>a+seenN(c,u.n),0);
+  const value=(c,g)=>g.kind==='stars'?totStars(c):g.kind==='slides'?totSeen(c):g.kind==='acts'?fullActs(c):g.kind==='unit'?seenN(c,g.u):medalsOf(c);
+  const mins=t=>!t?'لا يوجد بعد':t<60?'أقل من دقيقة':AR(Math.round(t/60))+' دقيقة';
+  const ago=ms=>{const m=Math.round((Date.now()-ms)/6e4);return m<1?'الآن':m<60?'قبل '+AR(m)+' دقيقة':m<1440?'قبل '+AR(Math.round(m/60))+' ساعة':'قبل '+AR(Math.round(m/1440))+' يومًا'};
+  /* ---- the parent's own profile: a name and a picture kept on this device only (never sent) ---- */
+  const MEK='sif-parent-me';let meS={};try{meS=JSON.parse(localStorage.getItem(MEK)||'{}')||{}}catch(e){}
+  let mePic='';
+  const face=(av,em)=>EPAV.ok(av)?`<img src="${av}" alt="">`:em;
+  function drawMe(){$('meAv').innerHTML=face(meS.av,'👤');$('meName').textContent=meS.name?'أهلًا، '+meS.name:'أهلًا بوليّ الأمر'}
+  $('meEdit').onclick=()=>{const f=$('meForm');f.hidden=!f.hidden;$('meIn').value=meS.name||'';mePic=EPAV.ok(meS.av)?meS.av:'';drawMe()};
+  $('mePic').onclick=()=>EPAV.pick(d=>{if(d){mePic=d;$('meAv').innerHTML=face(d,'👤')}});
+  $('meNoPic').onclick=()=>{mePic='';$('meAv').textContent='👤'};
+  $('meSave').onclick=()=>{meS={name:$('meIn').value.trim().slice(0,30)};if(mePic)meS.av=mePic;try{localStorage.setItem(MEK,JSON.stringify(meS))}catch(e){}$('meForm').hidden=true;drawMe()};
+  drawMe();
+  function dash(){show('s_dash');load();clearInterval(timer);timer=setInterval(()=>{if(!document.hidden&&!$('s_dash').hidden)load()},15000)}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('s_dash').hidden)load()});
+  async function load(){try{let l=[];
+      for(const f of fams())l=l.concat((await api.list('sfam/'+f.fid+'/children')).map(x=>Object.assign(x,{fid:f.fid,key:f.fid+'/'+x.id})));
+      kids=l.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ar')||a.key.localeCompare(b.key));$('dashMsg').textContent=''}
+    catch(e){$('dashMsg').className='msg bad';$('dashMsg').textContent='تعذّر تحديث البيانات. تأكدوا من الاتصال بالإنترنت.'}
+    draw()}
+  /* a medal of the row, opened large: the full face, whose it is, and for one not earned yet what is left */
+  function bigMedal(c,n){const last=META.length+1,u=META.find(x=>x.n===n),got=(c.medals||[]).includes(n),nm=esc(kname(c,kids.indexOf(c)));
+    let o=$('mbig');if(!o){o=document.createElement('div');o.id='mbig';o.className='mbig';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o);
+      o.onclick=()=>{o.hidden=true;if(o._back)o._back.focus()};addEventListener('keydown',e=>{if(e.key==='Escape'&&!o.hidden)o.onclick()})}
+    const t=n===last?'الميدالية الماسية':'ميدالية الوحدة '+AR(n)+(u&&u.ar?' – '+esc(u.ar):'');
+    const m=got?'نالها '+nm+' ✅':n===last?'تُمنح عند جمع ميداليات الوحدات كلها ('+AR(medalsOf(c))+' من '+AR(META.length)+' حتى الآن)':u?'لم تُكتسب بعد: بقي '+AR(Math.max(0,need(u)-stars(c,u)))+' نجمة (تُمنح عند '+AR(need(u))+' من '+AR(u.stars)+')':'';
+    o.innerHTML=`<div class="mb-w"><img src="medals/m${n}.webp" alt="" class="${got?'':'off'}"></div><b>${t}</b><span>${m}</span><button type="button">إغلاق</button>`;
+    o._back=document.activeElement;o.hidden=false;o.querySelector('button').focus()}
+  function draw(){const c=kid();$('noKids').hidden=!!c;$('hasKids').hidden=!c;if(!c)return;sel=c.key;
+    $('kids').innerHTML=kids.length>1?kids.map((x,i)=>`<button class="kid" aria-pressed="${x.key===sel}" data-id="${x.key}">${face(x.av,'🧒 ')}${esc(kname(x,i))}</button>`).join(''):`<span class="kid" aria-pressed="true">${face(c.av,'🧒 ')}${esc(kname(c,0))}</span>`;
+    $('kids').querySelectorAll('button').forEach(b=>b.onclick=()=>{sel=b.dataset.id;$('goalForm').hidden=true;delArmed=false;draw()});
+    const med=medalsOf(c),has=n=>(c.medals||[]).includes(n);
+    $('stMed').textContent=AR(med);$('stTot').textContent=AR(totStars(c));$('stMax').textContent=AR(MAX);$('stSl').textContent=AR(totSeen(c));$('stSlMax').textContent=AR(SLIDES);
+    $('meds').innerHTML=META.map(u=>u.n).concat(META.length+1).map(n=>`<img src="medals/t${n}.webp" alt="${n===META.length+1?'الميدالية الماسية':'ميدالية الوحدة '+AR(n)}${has(n)?' (مكتسبة)':' (لم تُكتسب بعد)'}" class="${has(n)?'on':''}" loading="lazy" tabindex="0" role="button" data-n="${n}">`).join('');
+    $('meds').querySelectorAll('img').forEach(im=>{im.onclick=()=>bigMedal(c,+im.dataset.n);im.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();bigMedal(c,+im.dataset.n)}}});
+    /* where the child is, or was last */
+    const p=c.pos&&c.pos.u&&INFO[c.pos.u]?c.pos:null;
+    $('nowL').hidden=!p;if(p){const sl=INFO[p.u].s[p.s],live=Date.now()-p.at<150000;
+      $('nowL').innerHTML=`${live?'🟢 <b>يذاكر الآن</b>':'🕒 آخر ظهور '+ago(p.at)}: الوحدة ${AR(p.u)}، الشريحة ${AR((p.s|0)+1)}${sl&&sl.t?' <span class="en">('+esc(sl.t)+')</span>':''}`}
+    /* this week, Sunday to Saturday */
+    const now=new Date(),sun=new Date(now.getFullYear(),now.getMonth(),now.getDate()-now.getDay()),days=c.days||[];
+    $('week').innerHTML=['ح','ن','ث','ر','خ','ج','س'].map((d,i)=>`<i class="${days.includes(ymd(new Date(sun.getFullYear(),sun.getMonth(),sun.getDate()+i)))?'on':''}">${d}</i>`).join('');
+    const lastDay=days[days.length-1],diff=lastDay?Math.round((new Date(ymd(now))-new Date(lastDay))/864e5):-1;
+    $('stLast').textContent='آخر مذاكرة: '+(diff<0?'لا يوجد بعد':diff===0?'اليوم':diff===1?'أمس':diff===2?'قبل يومين':'قبل '+AR(diff)+(diff<11?' أيام':' يومًا'));
+    /* the unit being worked on: where the child was last, else the last one without a medal that has stars */
+    const open=META.filter(u=>!has(u.n)),cur=(p&&META.find(u=>u.n===p.u))||open.filter(u=>stars(c,u)>0).pop()||open[0];
+    const was=new Set([...$('units').querySelectorAll('details[open]')].map(d=>d.id));
+    $('units').innerHTML=META.map(u=>{const b=stars(c,u),done=has(u.n);
+      return `<details class="ud${done?' done':''}" id="du${u.n}"><summary class="unit"><div class="ic">${u.icon}</div><div><div class="nm"><span class="en">Unit ${u.n} · ${esc(u.title)}</span>${cur&&u.n===cur.n?' <span style="color:var(--a)">· يعمل عليها الآن</span>':''}</div><div class="bar"><i style="width:${b/u.stars*100}%"></i></div><div class="sub">🖼️ ${AR(seenN(c,u.n))}/${AR(u.slides)} شريحة – اضغطوا للتفاصيل</div></div><div class="sc">${done?'🏅':''} ${AR(b)}/${AR(u.stars)}</div></summary>${unitBody(c,u,done)}</details>`}).join('');
+    $('units').querySelectorAll('details').forEach(d=>{if(was.has(d.id))d.open=true});
+    drawLog(c);drawGoal(c,cur);
+    $('kidDel').textContent=delArmed?'تأكيد إزالة '+kname(c,kids.indexOf(c))+' من هذه الصفحة':'إزالة هذا الطفل من الصفحة'}
+
+  /* everything about one unit: slides, questions, tries, what is left for the medal, strong and weak skills, every activity */
+  function unitBody(c,u,done){const a=act(c,u.n),R=rows(c,u.n),b=stars(c,u),nd=need(u),sc=R.filter(r=>r.m>0),seen=seenN(c,u.n),w=sumW(a);
+    const tried=sc.filter(r=>r.seen||r.c>0),full=sc.filter(r=>r.c>=r.m),clean=full.filter(r=>!r.w).length,after=full.length-clean,part=tried.length-full.length;
+    const f=(ic,t)=>`<div class="fact"><span>${ic}</span><div>${t}</div></div>`;
+    /* pre: worked on before the link and not opened since: which activities were answered is known, slides, tries and time are not */
+    const pre=!!a&&!(a.seen||[]).length&&!(a.t|0),known=sc.reduce((s,r)=>s+r.c,0);
+    let h='<div class="ubody">';
+    h+=f('🖼️',pre?`<b>الشرائح:</b> عدّ الشرائح يبدأ من أول مرة يفتح فيها الوحدة بعد ربط صفحتكم`:`<b>الشرائح:</b> شاهد ${AR(seen)} من ${AR(u.slides)} – بقي ${AR(u.slides-seen)}`);
+    h+=f('❓',`<b>الأسئلة والأنشطة:</b> أنجز ${AR(b)} من ${AR(u.stars)} – بقي ${AR(u.stars-b)}<small>كل سؤال أو مهمة بنجمة، والنجمة تُمنح للإجابة الصحيحة من أول محاولة.</small>`);
+    h+=f('🏅',done?'<b>الميدالية:</b> نالها ✅':`<b>الميدالية:</b> بقي ${AR(Math.max(0,nd-b))} نجمة (تُمنح عند ${AR(nd)} من ${AR(u.stars)})`);
+    if(!a)h+=f('ℹ️',b?'هذه النجوم جُمعت قبل أن يبدأ التطبيق بتسجيل التفاصيل، فلا يُعرف من أي الأنشطة جاءت. لتظهر نقاط القوة والضعف: ليفتح الطفل هذه الوحدة ويُعِد أنشطتها، فتُسجَّل نشاطًا نشاطًا.':'لم يبدأ الطفل هذه الوحدة بعد. تظهر التفاصيل هنا حين يفتحها.');
+    else{
+      if(pre)h+=f('🎯',`<b>الأنشطة:</b> أتمّ ${AR(full.length)} نشاطًا، و${AR(part)} لم يكتمل بعد، و${AR(sc.length-tried.length)} بلا نجوم بعد. <small>من ${AR(sc.length)} نشاطًا فيه أسئلة.</small>`)
+        +(known<b?f('ℹ️',`${AR(b-known)} نجمة من نجومه جُمعت قبل أن يبدأ التطبيق بتسجيل التفاصيل، فلا تدخل في التحليل أدناه.`):'');
+      else h+=f('🎯',`<b>من كم محاولة؟</b> أتقن ${AR(clean)} نشاطًا من أول محاولة، و${AR(after)} بعد إعادة المحاولة، و${AR(part)} لم يكتمل بعد، و${AR(sc.length-tried.length)} لم يبدأه. <small>من ${AR(sc.length)} نشاطًا فيه أسئلة.</small>`);
+      if(!pre)h+=f('✖️',`<b>المحاولات الخاطئة:</b> ${AR(w)}${full.length?` – بمعدل ${AR((w/Math.max(1,tried.length)).toFixed(1))} لكل نشاط جرّبه`:''}`);
+      if(!pre)h+=f('⏱️',`<b>الوقت في الوحدة:</b> ${mins(a.t|0)}`);
+      else h+=f('ℹ️','هذا مما أنجزه قبل ربط صفحتكم. المحاولات الخاطئة والوقت وعدّ الشرائح تُسجَّل من أول مرة يفتح فيها هذه الوحدة بعد الربط.');
+      /* the three lessons of the unit */
+      const P=INFO[u.n].parts||{};
+      h+='<div class="parts">'+Object.keys(P).map(k=>{const x=sc.filter(r=>r.p===k),g=x.reduce((s,r)=>s+r.c,0),m=x.reduce((s,r)=>s+r.m,0);
+        return `<div><div class="pn"><span class="en">${esc(P[k][1])}</span> – ${esc(P[k][2])} — ${AR(g)}/${AR(m)}</div><div class="bar"><i style="width:${m?g/m*100:0}%"></i></div></div>`}).join('')+'</div>';
+      /* skills: every activity up to the furthest slide the child reached counts, whether the unit is finished or not;
+         one that was passed without an answer counts as not answered */
+      const reach=R.reduce((x,r)=>r.seen||r.c>0?r.i:x,-1),upto=sc.filter(r=>r.i<=reach),skip=upto.filter(r=>!r.c&&!r.w).length;
+      h+=f('📍',reach<0?'<b>نقاط القوة والضعف:</b> تظهر حين يجيب عن أول نشاط.':`<b>نقاط القوة والضعف حتى الشريحة ${AR(reach+1)}</b> (آخر شريحة وصل إليها من ${AR(u.slides)})<small>تُحسب من ${AR(upto.length)} نشاطًا فيه أسئلة مرّ بها حتى الآن${skip?'، منها '+AR(skip)+' لم يُجب عنها بعد':''}. تتحدّث كلما تقدّم، ولا يلزم أن يُنهي الوحدة.</small>`);
+      const G={};upto.forEach(r=>{const k=SKILL[r.y];if(!k)return;const g=G[k]||(G[k]={c:0,m:0,w:0});g.c+=r.c;g.m+=r.m;g.w+=r.w});
+      const L=Object.keys(G).map(k=>({k,r:G[k].c/G[k].m,w:G[k].w,m:G[k].m})),pc=x=>AR(Math.round(x.r*100))+'٪';
+      /* strong: at least 85% right at the first try with few wrong tries; needs practice: under 70%, or (with at least three wrong tries) a wrong try for every second question */
+      const weak=L.filter(x=>x.r<.7||(x.w>=3&&x.w*2>=x.m)).sort((x,y)=>x.r-y.r),strong=L.filter(x=>x.r>=.85&&!weak.includes(x)).sort((x,y)=>y.r-x.r);
+      h+=f('💪','<b>نقاط القوة:</b> '+(strong.length?strong.map(x=>`${x.k} (${pc(x)})`).join(' – '):L.length?'لم تظهر بعد مهارة فوق ٨٥٪':'لا بيانات كافية بعد'));
+      h+=f('🌱','<b>يحتاج تدريبًا:</b> '+(weak.length?weak.map(x=>`${x.k} (${pc(x)}${x.w?'، '+AR(x.w)+' خطأ':''})`).join(' – '):L.length?'لا شيء واضح، ما شاء الله':'لا بيانات كافية بعد'));
+      const again=tried.filter(r=>r.c<r.m||r.w>=2).sort((x,y)=>y.w-x.w||x.c/x.m-y.c/y.m).slice(0,4);
+      if(again.length)h+=f('🔁','<b>أنشطة تستحق الإعادة معه:</b><ul>'+again.map(r=>`<li>الشريحة ${AR(r.i+1)} <span class="en">${esc(r.t)}</span> — ⭐ ${AR(r.c)}/${AR(r.m)}${r.w?' – ✖ '+AR(r.w):''}</li>`).join('')+'</ul>');
+      h+=`<details class="all" id="da${u.n}"><summary>كل شرائح الوحدة (${AR(R.length)})</summary><div class="tw"><table><thead><tr><th>#</th><th>الشريحة</th><th>⭐</th><th>✖</th><th>الحالة</th></tr></thead><tbody>`
+        +R.map(r=>`<tr class="${r.seen?'':'un'}"><td>${AR(r.i+1)}</td><td class="en">${esc(r.t)}</td><td>${r.m?AR(r.c)+'/'+AR(r.m):'—'}</td><td>${r.w?AR(r.w):'—'}</td><td>${!r.seen&&!r.c?(pre?'—':'لم يفتحها'):!r.m?'شاهدها':r.c>=r.m?(r.w?'أتقنها بعد محاولات':r.seen?'أتقنها من أول محاولة':'أتمّها'):r.c?'جزئي':'لم يُجب بعد'}</td></tr>`).join('')+'</tbody></table></div></details>'}
+    return h+'</div>'}
+
+  /* the last study days, newest first */
+  function drawLog(c){const L=(c.log||[]).slice(-14).reverse(),t=ymd(new Date()),y=ymd(new Date(Date.now()-864e5));
+    $('log').innerHTML=L.length?L.map(r=>{const us=Object.keys(r.u||{}),tt=us.reduce((a,n)=>a+(r.u[n].t||0),0);
+      return `<div class="day"><div class="dn">${r.d===t?'اليوم':r.d===y?'أمس':'<span class="en">'+esc(r.d)+'</span>'} – ${mins(tt)}</div>`
+        +us.map(n=>{const x=r.u[n];return `<div class="dl">الوحدة ${AR(n)}: ${mins(x.t|0)} – ${AR(x.sl|0)} شريحة جديدة – ⭐ ${AR(x.k|0)} – ✖ ${AR(x.w|0)}</div>`}).join('')+'</div>'}).join('')
+      :'<p class="hint">يظهر هنا يومًا بيوم: أي وحدة فتح، كم دقيقة، كم شريحة جديدة، كم نجمة، وكم محاولة خاطئة.</p>'}
+
+  /* ---- the goal: a prize for medals, a finished unit, slides, stars or whole activities ---- */
+  const medWord=n=>n===1?'ميدالية واحدة':n===2?'ميداليتان':AR(n)+' ميداليات';
+  const unitOf=g=>g.kind==='stars'?'نجمة':g.kind==='acts'?'نشاطًا كاملًا':'شريحة';
+  const goalText=g=>g.kind==='unit'?'إنهاء كل شرائح الوحدة '+AR(g.u):g.kind==='slides'?AR(g.need)+' شريحة جديدة':g.kind==='stars'?AR(g.need)+' نجمة جديدة':g.kind==='acts'?AR(g.need)+' نشاطًا كاملًا جديدًا':medWord(g.need);
+  function drawGoal(c,cur){const raw=c.goal&&c.goal.need>0?c.goal:null,g=raw&&Object.assign({kind:'medals',u:0},raw),gc=$('goalCard'),nm=esc(kname(c,kids.indexOf(c)));
+    if(!g){gc.innerHTML=`<h3>🎯 لا يوجد هدف بعد</h3><p class="hint">ضعوا هدفًا صغيرًا قريبًا: جائزة يحبّها ${nm} مقابل ميدالية، أو إنهاء وحدة، أو عدد من الشرائح أو النجوم أو الأنشطة. يظهر الهدف في تطبيقه مباشرة.</p><div class="row" style="margin-top:10px"><button class="btn go" id="gNew">وضع هدف</button></div>`;
+      $('gNew').onclick=()=>openForm();return}
+    const got=Math.max(0,Math.min(g.need,value(c,g)-g.base)),left=g.need-got;
+    let h=`<h3>🎯 الهدف الحالي</h3><div class="prize">${esc(g.prize)}</div><div class="hint">المطلوب: ${goalText(g)}</div>`;
+    if(g.kind==='medals'){h+=`<div class="slots" role="img" aria-label="${got} من ${g.need} ميدالية">`;for(let i=0;i<g.need;i++)h+=`<i class="${i<got?'on':''}">🏅</i>`;h+='</div>'}
+    else h+=`<div class="bar" style="margin:8px 0 4px" role="progressbar" aria-valuemin="0" aria-valuemax="${g.need}" aria-valuenow="${got}"><i style="width:${got/g.need*100}%"></i></div>`;
+    if(left){h+=`<div>أنجز ${AR(got)} من ${AR(g.need)} – بقي ${g.kind==='medals'?medWord(left):AR(left)+' '+unitOf(g)}</div>`;
+      if(g.kind==='medals'&&cur){const b=stars(c,cur),n=need(cur);if(b<n)h+=`<div class="hint">⭐ بقي ${AR(n-b)} نجمة لميدالية الوحدة ${AR(cur.n)}</div>`}
+      h+='<div class="row" style="margin-top:10px"><button class="btn lite" id="gEdit">تعديل الهدف</button><button class="btn lite" id="gDrop">حذف الهدف</button></div>'}
+    else h+=`<div>✅ اكتمل الهدف: ${goalText(g)}. بارك الله في ${nm}!</div><div class="row" style="margin-top:10px"><button class="btn ok" id="gDone">سلّمتُ الجائزة – هدف جديد</button></div>`;
+    gc.innerHTML=h;
+    if(left){$('gEdit').onclick=()=>openForm(g);$('gDrop').onclick=()=>saveGoal(null)}else $('gDone').onclick=async()=>{if(await saveGoal(null))openForm()}}
+
+  const SUG=['نزهة إلى الحديقة 🌳','قصة قبل النوم 📖','اختيار وجبة العشاء 🍕','لعبة يختارها 🎲','زيارة الجدّ والجدّة 💛'];
+  const KINDS=[['medals','🏅 ميداليات'],['unit','📘 إنهاء وحدة'],['slides','🖼️ شرائح'],['stars','⭐ نجوم'],['acts','✅ أنشطة كاملة']];
+  let gKind='medals',gUnit=0;
+  /* the amounts offered for a kind of goal: [need, label, unit] */
+  function amounts(c,g){
+    if(gKind==='medals'){const rest=META.length-medalsOf(c)+(g&&g.kind==='medals'?Math.max(0,Math.min(g.need,medalsOf(c)-g.base)):0);
+      return[[1,'الميدالية القادمة'],[2,'ميداليتان'],[3,'٣ ميداليات'],[rest,'كل الباقي ('+AR(rest)+') والماسية']].filter((o,i,a)=>o[0]>=1&&o[0]<=rest&&a.findIndex(x=>x[0]===o[0])===i)}
+    if(gKind==='unit')return META.filter(u=>seenN(c,u.n)<u.slides||(g&&g.kind==='unit'&&g.u===u.n)).map(u=>[u.slides,'الوحدة '+AR(u.n)+' ('+AR(u.slides-seenN(c,u.n))+' شريحة باقية)',u.n]);
+    const rest=gKind==='slides'?SLIDES-totSeen(c):gKind==='stars'?MAX-totStars(c):META.reduce((t,u)=>t+INFO[u.n].s.filter(s=>s.m>0).length,0)-fullActs(c);
+    return(gKind==='slides'?[10,20,40]:gKind==='stars'?[25,50,100]:[5,10,20]).filter(n=>n<=rest||(g&&g.kind===gKind&&g.need===n)).map(n=>[n,AR(n)+' '+(gKind==='slides'?'شريحة':gKind==='stars'?'نجمة':'أنشطة')])}
+  function openForm(g){$('goalForm').hidden=false;$('gMsg').textContent='';$('gPrize').value=g?g.prize:'';gKind=g?g.kind:'medals';
+    $('gSug').innerHTML=SUG.map(s=>`<button class="chip" type="button">${s}</button>`).join('');
+    [...$('gSug').children].forEach(b=>b.onclick=()=>{$('gPrize').value=b.textContent});
+    $('gKind').innerHTML=KINDS.map(k=>`<button class="chip" type="button" data-k="${k[0]}" aria-pressed="${k[0]===gKind}">${k[1]}</button>`).join('');
+    [...$('gKind').children].forEach(b=>b.onclick=()=>{gKind=b.dataset.k;[...$('gKind').children].forEach(x=>x.setAttribute('aria-pressed',x===b));fillNeed(null)});
+    fillNeed(g);$('goalForm').scrollIntoView({block:'nearest',behavior:'smooth'});$('gPrize').focus()}
+  function fillNeed(g){const c=kid(),opts=amounts(c,g);
+    $('gNeedL').textContent=gKind==='medals'?'كم ميدالية يجمع ليحصل عليها؟':gKind==='unit'?'أي وحدة ينهي شرائحها كلها؟':gKind==='slides'?'كم شريحة جديدة يشاهد؟':gKind==='stars'?'كم نجمة جديدة يجمع؟':'كم نشاطًا يتقنه كاملًا؟';
+    const pick=g&&g.kind===gKind&&opts.find(o=>gKind==='unit'?o[2]===g.u:o[0]===g.need)||opts[0];
+    goalNeed=pick?pick[0]:0;gUnit=pick&&pick[2]||0;$('gSave').disabled=!pick;
+    $('gNeed').innerHTML=opts.length?opts.map(o=>`<button class="chip" type="button" data-n="${o[0]}" data-u="${o[2]||0}" aria-pressed="${o===pick}">${o[1]}</button>`).join(''):'<span class="hint">لم يبقَ شيء من هذا النوع. ما شاء الله!</span>';
+    [...$('gNeed').querySelectorAll('button')].forEach(b=>b.onclick=()=>{goalNeed=+b.dataset.n;gUnit=+b.dataset.u;[...$('gNeed').children].forEach(x=>x.setAttribute('aria-pressed',x===b));help()});
+    help()}
+  function help(){$('gHelp').textContent=gKind==='medals'?(goalNeed===1?'هدف قريب: ميدالية واحدة تعني ٧٠٪ من نجوم وحدة. الأهداف القريبة تحفّز طفل الصف الأول أكثر.':goalNeed<=3?'هدف متوسط: عدّة وحدات. يحسن أن تكون الجائزة على قدر الجهد.':'هدف بعيد على طفل في الصف الأول. الأهداف القريبة تحفّز أكثر.')
+    :gKind==='unit'?'يتحقق حين يفتح الطفل كل شرائح الوحدة ويبقى في كل شريحة لحظات. ما شاهده من قبل محسوب له.'
+    :gKind==='slides'?'تُحسب الشرائح التي يفتحها لأول مرة بعد وضع الهدف. مناسب لتشجيعه على التقدّم في الوحدة.'
+    :gKind==='stars'?'النجمة تُمنح للإجابة الصحيحة من أول محاولة، فهذا الهدف يشجّع على التركيز لا على السرعة.'
+    :'النشاط الكامل هو شريحة أجاب عن كل أسئلتها من أول محاولة. هدف يشجّع على الإتقان.'}
+  $('gCancel').onclick=()=>{$('goalForm').hidden=true};
+  async function saveGoal(g){const c=kid(),p='sfam/'+c.fid+'/children/'+c.id,m=g?$('gMsg'):$('dashMsg');
+    try{await api.set(p,g?{goal:g}:{},['goal']);if(g)c.goal=g;else delete c.goal;m.textContent='';draw();return true}
+    catch(e){m.className='msg bad';m.textContent='تعذّر الحفظ. تأكدوا من الاتصال بالإنترنت ثم أعيدوا المحاولة.';return false}}
+  $('gSave').onclick=async()=>{const prize=$('gPrize').value.trim().slice(0,60);if(!prize){$('gPrize').focus();return}if(!goalNeed)return;
+    const c=kid(),old=c.goal&&c.goal.need>0?Object.assign({kind:'medals',u:0},c.goal):null,same=old&&old.kind===gKind&&old.need===goalNeed&&(old.u|0)===gUnit;
+    /* changing only the prize keeps the goal's starting point; a different goal starts from what the child has today.
+       Finishing a unit has no starting point: slides seen before count. */
+    const g={prize,kind:gKind,need:goalNeed,u:gUnit,base:same?old.base:gKind==='unit'?0:value(c,{kind:gKind,u:gUnit}),set:same?old.set:Date.now()};
+    $('gSave').disabled=true;const ok=await saveGoal(g);$('gSave').disabled=false;
+    if(ok){$('goalForm').hidden=true;$('goalCard').scrollIntoView({block:'nearest',behavior:'smooth'})}};
+  /* removing a child (a second entry made by a reinstalled app, for instance) takes two presses */
+  let delArmed=false;
+  $('kidDel').onclick=async()=>{const c=kid();if(!c)return;if(!delArmed){delArmed=true;draw();return}
+    delArmed=false;try{await api.del('sfam/'+c.fid+'/children/'+c.id);kids=kids.filter(k=>k!==c);sel=null;
+      /* the last child of an added code: this device forgets that code too, so the child does not come back here */
+      if(c.fid!==me.fid&&!kids.some(k=>k.fid===c.fid)){me.more=me.more.filter(x=>x.fid!==c.fid);keep()}}catch(e){$('dashMsg').className='msg bad';$('dashMsg').textContent='تعذّرت الإزالة. أعيدوا المحاولة.'}
+    draw()};
+  $('lock').onclick=()=>{clearInterval(timer);kids=[];pinNow='';openFamily()};
+  /* another child: that child's own code. The page takes one of the code's two parent seats, and if nobody opened
+     that family yet it is made with the same 4 digits, so the child's app starts sending. */
+  const addMsg=(t,bad)=>{$('addMsg').className='msg'+(bad?' bad':'');$('addMsg').textContent=t};
+  $('addGo').onclick=()=>{const code=$('addCode').value;
+    if(RL.norm(code).length<6)return addMsg('اكتبوا رمز التفعيل كاملًا.',true);
+    if(me.more.length>=8)return addMsg('بلغتم أقصى عدد من الرموز في هذه الصفحة.',true);
+    addMsg('جارٍ التحقق من الرمز…');$('addGo').disabled=true;
+    setTimeout(async()=>{let f=null,why='';
+      try{f=await famOf(code);
+        if(!f)why='الرمز غير صحيح. اكتبوه كما وصلكم، أو تواصلوا معنا.';
+        else if(fams().some(x=>x.fid===f.fid))why='هذا الرمز مضاف إلى الصفحة من قبل.';
+        else if(!await pseat(f.fid))why='صفحة وليّ الأمر لهذا الرمز مفتوحة على خمسة أجهزة بالفعل، وهو العدد المسموح. تواصلوا معنا على واتساب 97247727.';
+        else{const d=await api.get('sfam/'+f.fid);
+          if(!d||!d.pin)await api.set('sfam/'+f.fid,{v:1,pin:{h:pinHashOf(f.pk,pinNow)},t:Date.now()},['v','pin','t'])}
+      }catch(e){why='تعذّر التحقق من الرمز. تأكدوا من الاتصال بالإنترنت ثم أعيدوا المحاولة.'}
+      $('addGo').disabled=false;if(why)return addMsg(why,true);
+      me.more.push(f);keep();$('addCode').value='';
+      addMsg('✅ أُضيف الرمز. يظهر الطفل هنا حين يفتح تطبيقه وهو متصل بالإنترنت، خلال دقيقة أو دقيقتين.');load()},30)};
+  $('addCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('addGo').click()});
+
+  if(me)openFamily();else{show('s_code');$('code').focus()}
+})();
+</script>
+</body>
+</html>
