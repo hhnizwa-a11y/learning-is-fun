@@ -1,7 +1,7 @@
 /* The worker of the page of the curricula (Learning is Fun), so that it installs as an app and opens with no connection.
    It keeps only the page's own few files. Maths is Fun below it (maths/) has its own worker with its own, narrower
    scope, and that one answers there; whatever else passes here goes to the network untouched. */
-const C = 'lif-hub-7ed297b6d2', FILES = ["./","index.html","manifest.webmanifest","logo.webp","bg-english.webp","bg-maths.webp","bg-science.webp","bg-maths-gov.webp","bg-english-gov.webp","bg-science-gov.webp","bg-hub-tall.webp","bg-hub-wide.webp","icons/hub-192.png","icons/hub-512.png","icons/hub-maskable-512.png","icons/hub-apple.png"];
+const C = 'lif-hub-3a3f7a5ff2', FILES = ["./","index.html","manifest.webmanifest","logo.webp","bg-english.webp","bg-maths.webp","bg-science.webp","bg-maths-gov.webp","bg-english-gov.webp","bg-science-gov.webp","bg-arabic-gov.webp","bg-hub-tall.webp","bg-hub-wide.webp","icons/hub-192.png","icons/hub-512.png","icons/hub-maskable-512.png","icons/hub-apple.png"];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('lif-hub-') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
