@@ -210,7 +210,7 @@ function save(){try{localStorage.setItem(KEY(),JSON.stringify(ST))}catch(e){}}
 const got=()=>S.reduce((a,s,i)=>a+Math.min(ST[i]||0,s.max),0);
 function award(s,n){n=Math.max(0,Math.min(n,s.max));if(n>(ST[s.i]||0)){ST[s.i]=n;save()}head()}
 function head(){$('#stars').textContent='⭐ '+AR(got())+' / '+AR(TOTAL)}
-function ask(b,t){const a=el('div','ask',`<span>${t}</span><button class="spk" title="استماع">🔊</button>`);$('.spk',a).onclick=()=>say(t);b.appendChild(a);return a}
+let RND=0;function ask(b,t){const a=el('div','ask',`<span>${t}</span><button class="spk" title="استماع">🔊</button>`);$('.spk',a).onclick=()=>say(t);b.appendChild(a);if(!RND)say(t);return a}
 function finish(s,b,n,msg){award(s,n);const last=s.i>=S.length-1;
  const d=el('div','done pop',(s.max?`<div class="dstars">${'⭐'.repeat(n)}${'☆'.repeat(Math.max(0,s.max-n))}</div>`:'')+`<div class="dmsg">${msg||'رائع!'}</div><div class="dbtn"><button class="again">↺ مرة أخرى</button>${last?'':'<button class="big nx">التالي ◀</button>'}</div>`);
  b.appendChild(d);$('.again',d).onclick=()=>go(s.i);if(!last)$('.nx',d).onclick=()=>go(s.i+1);fanfare();say(msg);try{d.scrollIntoView({block:'nearest'})}catch(e){}}
@@ -314,7 +314,7 @@ R.credits=(s,b)=>{const c=Object.entries(CRED).map(([k,v])=>`<a href="${v.page}"
 function go(n){n=Math.max(0,Math.min(S.length-1,n));cur=n;const s=S[n];try{speechSynthesis.cancel()}catch(e){}
  const st=$('#stage');st.innerHTML='';const node=el('section','slide t-'+s.type),b=el('div','body');s.node=node;
  if(s.t){const r=s.ref?`<span class="ref">${refTxt(s.ref)}</span>`:'';node.appendChild(el('div','shead',`<h2>${s.t}</h2>${r}`))}
- node.appendChild(b);st.appendChild(node);R[s.type](s,b);st.scrollTop=0;
+ node.appendChild(b);st.appendChild(node);RND=1;try{R[s.type](s,b)}finally{RND=0}st.scrollTop=0;
  const p=UNIT.parts[s.part];$('#pill').textContent=UNIT.pill;$('#lesson').textContent=p?p[0]+' '+p[1]:UNIT.name;
  $('#bprev').disabled=n===0;$('#bnext').disabled=n===S.length-1;$('#pos').textContent=AR(n+1)+' / '+AR(S.length);$('#trk').style.width=(100*(n+1)/S.length)+'%';head();
  fit();const a=$('.ask span',b),nx=s._then;s._then=null;s._seen=0;if(a)say(a.textContent,nx?()=>say(nx):null);else if(nx)say(nx)}
