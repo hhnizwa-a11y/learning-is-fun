@@ -308,7 +308,7 @@ footer{margin-top:26px;text-align:center;font-size:14px;color:#6b7791;line-heigh
     <div id="instNote"></div>
     <div class="row"><input id="code" placeholder="NIZ-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" aria-label="رمز التفعيل"><button class="btn go" id="go">تفعيل</button></div>
     <div class="msg" id="msg" role="status"></div>
-    
+    <p style="font-size:13px;opacity:.75;margin:8px 0 0">عند التفعيل يصل إلى المطوّر رقم الرمز ونوع الجهاز وبلده (من المنطقة الزمنية) فقط، ليعرف أنّ الرمز فُعِّل. لا يُرسَل اسم ولا رقم هاتف ولا موقع دقيق.</p>
   </section>
 
   <section class="box">
@@ -1032,7 +1032,7 @@ const INST=(()=>{
   /* activation notice (web app only): once per device, the developer's sheet gets the code's serial and licence number,
      a random number for this device, and what kind of device it is. No name, no phone number. A failure is retried on the
      next start and never touches the app. */
-  const ACT='';
+  const ACT='https://script.google.com/macros/s/AKfycbyYBV4msuNI0hiGUAUO5WgvkpbbpZBSAlRyPfcCrZfbMjEomJ6UuoQ_zoWMvI5Azr9Rog/exec';
   function device(cb){
     const ua=navigator.userAgent||'',ipad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
     const r={k:ipad||(/Android/.test(ua)&&!/Mobile/.test(ua))?'tablet':/iPhone|iPod|Android|Mobi/.test(ua)?'phone':'computer',
