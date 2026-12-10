@@ -182,6 +182,11 @@ body.tts .spk{display:inline-block}
 .cert-nm:focus-visible{border-bottom-style:solid;border-bottom-color:var(--sky)}
 .cert-st{font-size:1.4em;font-weight:800;color:var(--sky2);line-height:1.6}
 .cert-msg{color:var(--ink)}
+/* «لننظر حولنا»: the pictures fill the page in two rows (Hamza 2026-12-10: «قم بتكبير الصور والخطوط … لكي تملأ الصفحة») */
+.grid.ex{gap:.7em .9em;margin:.3em 0 .2em}
+.grid.ex>.tile{max-width:none;padding:.35em .35em .15em;border-width:4px}
+.grid.ex .timg{aspect-ratio:3/2}.grid.ex .tlab{font-size:1.1em;line-height:1.3;min-height:2.15em;white-space:nowrap}.grid.ex .tlab small{font-size:.62em;display:block;line-height:1.3;white-space:normal}
+.grid.ex+.info{font-size:1.25em}
 </style>
 </head>
 <body>
@@ -239,7 +244,7 @@ R.talk=(s,b)=>{let i=0;const w=el('div','talk'),nav=el('div','tnav');b.append(w,
  const show=()=>{const p=s.pages[i];w.innerHTML=`<div class="tp pop">${pic(p[0])}</div><div class="tt">${p[1]}</div>`;say(p[1]);
   nav.innerHTML=`<button class="again" ${i?'':'disabled'}>▶</button><span class="cnt">${AR(i+1)} / ${AR(s.pages.length)}</span><button class="big nx">◀</button>`;
   $('.again',nav).onclick=()=>{i--;show()};$('.nx',nav).onclick=()=>{tick();if(i<s.pages.length-1){i++;show()}else{nav.remove();finish(s,b,1,s.full||'رائع!')}}};show()};MAX.talk=()=>1;
-R.explore=(s,b)=>{ask(b,s.p);const g=el('div','grid'),info=el('div','info');let n=0;
+R.explore=(s,b)=>{ask(b,s.p);const g=el('div','grid ex'),info=el('div','info');let n=0;
  s.items.forEach(it=>{const t=tile(it[0],it[1]);t._ok=true;t.onclick=()=>{info.textContent=it[3]||'';say(it[1]+'. '+(it[3]||''));if(t.classList.contains('c'+it[2]))return tick();t.classList.add('c'+it[2]);good();
   $('.tlab',t).innerHTML=it[1]+'<br><small>'+s.tags[it[2]]+'</small>';if(++n===s.items.length)finish(s,b,2,s.full)};g.appendChild(t)});b.append(g,info)};MAX.explore=()=>2;
 R.lab=(s,b)=>{let qi=0,n=0;const run=()=>{b.innerHTML='';const q=s.qs[qi];ask(b,(s.p||'لنختبر: NAME').replace('NAME',q.name));
@@ -333,10 +338,11 @@ function fit(){FITQ=0;const st=$('#stage'),n=S[cur]&&S[cur].node;if(!n||S[cur].t
  if(g){g.style.gridTemplateColumns='';g.style.justifyContent=''}
  if(g&&g.children.length&&innerWidth>640){ /* أكبر بطاقة ممكنة: نجرّب كل عدد أعمدة ونأخذ الأوسع الذي تسعه الشاشة */
   const N=g.children.length,cs=getComputedStyle(g),gap=parseFloat(cs.columnGap)||0,W=g.clientWidth,em=parseFloat(cs.fontSize);
-  const E=Math.max(...[...g.children].map(t=>t.offsetHeight-t.offsetWidth));const sc=getComputedStyle(st);g.style.display='none';n.style.minHeight='0';const other=n.offsetHeight;g.style.display='';n.style.minHeight='';const avail=st.clientHeight-parseFloat(sc.paddingTop)-parseFloat(sc.paddingBottom)-other-.7*em-2;
-  let best=0,bc=N;for(let r=1;r<=N;r++){const c=Math.ceil(N/r),w=Math.min((W-gap*(c-1))/c,(avail-gap*(r-1))/r-E,10.5*em);if(w>best*1.1){best=w;bc=c}}
+  const E=g.classList.contains('ex')?parseFloat(getComputedStyle($('.tlab',g)).fontSize)*2.15+.8*em:Math.max(...[...g.children].map(t=>t.offsetHeight-t.offsetWidth));const sc=getComputedStyle(st);g.style.display='none';n.style.minHeight='0';const other=n.offsetHeight;g.style.display='';n.style.minHeight='';const avail=st.clientHeight-parseFloat(sc.paddingTop)-parseFloat(sc.paddingBottom)-other-.7*em-2;
+  const ex=g.classList.contains('ex'),CAP=(ex?18:10.5)*em;let best=0,bc=N;for(let r=1;r<=N;r++){if(ex&&r!==(N>6?2:1))continue;const c=Math.ceil(N/r),w=Math.min((W-gap*(c-1))/c,((avail-gap*(r-1))/r-E)/(ex?2/3:1),CAP);if(w>best*1.1){best=w;bc=c}}
   best=Math.max(best,3.6*em);const set=()=>{g.style.gridTemplateColumns='repeat('+bc+','+Math.floor(best)+'px)';g.style.justifyContent='center'};set();
-  for(let q=0;q<12&&over()&&best>3.6*em;q++){best*=.94;set()}}
+  for(let q=0;q<12&&over()&&best>3.6*em;q++){best*=.94;set()}
+  if(ex)[...g.querySelectorAll('.tlab')].forEach(l=>{l.style.fontSize='';for(let q=0;q<8&&l.scrollWidth>l.clientWidth+1;q++)l.style.fontSize=(parseFloat(getComputedStyle(l).fontSize)*.9)+'px'})}
  while(over()&&k>.42){k-=.05;n.style.setProperty('--k',k.toFixed(2))}
  while(over()&&f>.82){f-=.03;n.style.fontSize=f.toFixed(2)+'em'}}
 const refit=()=>{if(!FITQ)FITQ=requestAnimationFrame(fit)};

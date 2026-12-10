@@ -557,6 +557,14 @@ const POPS=(items,bg='#e8fff1,#b8f0cf',idle='🧍')=>`<div class="pops" style="b
 /* the scene and states of a pop-up toy slide from [label, picture, sentence] rows */
 const POPT=(list,bg,idle)=>({scene:POPS(list.map(([,e],k)=>[k,e]),bg,idle),states:list.map(([w,,sen],k)=>[w,'pp-'+k,sen])});
 
+/* the child's name in a picture (Hamza 2026-12-10: «عندما تكتب اسم بنت ضع صورة بنت»): girl()/boy() from the 100 Omani
+   names of voice/names.json (their English spellings); an unknown name ending in -a/-ah/-at counts as a girl's.
+   KID(name) = the waving child for that name; OTHERS(name) = two names of the other sex for wrong choices. */
+const GN=new Set(["abeer","abir","aesha","afra","afraa","aisha","aishah","amal","asma","asmaa","ayesha","ayisha","aysha","badria","badriya","badriyah","badriyya","batool","batoul","batul","boshra","bothaina","bushra","bushraa","buthaina","buthainah","buthayna","buthaynah","fatema","fatima","fatimah","fatma","fatmah","ghaleya","ghalia","ghaliya","ghaliyah","haajar","hajar","hajer","hana","hanaan","hanan","haneen","hanin","hanine","hend","hind","hoda","houda","huda","jood","joud","jud","jude","khadeeja","khadeejah","khadija","khadijah","lama","lamaa","layan","layyan","lina","lojain","lujain","lujayn","lujein","lulu","maha","malaak","malak","manaar","manar","mariam","mariyam","marwa","marwah","maryam","maryem","mayar","mayyar","meryem","mona","mouna","muna","nada","nadaa","nasra","nasrah","noor","nour","nur","rahma","rahmah","raihan","raihana","raiya","rawan","raya","rayhaan","rayhan","rayhana","rayya","reehan","reem","reim","rim","roqaya","rukaya","ruqaiya","ruqaya","ruqayah","ruqayya","rwan","safa","safaa","salma","salmaa","sana","sanaa","sara","shadha","shahad","shahd","shaima","shaimaa","shamsa","shamsah","shatha","shayma","shaymaa","shaza","shima","somaya","sumaiya","sumaya","sumayah","sumayya","thoraya","thuraiya","thuraya","thurayya","turaya","wafa","wafaa","yosra","yousra","yusra","zahra","zahraa","zahrah","zainab","zaynab","zeinab","zinab"]),BN=new Set(["abdalla","abdallah","abdulah","abdulla","abdullah","adam","adem","ahmad","ahmd","ahmed","alee","ali","aly","amar","ammar","anas","azan","azzaan","azzan","badar","bader","badr","belal","bilal","ebrahim","eisa","esa","essa","fahad","fahd","fahed","faisal","faysal","faysel","fesal","gais","haitam","haitham","haithem","hamad","hammood","hammoud","hamood","hamoud","hamud","hamza","hamzah","hamzeh","hasan","hashem","hashim","hassan","haytham","helal","hilal","hosain","husain","husein","hussain","hussein","hussien","ibraheem","ibrahem","ibrahim","isa","issa","jaber","jabir","kais","khaled","khaleed","khalid","khalled","maajid","mahmood","mahmoud","mahmud","majed","majid","mazen","mazin","mhmd","mohamad","mohamed","mohammad","mohammd","mohammed","mohanad","mohannad","mohmmed","mohsen","mohsin","monther","monzer","moosa","mosa","mostafa","mousa","muhammad","muhammed","muhanad","muhannad","muhsin","mundher","mundhir","munther","munthir","munzir","musa","mustafa","mustafah","mustapha","naseer","naser","nasir","nasser","nassir","omar","omer","qais","qays","qeis","raashid","raian","rashed","rashid","rayan","rayyan","saaed","saalim","saed","saeed","saeid","said","saied","saif","saiph","salem","salim","sami","sayf","seif","soliman","sulaiman","sulaman","sulayman","suleiman","suliman","sultaan","sultan","talal","tareeq","tarek","tareq","tarik","tariq","tom","umar","waled","waleed","walid","yacoub","yahia","yahya","yahyaa","yakoob","yakub","yaqob","yaqoob","yaqoub","yaqub","yehya","yosef","yousef","yousif","yousof","youssef","yousuf","yusef","yusuf","zaied","zayed","zayid","zeyad","ziad","ziyaad","ziyad"]);
+const girl=n=>{const k=String(n).toLowerCase().replace(/[^a-z]/g,'');return GN.has(k)||(!BN.has(k)&&/(a|ah|at)$/.test(k))};
+const KID=n=>girl(n)?'🙋‍♀️':'🙋‍♂️';
+const OTHERS=n=>(girl(n)?['Sami','Ali','Omar']:['Lulu','Hana','Sara']).filter(x=>x.toLowerCase()!==String(n).toLowerCase()).slice(0,2);
+
 /* Government curriculum · Grade 1 · Team Together Oman 1A · Welcome + Unit 1 "Family and friends".
    Built with english-g1-gov/build_gov.py. ref:[Class Book, Activity Book, Sounds and Spelling] (printed page numbers).
    Stories, chants and sentences are original (cast: Sami, his family, his friend Lulu, the cat Biscuit, Pip the pencil);
@@ -607,12 +615,12 @@ const S=[
    mk(row(E(FAM.sister,'bob',150))+`Hana is a ${gap}.`,'girl',['boy','cat'],'Hana is a girl.'),mk(row(E(FAM.brother,'bob',150))+`Ali is a ${gap}.`,'boy',['girl','cat'],'Ali is a boy.')]},
  {part:'a',type:'quiz',title:"What's your <em>name</em>?",ar:"نسأل What's your name? ونجيب My name's… أو I'm…",amb:['💬','👋'],ref:['p. 12–13','p. 11',''],
   tip:"<b>What's</b> = What is<br><b>name's</b> = name is<br><b>I'm</b> = I am",
-  qs:()=>{const N=who(),W=['Lulu','Sami','Hana'].filter(x=>x!==N).slice(0,2);return[
+  qs:()=>{const N=who(),W=OTHERS(N);return[
    mk(row(E('👦','bob',130)+E('💬','pulse',90))+`What's your ${gap}?`,'name',['cat','girl'],"What's your name?"),
    mk(row(E('👧','wave',130))+`My ${gap} Lulu.`,"name's",["I'm",'hello'],"My name's Lulu."),
    mk(row(E('👦','wave',130))+`${gap} Sami.`,"I'm","What's|My".split('|'),"I'm Sami."),
    mk(row(E('🐱','peek',130))+`Hello! ${gap} Biscuit.`,"I'm",["What's","Who's"],"Hello! I'm Biscuit."),
-   mk(row(E('🙋','wave',130))+`My name's ${gap}.`,N,W,`My name's ${N}.`)]}},
+   mk(row(E(KID(N),'wave',130))+`My name's ${gap}.`,N,W,`My name's ${N}.`)]}},
  {part:'a',type:'train',title:'The hello <em>train</em>',ar:'لنرتّب العربات ونكوّن الجملة، ثم نسمعها',amb:['☁️','💨'],ref:['p. 13','',''],
   tip:'A sentence starts with<br>a <b>capital letter</b>.',qs:["Hello! What's your name?","My name's Lulu.","Hi! I'm Sami.","I'm a girl.",'Lulu is my friend.']},
  {part:'a',type:'ink',title:'Draw and <em>share</em>',ar:'لنرسم أنفسنا، ثم نرسم صديقًا أو صديقة، ونضغط Done',amb:['🎨','🖍️'],ref:['','p. 11',''],items:[{free:1,cap:()=>`My name's ${who()}.`},{free:1,cap:'This is my friend.'}]},
