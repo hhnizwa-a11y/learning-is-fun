@@ -257,15 +257,15 @@ R.match=(s,b)=>{ask(b,s.p);const A=el('div','mrow'),B=el('div','mrow'),info=el('
  shuffle(s.pairs.map((p,i)=>[p,i])).forEach(([p,i])=>{const t=tile(p[2],p[3]);t._i=i;B.appendChild(t)});
  const all=()=>[...A.children,...B.children];
  all().forEach(t=>t.onclick=()=>{if(t.classList.contains('ok'))return;if(t._a){all().forEach(x=>x.classList.remove('sel'));sel=t;t.classList.add('sel');tick();say($('.tlab',t)?.textContent);return}
-  if(!sel){info.textContent='لنختر أولًا صورة من الصف الأعلى.';return}
-  if(sel._i===t._i){good();[sel,t].forEach(x=>{x.classList.remove('sel');x.classList.add('ok','c'+(t._i%6))});info.classList.remove('bad');info.textContent=s.pairs[t._i][4]||'';say(s.pairs[t._i][4]);sel=null;if(++n===s.pairs.length)finish(s,b,byMiss(miss),s.full)}
-  else{bad();miss++;shake(t);info.classList.add('bad');info.textContent='لنحاول مرة أخرى.'}});
+  if(!sel){say($('.tlab',t)?.textContent);info.textContent='لنختر أولًا صورة من الصف الأعلى.';return}
+  if(sel._i===t._i){good();[sel,t].forEach(x=>{x.classList.remove('sel');x.classList.add('ok','c'+(t._i%6))});info.classList.remove('bad');info.textContent=s.pairs[t._i][4]||'';{const w=$('.tlab',t)?.textContent,f=s.pairs[t._i][4];w&&f?say(w,()=>say(f)):say(w||f)}sel=null;if(++n===s.pairs.length)finish(s,b,byMiss(miss),s.full)}
+  else{bad();miss++;shake(t);say($('.tlab',t)?.textContent);info.classList.add('bad');info.textContent='لنحاول مرة أخرى.'}});
  b.append(el('div','mlab',s.la||''),A,el('div','mlab',s.lb||''),B,info)};MAX.match=()=>3;
 R.order=(s,b)=>{let qi=0,n=0;const run=()=>{b.innerHTML='';const q=s.qs[qi];ask(b,q.p);const slots=el('div','slots'),tray=el('div','mrow'),info=el('div','info');let k=0,miss=0;
  q.items.forEach((_,i)=>slots.appendChild(el('div','slot',`<span class="sn">${AR(i+1)}</span>`)));
  const mark=()=>$$('.tile',tray).forEach(t=>t._ok=t._i===k);
  let sh=shuffle(q.items.map((it,i)=>[it,i]));if(sh.every((x,i)=>x[1]===i))sh.reverse();
- sh.forEach(([it,i])=>{const t=tile(it[0],it[1]);t._i=i;t.onclick=()=>{if(t.parentNode!==tray)return;if(i===k){good();slots.children[k].appendChild(t);k++;mark();
+ sh.forEach(([it,i])=>{const t=tile(it[0],it[1]);t._i=i;t.onclick=()=>{if(t.parentNode!==tray)return;say(it[1]);if(i===k){good();slots.children[k].appendChild(t);k++;mark();
    if(k===q.items.length){if(!miss)n++;qi<s.qs.length-1?note(b,q.full,()=>{qi++;run()}):finish(s,b,n,q.full)}}else{bad();miss++;shake(t)}};tray.appendChild(t)});mark();b.append(slots,tray,info)};run()};MAX.order=s=>s.qs.length;
 R.predict=(s,b)=>{let qi=0,n=0;const run=()=>{b.innerHTML='';const q=s.qs[qi];ask(b,q.p);const sc=el('div','scene'+(q.wide?' wide':''),pic(q.pic)),c=el('div','center'),opts=el('div','opts'),info=el('div','info','أولًا: ماذا نتوقّع؟');let ch=-1;
  const tb=el('button','big','لنجرّب! 🔎');tb.disabled=true;
