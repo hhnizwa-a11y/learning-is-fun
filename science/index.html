@@ -638,7 +638,7 @@ const MED=(()=>{'use strict';
 
   /* what the menu needs to draw: the chip on a unit's card and the museum button */
   const chip=n=>`<span class="md${earned(n)?' on':''}" aria-hidden="true"><img alt="" loading="lazy" src="${C.src(n,true)}" onerror="this.style.display='none'"><span class="lk">🔒</span></span>`;
-  function button(b,AR){const got=count();b.innerHTML=`<span class="mi">${earned(ALL)?'💎':'🏅'}</span><span style="flex:1"><b>متحف إنجازاتي</b><small style="font-family:'Baloo 2',sans-serif;direction:ltr;text-align:end">My Medal Collection</small><small>${AR(got)} من ${AR(9)} ميدالية</small></span><span class="mbar"><i style="width:${got/9*100}%"></i></span>`;
+  function button(b,AR){const got=count();b.innerHTML=`<span class="mi">${earned(ALL)?'💎':'🏅'}</span><span style="flex:1"><b>متحف إنجازاتي</b><small style="font-family:'Baloo 2',sans-serif;direction:ltr;text-align:end">My Medal Collection</small><small>${AR(got)} من ${AR(9)} ميداليات</small></span><span class="mbar"><i style="width:${got/9*100}%"></i></span>`;
     b.onclick=museum}
   return{init,track,check,next,museum,view,chip,button,earned,have,need,count,M}})();
 
