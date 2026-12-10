@@ -245,15 +245,8 @@ body,button,input{font-family:"Baloo Bhaijaan 2","Naskh","Noto Naskh Arabic",Tah
 .stn.dn{background:color-mix(in srgb,var(--k) 16%,#fff)}
 
 /* ---- نسق Science is Fun (كامبريدج) بالعربية ---- */
-#pip{right:18px;width:104px}#pip .eyes{animation:blink 4s infinite;transform-origin:60px 72px}@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
-#bub{right:128px;bottom:26px;max-width:336px;border-radius:20px 20px 4px 20px;padding:6px 16px;line-height:1.35}
-#top{gap:14px;padding:0 30px}
-#top .pill{font-size:25px}
-.rf{font-weight:800;border:3px solid #c8cfe0;color:#9aa4bb}.rf.sb.on{border-color:#2f8fe6;background:#2f8fe6;color:#fff}.rf.ab.on{border-color:#2fb36b;background:#2fb36b;color:#fff}
-#top .stars{font-size:28px}
-#nav .track{width:380px;position:relative;overflow:visible;display:block}
-#nav .track i{position:absolute;inset:0 0 0 auto;display:block;height:100%}
-#pbus{position:absolute;top:-30px;font-size:34px;transition:right .4s;transform:translateX(50%) scaleX(-1);animation:bob2 .6s infinite alternate}@keyframes bob2{to{margin-top:-5px}}
+#pip .eyes{animation:blink 4s infinite;transform-origin:60px 72px}@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+#nav .navb.hint{animation:npulse .7s infinite;background:#2fb36b}@keyframes npulse{50%{transform:scale(1.12)}}
 #app{background:linear-gradient(var(--g1,#fff8ef),var(--g2,#ffe7d2))}
 #app[data-part=a]{--g1:#fff8ef;--g2:#ffe7d2}#app[data-part=b]{--g1:#fff4f6;--g2:#ffd9e3}#app[data-part=c]{--g1:#f6f3ff;--g2:#e3dcff}#app[data-part=d]{--g1:#f1fbf4;--g2:#d6f2df}#app[data-part=e]{--g1:#eefaff;--g2:#d4eefc}#app[data-part=f]{--g1:#fffbe8;--g2:#fff0b8}
 .shead h2{font-size:56px;line-height:1.35}.shead h2 em{font-style:normal;color:#ff7a3d}
@@ -290,9 +283,9 @@ body,button,input{font-family:"Baloo Bhaijaan 2","Naskh","Noto Naskh Arabic",Tah
 </head>
 <body>
 <div id="app">
- <header id="top"><span class="pill" id="pill"></span><span class="lesson" id="lesson"></span><span id="refs"></span><span class="stars" id="stars"></span><button class="ib" id="bmap" title="خريطة الوحدة">🗺️</button><button class="ib" id="bmute" title="الصوت">🔊</button><button class="ib" id="bfs" title="ملء الشاشة">⛶</button></header>
+ <header id="top"><span class="pill" id="pill"></span><span class="lesson" id="lesson"></span><span id="refs"></span><span class="stars" id="stars"></span><button class="ib" id="binfo" aria-label="عن العرض">ℹ️</button><button class="ib" id="bmap" title="خريطة الوحدة">🗺️</button><button class="ib" id="bmute" title="الصوت">🔊</button><button class="ib" id="bfs" title="ملء الشاشة">⛶</button></header>
  <main id="stage"></main>
- <footer id="nav"><button class="navb" id="bnext" aria-label="التالي">‹</button><div class="track"><i id="trk"></i><span id="pbus">🚀</span></div><span id="pos"></span><button class="navb" id="bprev" aria-label="السابق">›</button></footer>
+ <footer id="nav"><button class="navb" id="bnext" aria-label="التالي">‹</button><div class="track"><i id="trk"></i></div><span id="pos"></span><button class="navb" id="bprev" aria-label="السابق">›</button></footer>
  <svg id="pip" viewBox="0 0 120 170" aria-hidden="true"><rect x="30" y="8" width="60" height="26" rx="10" fill="#ff8fb8"/><rect x="30" y="30" width="60" height="12" fill="#c9d2e3"/><rect x="30" y="40" width="60" height="80" fill="#ffc93c"/><path d="M30 120h60l-30 44z" fill="#f3d2a2"/><path d="M50 148h20l-10 16z" fill="#23314f"/><g class="eyes"><circle cx="48" cy="72" r="7" fill="#23314f"/><circle cx="72" cy="72" r="7" fill="#23314f"/></g><circle cx="38" cy="88" r="6" fill="#ff8fb8" opacity=".7"/><circle cx="82" cy="88" r="6" fill="#ff8fb8" opacity=".7"/><path d="M46 92q14 14 28 0" stroke="#23314f" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
  <div id="bub"></div>
 </div>
@@ -325,7 +318,8 @@ function save(){try{localStorage.setItem(KEY(),JSON.stringify(ST))}catch(e){}}
 const got=()=>S.reduce((a,s,i)=>a+Math.min(ST[i]||0,s.max),0);
 function award(s,n){n=Math.max(0,Math.min(n,s.max));if(n>(ST[s.i]||0)){ST[s.i]=n;save()}head()}
 function pipA(c){const p=document.getElementById('pip');if(!p)return;p.classList.remove('yay','oops');void p.getBBox();p.classList.add(c);setTimeout(()=>p.classList.remove(c),750)}
-function head(){$('#stars').textContent='⭐ '+AR(got())}
+function head(){$('#stars').textContent='⭐ '+AR(got());hint()}
+function hint(){const s=S[cur];if(!s)return;$('#bnext').classList.toggle('hint',cur>0&&cur<S.length-1&&s.type!=='title'&&(!s.max||(ST[s.i]||0)>=s.max))}
 let RND=0;function ask(b,t){const a=el('div','ask',`<span>${t}</span><button class="spk" title="استماع">🔊</button>`);$('.spk',a).onclick=()=>say(t);b.appendChild(a);if(!RND)say(t);return a}
 function finish(s,b,n,msg){award(s,n);const last=s.i>=S.length-1;
  const d=el('div','done pop',(s.max?`<div class="dstars">${'⭐'.repeat(n)}${'☆'.repeat(Math.max(0,s.max-n))}</div>`:'')+`<div class="dmsg">${msg||'رائع!'}</div><div class="dbtn"><button class="again">↺ مرة أخرى</button>${last?'':'<button class="big nx">التالي ◀</button>'}</div>`);
@@ -442,10 +436,10 @@ function go(n){n=Math.max(0,Math.min(S.length-1,n));cur=n;const s=S[n];try{speec
  const st=$('#stage');st.innerHTML='';const node=el('section','slide t-'+s.type),b=el('div','body');s.node=node;
  if(s.t&&s.type!=='map'){const r=s.ref?`<span class="ref">${refTxt(s.ref)}</span>`:'';const w=String(s.t).trim().split(' '),h=w.length>1&&!/[<>]/.test(s.t)?w.slice(0,-1).join(' ')+' <em>'+w[w.length-1]+'</em>':s.t;node.appendChild(el('div','shead',`<h2>${h}</h2>${r}`))}
  node.appendChild(b);st.appendChild(node);RND=1;try{R[s.type](s,b)}finally{RND=0}{const ci=$('.cert-nm',b);if(ci&&!ci.value)try{ci.value=localStorage.getItem('sgv-name')||''}catch(e){}}st.scrollTop=0;
- const p=UNIT.parts[s.part];$('#pill').textContent='الوحدة '+AR(String(UNIT.id).replace(/\D/g,''))+' · '+UNIT.name;$('#lesson').textContent=p?p[0]+' '+p[1]:'';
- $('#refs').innerHTML=s.ref?`<span class="rf sb${s.ref[0]?' on':''}">📘 كتاب التلميذ ${s.ref[0]?'ص '+AR(s.ref[0]):'–'}</span><span class="rf ab${s.ref[1]?' on':''}">📗 كتاب النشاط ${s.ref[1]?'ص '+AR(s.ref[1]):'–'}</span>`:'';$('#app').dataset.part=s.part||'a';
+ const p=UNIT.parts[s.part];$('#pill').textContent='العلوم · الصف الأول · الوحدة '+AR(String(UNIT.id).replace(/\D/g,''));$('#lesson').textContent=p?p[0]+' '+p[1]:'';
+ $('#refs').innerHTML=s.ref?(s.ref[0]?`<span class="rf sb">📘 كتاب التلميذ ص ${AR(s.ref[0])}</span>`:'')+(s.ref[1]?`<span class="rf ab">📗 كتاب النشاط ص ${AR(s.ref[1])}</span>`:''):'';$('#app').dataset.part=s.part||'a';
  $('#app').classList.toggle('on-title',s.type==='title');{const u=$('#bub'),t=s.type==='title'?'لنكتب الاسم، ثم نضغط الزر البرتقالي.':s.type==='map'?'لنختر المحطة التي نزورها، أو نتبع السهم.':(s.tip||TIPS[s.type]||'');u.classList.remove('new');u.textContent=t;void u.offsetWidth;if(t)u.classList.add('new')}
- $('#bprev').disabled=n===0;$('#bnext').disabled=n===S.length-1;$('#pos').textContent=AR(n+1)+' / '+AR(S.length);$('#trk').style.width=(100*(n+1)/S.length)+'%';$('#pbus').style.right=(100*(n+1)/S.length)+'%';head();
+ $('#bprev').disabled=n===0;$('#bnext').disabled=n===S.length-1;$('#pos').textContent=AR(n+1)+' / '+AR(S.length);hint();$('#trk').style.width=(100*(n+1)/S.length)+'%';head();
  fit();const a=$('.ask span',b),nx=s._then;s._then=null;s._seen=0;if(a)say(a.textContent,nx?()=>say(nx):null);else if(nx)say(nx)}
 const TIPS={goals:'لنقرأ أهداف الدرس معًا.',learned:'لنضغط كل جملة لنسمعها.',words:'لنضغط كل بطاقة لنسمع الكلمة.',talk:'لننظر إلى الصورة ونتحدّث عنها.',explore:'لنضغط الصور ونكتشف.',lab:'لنجرّب ونلاحظ ماذا يحدث.',sort:'لنضع كل بطاقة في مكانها الصحيح.',pick:'لنختر الصور الصحيحة.',match:'لنصل كل بطاقة بما يناسبها.',order:'لنرتّب البطاقات بالترتيب الصحيح.',predict:'لنتوقّع أولًا، ثم نتحقّق.',build:'لنختر ما يكمل الصورة.',plate:'لنملأ الطبق بالطعام المناسب.',label:'لنضع كل اسم في مكانه.',quiz:'لنقرأ السؤال ونختر الإجابة.',check:'لنتذكّر ما نستطيعه الآن.',final:'أحسنّا! هذه شهادتنا.',credits:'الحقوق ومصادر الصور.'};
 let FITQ=0;
@@ -466,7 +460,7 @@ const refTxt=r=>[r[0]&&'كتاب التلميذ ص '+AR(r[0]),r[1]&&'كتاب ا
 function stagefit(){const K=Math.min(innerWidth/1600,innerHeight/900),a=document.getElementById('app');a.style.transform=`translate(${-800*K}px,${-450*K}px) scale(${K})`}
 addEventListener('resize',stagefit);
 function boot(){stagefit();S.forEach((s,i)=>{s.i=i;s.max=MAX[s.type]?MAX[s.type](s):0});TOTAL=S.reduce((a,s)=>a+s.max,0);load();
- $('#bprev').onclick=()=>go(cur-1);$('#bnext').onclick=()=>go(cur+1);$('#bmap').onclick=()=>go(1);$('#bfs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+ $('#bprev').onclick=()=>go(cur-1);$('#bnext').onclick=()=>go(cur+1);$('#bmap').onclick=()=>go(1);$('#binfo').onclick=()=>go(S.length-1);$('#bfs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
  $('#bmute').onclick=()=>{MUTE=!MUTE;$('#bmute').textContent=MUTE?'🔇':'🔊';if(MUTE)try{speechSynthesis.cancel()}catch(e){}};
  new MutationObserver(refit).observe($('#stage'),{childList:true,subtree:true});addEventListener('resize',refit);document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(cur+1);if(e.key==='ArrowRight')go(cur-1)});go(0)}
 </script>
