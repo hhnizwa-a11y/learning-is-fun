@@ -174,6 +174,14 @@ body.tts .spk{display:inline-block}
  .bins{gap:.3em}.sortcard .tile{width:8em}
 }
 @media (max-height:520px){html{font-size:13px}.talk .tp{width:9.5em}.sortcard .tile{width:6.5em}.bin{min-height:4.5em}.hp{width:4.6em}.hname{font-size:1.7em}.lab .subj{width:7em}.scene{width:9em}.plate{width:9.5em}.plate .pf{width:2.7em;height:2.7em;margin:-1.35em 0 0 -1.35em}}
+.cert{background:#fff;border:.32em double var(--sun2);border-radius:1.1em;padding:.5em 1.4em .7em;text-align:center;width:min(30em,100%);box-sizing:border-box;box-shadow:0 .3em 1em #0001}
+.cert h2{font-size:1.9em;line-height:1.5;margin:0}
+.cert p{font-size:1.1em;font-weight:700;line-height:1.8;margin:.15em 0}
+.cert-medal{font-size:3em;line-height:1.2}
+.cert-nm{font:inherit;font-size:1.5em;font-weight:800;text-align:center;color:var(--ink);border:0;border-bottom:.12em dashed var(--ink);width:min(12em,100%);background:none;outline:0;line-height:1.6;padding:0 .2em}
+.cert-nm:focus-visible{border-bottom-style:solid;border-bottom-color:var(--sky)}
+.cert-st{font-size:1.4em;font-weight:800;color:var(--sky2);line-height:1.6}
+.cert-msg{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -304,7 +312,8 @@ R.quiz=(s,b)=>{let qi=0,n=0;const run=()=>{b.innerHTML='';const q=s.qs[qi];ask(b
  b.append(o,info,el('div','cnt',AR(qi+1)+' / '+AR(s.qs.length)))};run()};MAX.quiz=s=>s.qs.length;
 R.check=(s,b)=>{ask(b,s.p||'ماذا نستطيع الآن؟ لنضغط كل عبارة نستطيعها.');const l=el('div','list');let n=0;
  s.items.forEach(t=>{const li=el('button','li',`<span class="ic">⬜</span><span>${t}</span>`);li._ok=true;li.onclick=()=>{if(li.classList.contains('on'))return;li.classList.add('on');$('.ic',li).textContent='✅';tick();say(t);if(++n===s.items.length)finish(s,b,1,'نستطيع كل هذا!')};l.appendChild(li)});b.appendChild(l)};MAX.check=()=>1;
-R.final=(s,b)=>{const g=got(),r=TOTAL?g/TOTAL:0;b.innerHTML=`<div class="hero"><div class="medal">${r>=.85?'🏆':r>=.5?'🥇':'🌱'}</div><h1 class="hname" style="font-size:1.8em">${UNIT.done}</h1><div class="hsub">جمعنا ${AR(g)} نجمة من ${AR(TOTAL)}</div><div class="hsub">${r>=.85?'عمل ممتاز!':'يمكننا العودة إلى أي نشاط لنجمع نجومًا أكثر.'}</div><div class="row"><button class="big tomap">☰ خريطة الوحدة</button><button class="big nx">الحقوق والمصادر ◀</button></div><div class="devline">صمّمه وبرمجه حمزة — Nizwadeveloper</div></div>`;
+/* شهادة الإنجاز في آخر الوحدة، بخانة لاسم الطفل، بنسق شهادة الرياضيات الحكومية (طلب حمزة 2026-12-10). */
+R.final=(s,b)=>{const g=got(),r=TOTAL?g/TOTAL:0;b.innerHTML=`<div class="hero"><div class="cert"><div class="cert-medal">${r>=.85?'🏆':r>=.5?'🥇':'🌱'}</div><h2>شهادة إنجاز</h2><p>تُمنح للطالب/ـة</p><input class="cert-nm" placeholder="الاسم هنا" maxlength="30" aria-label="اسم الطالب أو الطالبة" autocomplete="off"><p>${UNIT.done}</p><div class="cert-st">⭐ جمعنا ${AR(g)} نجمة من ${AR(TOTAL)}</div><p class="cert-msg">${r>=.85?'عمل ممتاز!':'يمكننا العودة إلى أي نشاط لنجمع نجومًا أكثر.'}</p></div><div class="row"><button class="big tomap">☰ خريطة الوحدة</button><button class="big nx">الحقوق والمصادر ◀</button></div><div class="devline">صمّمه وبرمجه حمزة — Nizwadeveloper</div></div>`;
  $('.tomap',b).onclick=()=>go(1);$('.nx',b).onclick=()=>go(s.i+1);if(r>=.5)fanfare()};
 R.credits=(s,b)=>{const c=Object.entries(CRED).map(([k,v])=>`<a href="${v.page}" target="_blank" rel="noopener">${v.title.replace(/^File:/,'').replace(/\.[a-z]+$/i,'')}</a> — ${v.artist} — ${v.license}`).join(' · ');
  b.innerHTML=`<div class="devcard"><img src="${DEVB}" alt="Nizwadeveloper"><div><b>صمّمه وبرمجه حمزة — Nizwadeveloper</b><br>© ${UNIT.year} حمزة (Nizwadeveloper): التصميم والبرمجة والأنشطة والنصوص التفاعلية.<br><a href="https://wa.me/96897247727" target="_blank" rel="noopener">واتساب 97247727</a><a href="https://instagram.com/nizwadeveloper" target="_blank" rel="noopener">إنستغرام ‎@nizwadeveloper</a></div></div>
