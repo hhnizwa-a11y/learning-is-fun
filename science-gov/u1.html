@@ -200,7 +200,7 @@ let AC=null,MUTE=false,ARV=null;
 function tone(f,d=.12,t='sine',v=.08,w=0){if(MUTE)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;o.connect(g);g.connect(AC.destination);const t0=AC.currentTime+w;g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.start(t0);o.stop(t0+d+.03)}catch(e){}}
 const good=()=>{tone(660,.1);tone(880,.18,'sine',.08,.1)},bad=()=>tone(170,.22,'triangle',.07),tick=()=>tone(520,.05,'sine',.04),fanfare=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.2,'sine',.08,i*.13));
 function pickVoice(){try{ARV=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang))||null;document.body.classList.toggle('tts',!!ARV)}catch(e){}}
-function say(t){if(MUTE||!ARV||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/<[^>]+>/g,' '));u.voice=ARV;u.lang=ARV.lang;u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+let SAYN=0;function say(t,then){const n=++SAYN;if(MUTE||!ARV||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/<[^>]+>/g,' '));u.voice=ARV;u.lang=ARV.lang;u.rate=.85;if(then)u.onend=()=>{if(n===SAYN)then()};speechSynthesis.speak(u)}catch(e){}}
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
 /* ---------- النجوم ---------- */
 let ST={},cur=0,TOTAL=0;
@@ -246,7 +246,7 @@ R.lab=(s,b)=>{let qi=0,n=0;const run=()=>{b.innerHTML='';const q=s.qs[qi];ask(b,
 R.sort=(s,b)=>{ask(b,s.p);const card=el('div','sortcard'),bins=el('div','bins');
  s.bins.forEach((bn,i)=>{const d=el('button','bin',`<div class="bpic">${pic(bn[1])}</div><div class="blab">${bn[0]}</div><div class="bgot"></div>`);d._i=i;bins.appendChild(d)});b.append(card,bins);
  const q=shuffle(s.items);let i=0,miss=0;
- const show=()=>{if(i>=q.length){card.innerHTML='';return finish(s,b,byMiss(miss),s.full)}const it=q[i];card.innerHTML='';const t=tile(it[0],it[1],'pop');t.disabled=true;card.append(t,el('div','cnt',AR(i+1)+' / '+AR(q.length)));say(it[1]);$$('.bin',bins).forEach(x=>x._ok=x._i===it[2])};
+ const show=()=>{if(i>=q.length){card.innerHTML='';return finish(s,b,byMiss(miss),s.full)}const it=q[i];card.innerHTML='';const t=tile(it[0],it[1],'pop');t.disabled=true;card.append(t,el('div','cnt',AR(i+1)+' / '+AR(q.length)));if(i===0&&!s._seen){s._seen=1;s._then=it[1]}else say(it[1]);$$('.bin',bins).forEach(x=>x._ok=x._i===it[2])};
  $$('.bin',bins).forEach(bn=>bn.onclick=()=>{if(i>=q.length)return;const it=q[i];if(bn._i===it[2]){good();$('.bgot',bn).insertAdjacentHTML('beforeend',`<span class="mini pop">${pic(it[0])}</span>`);i++;show()}else{bad();miss++;shake(bn)}});show()};MAX.sort=()=>3;
 R.pick=(s,b)=>{ask(b,s.p);const need=s.items.filter(x=>x[2]).length;let n=0,miss=0;const g=el('div','grid'),info=el('div','info'),cnt=el('div','cnt');
  const upd=()=>cnt.textContent='وجدنا '+AR(n)+' من '+AR(need);upd();
@@ -317,7 +317,7 @@ function go(n){n=Math.max(0,Math.min(S.length-1,n));cur=n;const s=S[n];try{speec
  node.appendChild(b);st.appendChild(node);R[s.type](s,b);st.scrollTop=0;
  const p=UNIT.parts[s.part];$('#pill').textContent=UNIT.pill;$('#lesson').textContent=p?p[0]+' '+p[1]:UNIT.name;
  $('#bprev').disabled=n===0;$('#bnext').disabled=n===S.length-1;$('#pos').textContent=AR(n+1)+' / '+AR(S.length);$('#trk').style.width=(100*(n+1)/S.length)+'%';head();
- fit();const a=$('.ask span',b);if(a)say(a.textContent)}
+ fit();const a=$('.ask span',b),nx=s._then;s._then=null;s._seen=0;if(a)say(a.textContent,nx?()=>say(nx):null);else if(nx)say(nx)}
 let FITQ=0;
 function fit(){FITQ=0;const st=$('#stage'),n=S[cur]&&S[cur].node;if(!n||S[cur].type==='credits')return;let k=1,f=1;n.style.setProperty('--k',1);n.style.fontSize='';
  const over=()=>st.scrollHeight>st.clientHeight+2,g=$$('.grid',n).find(x=>!x.closest('.foods'));
@@ -577,8 +577,8 @@ new MutationObserver(mark).observe(g,{childList:true});mark()})({"b": "data:imag
 <script>/* Rayhan voice *//*__VA__*/
 (function(){const VK=t=>String(t).replace(/<[^>]+>/g,' ').replace(/[\s\u064B-\u0652\u0640.،؟!:؛«»…,\-–—()"']/g,'');
  const dev=window.say;let clip=null;
- window.say=function(t){if(!t)return;if(clip){try{clip.pause()}catch(e){}clip=null}if(MUTE)return;const c=window.VA[VK(t)];
-  if(!c)return dev(t);try{speechSynthesis.cancel()}catch(e){}clip=new Audio('data:audio/mpeg;base64,'+c);clip.play().catch(()=>{})};
+ window.say=function(t,then){if(!t)return;try{SAYN++}catch(e){}if(clip){try{clip.pause()}catch(e){}clip=null}if(MUTE)return;const c=window.VA[VK(t)];
+  if(!c)return dev(t,then);try{speechSynthesis.cancel()}catch(e){}const me=clip=new Audio('data:audio/mpeg;base64,'+c);if(then)me.onended=()=>{if(clip===me){clip=null;then()}};me.play().catch(()=>{})};
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#bmute')&&MUTE&&clip){clip.pause();clip=null}},true);
 })();</script>
 <script>/* app adapter: science engine -> app launcher (science-g1-gov-app/tools/meta.mjs) */
