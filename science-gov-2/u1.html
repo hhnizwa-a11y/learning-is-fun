@@ -187,6 +187,8 @@ body.tts .spk{display:inline-block}
 .cert-nm:focus-visible{border-bottom-style:solid;border-bottom-color:var(--sky)}
 .cert-st{font-size:1.4em;font-weight:800;color:var(--sky2);line-height:1.6}
 .cert-msg{color:var(--ink)}
+.cert .ckb{display:flex;gap:.6em;justify-content:center;flex-wrap:wrap;margin-top:.35em}
+.cert .ckb .big{font-size:.82em;padding:.05em 1em;line-height:1.7}
 /* «لننظر حولنا»: the pictures fill the page in two rows (Hamza 2026-12-10: «قم بتكبير الصور والخطوط … لكي تملأ الصفحة») */
 .grid.ex{gap:.7em .9em;margin:.3em 0 .2em}
 .grid.ex>.tile{max-width:none;padding:.35em .35em .15em;border-width:4px}
@@ -255,6 +257,7 @@ body,button,input{font-family:"Baloo Bhaijaan 2","Naskh","Noto Naskh Arabic",Tah
 .bin{border-style:solid}
 .big{font-family:inherit;font-weight:800;background:#ff7a3d;box-shadow:0 6px 0 #c9521d}
 .t-title .hero{gap:4px}
+.cert .ckb .ckd{background:#2f8fe6;box-shadow:0 6px 0 #1f64a8}
 .hico{font-size:170px;line-height:1}
 #stage .hname{font-size:110px;line-height:1.3;-webkit-text-stroke:10px #23314f;text-shadow:none!important;animation:hbob 2.4s ease-in-out infinite}
 @keyframes hbob{50%{transform:translateY(-10px)}}
@@ -424,9 +427,48 @@ R.quiz=(s,b)=>{let qi=0,n=0;const run=()=>{b.innerHTML='';const q=s.qs[qi];ask(b
  b.append(o,info,el('div','cnt',AR(qi+1)+' / '+AR(s.qs.length)))};run()};MAX.quiz=s=>s.qs.length;
 R.check=(s,b)=>{ask(b,s.p||'ماذا نستطيع الآن؟ لنضغط كل عبارة نستطيعها.');const l=el('div','list');let n=0;
  s.items.forEach(t=>{const li=el('button','li',`<span class="ic">⬜</span><span>${t}</span>`);li._ok=true;li.onclick=()=>{if(li.classList.contains('on'))return;li.classList.add('on');$('.ic',li).textContent='✅';tick();say(t);if(++n===s.items.length)finish(s,b,1,'نستطيع كل هذا!')};l.appendChild(li)});b.appendChild(l)};MAX.check=()=>1;
+/*CERTKIT*/
+/* 2026-12-11 بطلب حمزة: شهادة الإنجاز تُطبع أو تُحفظ ملف PDF، من نهاية الوحدة ومن صفحة وليّ الأمر.
+   CK.draw يرسم الشهادة على لوحة A4 بالعرض، وCK.print يطبعها وحدها، وCK.pdf ينزّل ملف PDF مكتوبًا هنا بلا مكتبة. */
+const CK={
+  F:(w,s)=>`${w} ${s}px "Naskh","Baloo Bhaijaan 2","Segoe UI",Tahoma,sans-serif`,
+  date:()=>{try{return new Date().toLocaleDateString('ar-OM',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}},
+  async draw(o){try{await document.fonts.load(CK.F(800,60));await document.fonts.load(CK.F(700,40))}catch(e){}
+    const W=1600,H=1131,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+    x.fillStyle='#fffdf5';x.fillRect(0,0,W,H);x.strokeStyle='#f2b632';x.lineWidth=20;x.strokeRect(44,44,W-88,H-88);x.lineWidth=5;x.strokeRect(84,84,W-168,H-168);
+    x.direction='rtl';x.textAlign='center';x.textBaseline='alphabetic';
+    const T=(t,y,w,s,col)=>{x.font=CK.F(w,s);x.fillStyle=col;let z=s;while(x.measureText(t).width>W-260&&z>20){z-=2;x.font=CK.F(w,z)}x.fillText(t,W/2,y)};
+    T('🏅 شهادة إنجاز',250,800,100,'#23314f');
+    T('تُمنح هذه الشهادة إلى',375,700,50,'#23314f');
+    T(o.name,520,800,110,'#e5484d');
+    T(o.line,650,700,52,'#23314f');
+    if(o.stars)T(o.stars,790,800,66,'#d98200');
+    if(o.msg)T(o.msg,880,700,44,'#2f8f5b');
+    T([o.foot,CK.date()].filter(Boolean).join('  ·  '),H-140,700,34,'#5b6684');
+    return c},
+  print(c){let d=document.getElementById('ckPrint');if(!d){d=document.createElement('div');d.id='ckPrint';document.body.append(d);const st=document.createElement('style');
+      st.textContent='#ckPrint{display:none}@media print{@page{size:A4 landscape;margin:0}html,body{height:auto!important;overflow:visible!important;background:#fff!important}body>*:not(#ckPrint){display:none!important}#ckPrint{display:block!important}#ckPrint img{width:100%;height:auto;display:block}}';document.head.append(st)}
+    d.innerHTML=`<img alt="" src="${c.toDataURL('image/png')}">`;const im=d.firstChild;const go=()=>setTimeout(()=>window.print(),120);im.complete?go():(im.onload=go)},
+  pdf(c,file){const b=atob(c.toDataURL('image/jpeg',.92).split(',')[1]),img=new Uint8Array(b.length);for(let i=0;i<b.length;i++)img[i]=b.charCodeAt(i);
+    const W=842,H=595,en=new TextEncoder(),parts=[],off=[];let len=0;const push=v=>{if(typeof v==='string')v=en.encode(v);parts.push(v);len+=v.length};
+    const obj=(n,f)=>{off[n]=len;push(`${n} 0 obj\n`);f();push('\nendobj\n')};push('%PDF-1.4\n');
+    obj(1,()=>push('<</Type/Catalog/Pages 2 0 R>>'));obj(2,()=>push('<</Type/Pages/Kids[3 0 R]/Count 1>>'));
+    obj(3,()=>push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>`));
+    obj(4,()=>{push(`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${img.length}>>\nstream\n`);push(img);push('\nendstream')});
+    const cs=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;obj(5,()=>push(`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`));
+    const xr=len;push('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(n=>String(off[n]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);
+    const blob=new Blob(parts,{type:'application/pdf'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;document.body.append(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);return blob}
+};
+/*/CERTKIT*/
 /* شهادة الإنجاز في آخر الوحدة، بخانة لاسم الطفل، بنسق شهادة الرياضيات الحكومية (طلب حمزة 2026-12-10). */
-R.final=(s,b)=>{const g=got(),r=TOTAL?g/TOTAL:0;b.innerHTML=`<div class="hero"><div class="cert"><div class="cert-medal">${r>=.85?'🏆':r>=.5?'🥇':'🌱'}</div><h2>شهادة إنجاز</h2><p>تُمنح للطالب/ـة</p><input class="cert-nm" placeholder="الاسم هنا" maxlength="30" aria-label="اسم الطالب أو الطالبة" autocomplete="off"><p>${UNIT.done}</p><div class="cert-st">⭐ جمعنا ${AR(g)} نجمة من ${AR(TOTAL)}</div><p class="cert-msg">${r>=.85?'عمل ممتاز!':'يمكننا العودة إلى أي نشاط لنجمع نجومًا أكثر.'}</p></div><div class="row"><button class="big tomap">☰ خريطة الوحدة</button><button class="big nx">الحقوق والمصادر ◀</button></div><div class="devline">صمّمه وبرمجه حمزة — Nizwadeveloper</div></div>`;
- $('.tomap',b).onclick=()=>go(1);$('.nx',b).onclick=()=>go(s.i+1);if(r>=.5)fanfare()};
+R.final=(s,b)=>{const g=got(),r=TOTAL?g/TOTAL:0;b.innerHTML=`<div class="hero"><div class="cert"><div class="cert-medal">${r>=.85?'🏆':r>=.5?'🥇':'🌱'}</div><h2>شهادة إنجاز</h2><p>تُمنح هذه الشهادة إلى</p><input class="cert-nm" placeholder="الاسم هنا" maxlength="30" aria-label="اسم الطالب أو الطالبة" autocomplete="off"><p>${UNIT.done}</p><div class="cert-st">⭐ جمعنا ${AR(g)} نجمة من ${AR(TOTAL)}</div><p class="cert-msg">${r>=.85?'عمل ممتاز!':'يمكننا العودة إلى أي نشاط لنجمع نجومًا أكثر.'}</p><div class="ckb"><button class="big ckp">🖨️ طباعة الشهادة</button><button class="big ckd">📄 حفظ PDF</button></div></div><div class="row"><button class="big tomap">☰ خريطة الوحدة</button><button class="big nx">الحقوق والمصادر ◀</button></div><div class="devline">صمّمه وبرمجه حمزة — Nizwadeveloper</div></div>`;
+ $('.tomap',b).onclick=()=>go(1);$('.nx',b).onclick=()=>go(s.i+1);if(r>=.5)fanfare();
+ /* 2026-12-11 بطلب حمزة: الشهادة تُطبع أو تُحفظ PDF (CK أعلاه)، والاسم لازم */
+ const ckGo=async how=>{const ni=$('.cert-nm',b),nm=ni.value.trim();if(!nm){ni.focus();bad();shake(ni);return}tick();
+  const cv=await CK.draw({name:nm,line:'لإتمام وحدة «'+UNIT.name+'»',stars:'⭐ '+AR(g)+' من '+AR(TOTAL),msg:r>=.85?'عمل ممتاز!':'',foot:'العلوم الممتعة · الصف الثاني الأساسي'});
+  how==='p'?CK.print(cv):CK.pdf(cv,'شهادة '+nm+' - '+UNIT.name+'.pdf')};
+ $('.ckp',b).onclick=()=>ckGo('p');$('.ckd',b).onclick=()=>ckGo('d')};
 R.credits=(s,b)=>{const c=Object.entries(CRED).map(([k,v])=>`<a href="${v.page}" target="_blank" rel="noopener">${v.title.replace(/^File:/,'').replace(/\.[a-z]+$/i,'')}</a> — ${v.artist} — ${v.license}`).join(' · ');
  b.innerHTML=`<div class="devcard"><img src="${DEVB}" alt="Nizwadeveloper"><div><b>صمّمه وبرمجه حمزة — Nizwadeveloper</b><br>© ${UNIT.year} حمزة (Nizwadeveloper): التصميم والبرمجة والأنشطة والنصوص التفاعلية.<br><a href="https://wa.me/96897247727" target="_blank" rel="noopener">واتساب 97247727</a><a href="https://instagram.com/nizwadeveloper" target="_blank" rel="noopener">إنستغرام ‎@nizwadeveloper</a></div></div>
  <div class="rights"><b>المرجع:</b> ${UNIT.book}<br>هذا العرض وسيلة تعليمية مساندة، وليس بديلًا عن الكتاب المدرسي. حقوق كتابَي التلميذ والنشاط محفوظة لوزارة التعليم في سلطنة عُمان، ولم تُنسخ صفحاتهما ولا رسومهما هنا؛ الأنشطة مبنيّة على مفاهيم الدروس ومفرداتها وأرقام صفحاتها.</div>

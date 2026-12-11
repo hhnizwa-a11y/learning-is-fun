@@ -2,7 +2,7 @@
    The cache name changes whenever any file changes (tools/build.mjs writes the version), which replaces the old copy.
    Cache names start with "mgv-": English is fun may live at the same web address (another folder), and its own
    worker removes every cache that starts with "rl-". The two must never touch each other's files. */
-const C = 'mgv-ecb74bcdba', FONTS = 'rlfonts', VOICE = 'mgv-voice-1', SOLID = 'mgv-solid-1';
+const C = 'mgv-d57167bea8', FONTS = 'rlfonts', VOICE = 'mgv-voice-1', SOLID = 'mgv-solid-1';
 const CORE = ["./","index.html","manifest.webmanifest","logo.webp","u1.html","u2.bin","u3.bin","parent.html","parent.webmanifest","icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png","icons/maskable-512.png","icons/parent-192.png","icons/parent-512.png","icons/parent-maskable-512.png","icons/parent-apple.png","medals/m1.webp","medals/t1.webp","medals/m2.webp","medals/t2.webp","medals/m3.webp","medals/t3.webp","medals/m4.webp","medals/t4.webp","bg/c1.webp","bg/c2.webp","bg/c3.webp"];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()

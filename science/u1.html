@@ -447,6 +447,8 @@ button.tfc:hover{background:#fff8dc}
 .cert .nm{font-size:92px;font-weight:800;line-height:1.1;background:linear-gradient(90deg,var(--a),var(--b),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
 .cert p{font-size:40px;font-weight:800}
 .cert .ar{font-family:"Baloo Bhaijaan 2";direction:rtl;font-size:30px;color:var(--soft)}
+.cert .ckb{display:flex;gap:18px;justify-content:center;margin:10px 0 4px}.cert .ckb .okb{font-size:28px;padding:6px 28px;background:var(--ok);box-shadow:0 6px 0 #0002}.cert .ckb .okb.alt{background:var(--c)}
+.cert #ckNm{font:inherit;font-size:34px;font-weight:800;text-align:center;border:4px dashed var(--sun);border-radius:18px;padding:2px 14px;width:440px;color:var(--ink);background:#fff;margin:4px 0}.cert #ckNm[hidden]{display:none}
 #stage.dark #pnum{color:#fff}#stage.dark .navb{background:#fff;color:var(--ink)}#stage.dark #pfill{background:var(--sun)}
 #sF{background:radial-gradient(circle at 50% 40%,#2b3b66,#111a30)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
@@ -2068,14 +2070,56 @@ function map(s,node){
     b.onclick=()=>{sfx.win();go(p==='fin'?S.length-1:first(p))};m.append(b)});
   node.dataset.part='a';
 }
+/*CERTKIT*/
+/* 2026-12-11 (Hamza's request): the end-of-unit certificate can be printed or saved as a PDF file.
+   The kit is copied from أحب لغتي (arabic-g1-gov/engine/engine.html, CERTKIT); here the words are English, like the certificate
+   on screen. CKIT.draw paints an A4-landscape certificate on a canvas, CKIT.print prints it alone, CKIT.pdf writes the PDF by hand (no library). */
+const CKIT={
+  F:(w,s)=>`${w} ${s}px "Baloo 2","Baloo Bhaijaan 2","Segoe UI",Tahoma,sans-serif`,
+  date:()=>{try{return new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}},
+  async draw(o){try{await document.fonts.load(CKIT.F(800,60));await document.fonts.load(CKIT.F(700,40));await document.fonts.load(`700 40px "Baloo Bhaijaan 2"`)}catch(e){}
+    const W=1600,H=1131,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+    x.fillStyle='#fffdf5';x.fillRect(0,0,W,H);x.strokeStyle='#ffc93c';x.lineWidth=20;x.strokeRect(44,44,W-88,H-88);x.lineWidth=5;x.strokeRect(84,84,W-168,H-168);
+    x.textAlign='center';x.textBaseline='alphabetic';
+    const T=(t,y,w,s,col,rtl)=>{x.direction=rtl?'rtl':'ltr';x.font=CKIT.F(w,s);x.fillStyle=col;let z=s;while(x.measureText(t).width>W-260&&z>20){z-=2;x.font=CKIT.F(w,z)}x.fillText(t,W/2,y)};
+    T('🏆 Certificate of a Super Star',250,800,96,'#23314f');
+    T('This certificate is presented to',370,700,50,'#5d6b8a');
+    T(o.name,515,800,120,'#e8479b');
+    T(o.line,640,700,54,'#23314f');
+    if(o.stars)T(o.stars,765,800,62,'#d98200');
+    if(o.msg)T(o.msg,865,700,44,'#2f8f5b',1);
+    T([o.foot,CKIT.date()].filter(Boolean).join('  ·  '),H-140,700,32,'#5b6684');
+    return c},
+  print(c){let d=document.getElementById('ckPrint');if(!d){d=document.createElement('div');d.id='ckPrint';document.body.append(d);const st=document.createElement('style');
+      st.textContent='#ckPrint{display:none}@media print{@page{size:A4 landscape;margin:0}html,body{height:auto!important;overflow:visible!important;background:#fff!important}body>*:not(#ckPrint){display:none!important}#ckPrint{display:block!important}#ckPrint img{width:100%;height:auto;display:block}}';document.head.append(st)}
+    d.innerHTML=`<img alt="" src="${c.toDataURL('image/png')}">`;const im=d.firstChild;const go=()=>setTimeout(()=>window.print(),120);im.complete?go():(im.onload=go)},
+  pdf(c,file){const b=atob(c.toDataURL('image/jpeg',.92).split(',')[1]),img=new Uint8Array(b.length);for(let i=0;i<b.length;i++)img[i]=b.charCodeAt(i);
+    const W=842,H=595,en=new TextEncoder(),parts=[],off=[];let len=0;const push=v=>{if(typeof v==='string')v=en.encode(v);parts.push(v);len+=v.length};
+    const obj=(n,f)=>{off[n]=len;push(`${n} 0 obj\n`);f();push('\nendobj\n')};push('%PDF-1.4\n');
+    obj(1,()=>push('<</Type/Catalog/Pages 2 0 R>>'));obj(2,()=>push('<</Type/Pages/Kids[3 0 R]/Count 1>>'));
+    obj(3,()=>push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>`));
+    obj(4,()=>{push(`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${img.length}>>\nstream\n`);push(img);push('\nendstream')});
+    const cs=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;obj(5,()=>push(`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`));
+    const xr=len;push('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(n=>String(off[n]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);
+    const blob=new Blob(parts,{type:'application/pdf'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;document.body.append(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);return blob}
+};
+/*/CERTKIT*/
 let fxRun=0;
 function final(s,node){node.id='sF';
-  node.innerHTML=`<canvas id="fx" width="1600" height="900"></canvas><div class="body"><div class="cert"><div class="cup">🏆</div><h2>Certificate of a Super Star</h2><div class="nm" id="cnm"></div><p>finished <span style="color:var(--a)">${UNIT.pill}</span></p><p id="tot"></p><div class="ar" id="totAr"></div><div class="ar" style="font-size:21px;direction:ltr">Science is Fun · by Hamza — Nizwadeveloper</div></div></div>`;
+  node.innerHTML=`<canvas id="fx" width="1600" height="900"></canvas><div class="body"><div class="cert"><div class="cup">🏆</div><h2>Certificate of a Super Star</h2><div class="nm" id="cnm"></div><input id="ckNm" maxlength="12" placeholder="Write your name" autocomplete="off" spellcheck="false" hidden><p>finished <span style="color:var(--a)">${UNIT.pill}</span></p><p id="tot"></p><div class="ar" id="totAr"></div><div class="ar" style="font-size:21px;direction:ltr">Science is Fun · by Hamza — Nizwadeveloper</div><div class="ckb"><button class="okb" id="ckP">🖨️ Print the certificate</button><button class="okb alt" id="ckD">📄 Save as PDF</button></div></div></div>`;
+  /* 2026-12-11: print / save the certificate (CERTKIT). The name is the one typed on the first slide; if none was typed,
+     a box opens here to write it. The file is called "Certificate <name> - Unit N.pdf". */
+  const ckIn=$('#ckNm',node);ckIn.oninput=()=>{let v=ckIn.value.replace(/[^A-Za-z ]/g,'');if(v&&v[0]!==v[0].toUpperCase())v=v[0].toUpperCase()+v.slice(1);ckIn.value=v;NAME=v.trim();$('#cnm',node).textContent=NAME||'Super Star'};
+  const ckGo=async how=>{const nm=NAME.trim();if(!nm){ckIn.hidden=false;ckIn.focus();bad();return}sfx.tap();
+    const cv=await CKIT.draw({name:nm,line:'for finishing '+UNIT.pill,stars:`⭐ ${stars} of ${TOTAL} stars`,msg:$('#totAr',node).textContent,foot:(UNIT.tag||UNIT.pill)+'  ·  by Hamza — Nizwadeveloper'});
+    how==='p'?CKIT.print(cv):CKIT.pdf(cv,`Certificate ${nm} - ${UNIT.pill.split(' · ')[0]}.pdf`)};
+  $('#ckP',node).onclick=()=>ckGo('p');$('#ckD',node).onclick=()=>ckGo('d');
   const cv=$('#fx',node),cx=cv.getContext('2d');let ps=[];
   const loop=id=>{if(id!==fxRun)return;cx.fillStyle='rgba(17,26,48,.22)';cx.fillRect(0,0,1600,900);
     if(Math.random()<.07){const x=rnd(150,1450),y=rnd(90,480),h=rnd(0,360);for(let k=0;k<46;k++){const a=rnd(0,6.28),v=rnd(1.5,7);ps.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,h})}tone(rnd(300,700),.25,'triangle',.03)}
     ps=ps.filter(p=>p.l>0);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.l-=.013;cx.fillStyle=`hsla(${p.h},95%,65%,${p.l})`;cx.beginPath();cx.arc(p.x,p.y,4,0,7);cx.fill()});requestAnimationFrame(()=>loop(id))};
-  s.enter=()=>{$('#cnm').textContent=NAME||'Super Star';$('#tot').textContent=`⭐ ${stars} of ${TOTAL} stars`;
+  s.enter=()=>{$('#cnm').textContent=NAME||'Super Star';ckIn.hidden=!!NAME;ckIn.value=NAME;$('#tot').textContent=`⭐ ${stars} of ${TOTAL} stars`;
     $('#totAr').textContent=stars>=TOTAL*.8?(UNIT.doneAr||'ممتاز! أنتِ نجمة العلوم'):stars>=TOTAL*.4?'أحسنتِ! عودي للأنشطة لتجمعي نجومًا أكثر':'بداية جميلة! جرّبي الأنشطة لتجمعي النجوم';
     sfx.win();say(`Well done${NAME?', '+NAME:''}! You are a super star!`);const id=++fxRun;loop(id)};
   s.leave=()=>{fxRun++};

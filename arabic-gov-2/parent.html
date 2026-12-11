@@ -136,6 +136,7 @@ details.all>summary{cursor:pointer;font-size:18px;font-weight:700;line-height:2.
 #instHelp ol b{font-weight:800}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.ckbtn{font:inherit;font-weight:800;font-size:15px;background:#fff;border:2px solid #23314f;border-radius:99px;padding:2px 12px;margin:2px;cursor:pointer}.ckbtn[data-ck="p"]{background:#2fbf71;border-color:#1d8a4f;color:#fff}
 </style>
 </head>
 <body>
@@ -601,6 +602,47 @@ var EPAV=(function(){
     $('kidDel').textContent=delArmed?'تأكيد إزالة '+kname(c,kids.indexOf(c))+' من هذه الصفحة':'إزالة هذا الطفل من الصفحة'}
 
   /* everything about one unit: slides, questions, tries, what is left for the medal, strong and weak skills, every activity */
+/*CERTKIT*/
+/* 2026-12-11 بطلب حمزة: شهادة الإنجاز تُطبع أو تُحفظ ملف PDF، من نهاية الوحدة ومن صفحة وليّ الأمر.
+   CK.draw يرسم الشهادة على لوحة A4 بالعرض، وCK.print يطبعها وحدها، وCK.pdf ينزّل ملف PDF مكتوبًا هنا بلا مكتبة. */
+const CK={
+  F:(w,s)=>`${w} ${s}px "Naskh","Baloo Bhaijaan 2","Segoe UI",Tahoma,sans-serif`,
+  date:()=>{try{return new Date().toLocaleDateString('ar-OM',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}},
+  async draw(o){try{await document.fonts.load(CK.F(800,60));await document.fonts.load(CK.F(700,40))}catch(e){}
+    const W=1600,H=1131,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+    x.fillStyle='#fffdf5';x.fillRect(0,0,W,H);x.strokeStyle='#f2b632';x.lineWidth=20;x.strokeRect(44,44,W-88,H-88);x.lineWidth=5;x.strokeRect(84,84,W-168,H-168);
+    x.direction='rtl';x.textAlign='center';x.textBaseline='alphabetic';
+    const T=(t,y,w,s,col)=>{x.font=CK.F(w,s);x.fillStyle=col;let z=s;while(x.measureText(t).width>W-260&&z>20){z-=2;x.font=CK.F(w,z)}x.fillText(t,W/2,y)};
+    T('🏅 شهادة إنجاز',250,800,100,'#23314f');
+    T('تُمنح هذه الشهادة إلى',375,700,50,'#23314f');
+    T(o.name,520,800,110,'#e5484d');
+    T(o.line,650,700,52,'#23314f');
+    if(o.stars)T(o.stars,790,800,66,'#d98200');
+    if(o.msg)T(o.msg,880,700,44,'#2f8f5b');
+    T([o.foot,CK.date()].filter(Boolean).join('  ·  '),H-140,700,34,'#5b6684');
+    return c},
+  print(c){let d=document.getElementById('ckPrint');if(!d){d=document.createElement('div');d.id='ckPrint';document.body.append(d);const st=document.createElement('style');
+      st.textContent='#ckPrint{display:none}@media print{@page{size:A4 landscape;margin:0}html,body{height:auto!important;overflow:visible!important;background:#fff!important}body>*:not(#ckPrint){display:none!important}#ckPrint{display:block!important}#ckPrint img{width:100%;height:auto;display:block}}';document.head.append(st)}
+    d.innerHTML=`<img alt="" src="${c.toDataURL('image/png')}">`;const im=d.firstChild;const go=()=>setTimeout(()=>window.print(),120);im.complete?go():(im.onload=go)},
+  pdf(c,file){const b=atob(c.toDataURL('image/jpeg',.92).split(',')[1]),img=new Uint8Array(b.length);for(let i=0;i<b.length;i++)img[i]=b.charCodeAt(i);
+    const W=842,H=595,en=new TextEncoder(),parts=[],off=[];let len=0;const push=v=>{if(typeof v==='string')v=en.encode(v);parts.push(v);len+=v.length};
+    const obj=(n,f)=>{off[n]=len;push(`${n} 0 obj\n`);f();push('\nendobj\n')};push('%PDF-1.4\n');
+    obj(1,()=>push('<</Type/Catalog/Pages 2 0 R>>'));obj(2,()=>push('<</Type/Pages/Kids[3 0 R]/Count 1>>'));
+    obj(3,()=>push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>`));
+    obj(4,()=>{push(`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${img.length}>>\nstream\n`);push(img);push('\nendstream')});
+    const cs=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;obj(5,()=>push(`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`));
+    const xr=len;push('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(n=>String(off[n]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);
+    const blob=new Blob(parts,{type:'application/pdf'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;document.body.append(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);return blob}
+};
+/*/CERTKIT*/
+
+  window.CK=CK;
+  const CKDONE=["لإتمام المراجعة","لإتمام المحور «حياتي»","لإتمام المحور «وطني»","لإتمام المحور «سلامتي»","لإتمام المحور «أحلامي»"],CKNM=["مراجعة","المحور ١","المحور ٢","المحور ٣","المحور ٤"];
+  document.addEventListener('click',async e=>{const btn=e.target.closest&&e.target.closest('.ckbtn');if(!btn)return;e.preventDefault();e.stopPropagation();
+    const c=kid(),u=META.find(x=>x.n===+btn.dataset.u);if(!c||!u)return;let nm=(c.name||'').trim();if(!nm)nm=(prompt('الاسم على الشهادة')||'').trim();if(!nm)return;
+    const st=stars(c,u),cv=await CK.draw({name:nm,line:CKDONE[u.n-1]||'',stars:'⭐ '+AR(st)+' من '+AR(u.stars),foot:'أحب لغتي · الصف الثاني الأساسي'});
+    btn.dataset.ck==='p'?CK.print(cv):CK.pdf(cv,'شهادة '+nm+' - '+(CKNM[u.n-1]||'')+'.pdf')},true);
   function unitBody(c,u,done){const a=act(c,u.n),R=rows(c,u.n),b=stars(c,u),nd=need(u),sc=R.filter(r=>r.m>0),seen=seenN(c,u.n),w=sumW(a);
     const tried=sc.filter(r=>r.seen||r.c>0),full=sc.filter(r=>r.c>=r.m),clean=full.filter(r=>!r.w).length,after=full.length-clean,part=tried.length-full.length;
     const f=(ic,t)=>`<div class="fact"><span>${ic}</span><div>${t}</div></div>`;
@@ -609,6 +651,7 @@ var EPAV=(function(){
     let h='<div class="ubody">';
     h+=f('🖼️',pre?`<b>الشرائح:</b> عدّ الشرائح يبدأ من أول مرة يفتح فيها الوحدة بعد ربط صفحتكم`:`<b>الشرائح:</b> شاهد ${AR(seen)} من ${AR(u.slides)} – بقي ${AR(u.slides-seen)}`);
     h+=f('❓',`<b>الأسئلة والأنشطة:</b> أنجز ${AR(b)} من ${AR(u.stars)} – بقي ${AR(u.stars-b)}<small>كل سؤال أو مهمة بنجمة، والنجمة تُمنح للإجابة الصحيحة من أول محاولة.</small>`);
+    h+=b?f('📜',`<b>شهادة الإنجاز:</b> <button class="ckbtn" data-ck="p" data-u="${u.n}">🖨️ طباعة</button> <button class="ckbtn" data-ck="d" data-u="${u.n}">📄 حفظ PDF</button>`):'';
     h+=f('🏅',done?'<b>الميدالية:</b> نالها ✅':`<b>الميدالية:</b> بقي ${AR(Math.max(0,nd-b))} نجمة (تُمنح عند ${AR(nd)} من ${AR(u.stars)})`);
     if(!a)h+=f('ℹ️',b?'هذه النجوم جُمعت قبل أن يبدأ التطبيق بتسجيل التفاصيل، فلا يُعرف من أي الأنشطة جاءت. لتظهر نقاط القوة والضعف: ليفتح الطفل هذه الوحدة ويُعِد أنشطتها، فتُسجَّل نشاطًا نشاطًا.':'لم يبدأ الطفل هذه الوحدة بعد. تظهر التفاصيل هنا حين يفتحها.');
     else{
