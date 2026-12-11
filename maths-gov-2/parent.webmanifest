@@ -1,0 +1,32 @@
+{
+ "lang": "ar",
+ "dir": "rtl",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#fff8ef",
+ "theme_color": "#23314f",
+ "id": "maths-gov-2-parent",
+ "name": "متابعة الرياضيات الممتعة – الصف الثاني",
+ "short_name": "وليّ الأمر · رياضيات",
+ "description": "تطبيق وليّ الأمر: تقدّم الطفل في الرياضيات الممتعة (الصف الثاني) وأهدافه",
+ "start_url": "parent.html?app=1",
+ "icons": [
+  {
+   "src": "icons/parent-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/parent-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/parent-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
