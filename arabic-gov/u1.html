@@ -309,9 +309,10 @@ const plain=t=>String(t).replace(/<[^>]+>/g,' ').replace(/[^؀-ۿݐ-ݿ0-9 ،.؟!
 /* A recorded voice pack may be handed in as window.VA ({phrase: mp3 base64}); otherwise the device's Arabic voice speaks, when it has one. */
 /* the key keeps the short vowels: in a reading lesson بَ and بُ are different sounds, so they need different clips */
 const VK=t=>plain(t).replace(/[ـ ،.؟!]/g,'');
-function speak(t){t=plain(t);if(!t||MUTE||!READY)return;try{const P=window.VA,c=P&&P[VK(t)];if(CLIP){CLIP.pause();CLIP=null}speechSynthesis.cancel();
-  if(c){CLIP=new Audio('data:audio/mpeg;base64,'+c);CLIP.play().catch(()=>{});return}
-  if(!VOICE)return;const u=new SpeechSynthesisUtterance(t);u.lang=VOICE.lang;u.voice=VOICE;u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+let SAID=null;/* 2026-12-11: آخر ما طُلب نطقه، يلتقط جملة الخطوة الأولى التي تُرسم قبل فتح الشريحة */
+function speak(t,after){t=plain(t);if(t)SAID=t;if(!t||MUTE||!READY)return;try{const P=window.VA,c=P&&P[VK(t)];if(CLIP){CLIP.pause();CLIP=null}speechSynthesis.cancel();
+  if(c){CLIP=new Audio('data:audio/mpeg;base64,'+c);if(after)CLIP.onended=after;CLIP.play().catch(()=>{});return}
+  if(!VOICE)return;const u=new SpeechSynthesisUtterance(t);u.lang=VOICE.lang;u.voice=VOICE;u.rate=.85;if(after)u.onend=after;speechSynthesis.speak(u)}catch(e){}}
 let stars=0;const won=new Set();
 function star(key){if(won.has(key))return;won.add(key);stars++;const s=$('#stars');s.textContent='⭐ '+AR(stars);s.classList.add('pop');setTimeout(()=>s.classList.remove('pop'),300)}
 function pip(c){const p=$('#pip');p.classList.remove('yay','oops');void p.getBBox();p.classList.add(c);setTimeout(()=>p.classList.remove(c),750)}
@@ -461,7 +462,7 @@ function dots(body,n){const p=el('div','prog');for(let k=0;k<n;k++)p.append(el('
 function steps(s,body,n,draw,starEach=true){const set=dots(body,n);const box=el('div','body');box.style.flex='1';box.style.width='100%';body.append(box);let i=0,held=false;
   /* held: step i is solved and the next one is not drawn yet, so a second tap on ✔ (trace, measure, setclock) is ignored */
   const next=()=>{if(held)return;held=true;if(starEach)star(s.i+':'+i);i++;if(i<n){set(i);setTimeout(()=>{box.innerHTML='';s.hint=null;held=false;draw(i,next,box)},s.gapMs||900)}else{set(n);finish(s)}};
-  set(0);draw(0,next,box);if(starEach)s.max=n}
+  set(0);SAID=null;draw(0,next,box);s.say0=SAID;s.at0=()=>i===0&&!held;if(starEach)s.max=n}
 function options(box,list,rightIdx,onRight,cls){const w=el('div','opts');const bs=list.map((h,k)=>{const b=el('button','opt'+(typeof h==='number'?'':' '+(cls||'txt')),typeof h==='number'?AR(h):h);b.onclick=()=>{if(w.dataset.lock)return;if(k===rightIdx){w.dataset.lock=1;b.classList.add('ok');good();onRight(b)}else{b.classList.add('bad');bad(b)}};w.append(b);return b});box.append(w);return bs[rightIdx]}
 /* numbers are shown in rising order, other choices are mixed */
 function choices(o,a=0,fix){const right=o[a];let list=o.every(x=>typeof x==='number')?[...o].sort((x,y)=>x-y):fix?[...o]:shuffle(o);return [list,list.indexOf(right)]}
@@ -646,7 +647,10 @@ function go(n){n=Math.max(0,Math.min(S.length-1,n));cur=n;try{speechSynthesis.ca
   $('#bub').textContent=s.ar||'';$('#bub').classList.remove('new');void $('#bub').offsetWidth;$('#bub').classList.add('new');
   $('#pfill').style.width=(n/(S.length-1)*100)+'%';$('#pnum').textContent=AR(n+1)+' / '+AR(S.length);$('#prev').disabled=n===0;$('#next').disabled=n===S.length-1;$('#next').classList.toggle('hint',!!s.fin||!s.max&&s.type!=='story'&&n<S.length-1&&n>0);
   $('#bar').style.display=$('#nav').style.display=n===0?'none':'';$('#pip').style.display=$('#bub').style.visibility=n===0?'none':'';if(n===0)$('#bub').style.display='none';else $('#bub').style.display='';
-  if(s.enter)s.enter();if(s.ar&&n>0)speak(s.ar)}
+  if(s.enter)s.enter();
+  /* أول سؤال في شريحة الخطوات يُرسم عند التحميل، فتُنطق جملته بعد جملة الشريحة */
+  const q0=n>0&&s.say0&&s.at0&&s.at0()&&s.say0!==plain(s.ar||'')?()=>{if(cur===n&&s.at0())speak(s.say0)}:null;
+  if(s.ar&&n>0)speak(s.ar,q0);else if(q0)q0()}
 $('#next').onclick=()=>{sfx.tap();go(cur+1)};$('#prev').onclick=()=>{sfx.tap();go(cur-1)};
 $('#mapB').onclick=()=>{sfx.tap();go(1)};$('#pip').onclick=()=>speak(S[cur].ar||'');
 $('#infoB').onclick=()=>{const k=S.findIndex(x=>x.type==='credits');if(k>=0){sfx.tap();go(k)}};
