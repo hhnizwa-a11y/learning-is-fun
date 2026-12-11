@@ -250,6 +250,7 @@ h1 em{font-style:normal;color:var(--accent)}
 .cert{width:1100px;background:#fff;border:10px double var(--sun);border-radius:30px;padding:16px 40px 24px;text-align:center}
 .cert h2{font-size:56px;line-height:1.6}.cert p{font-size:32px;font-weight:700;line-height:1.8}
 .cert input{font-size:40px;font-weight:800;text-align:center;border:0;border-bottom:4px dashed var(--ink);width:560px;background:none;outline:0;line-height:1.6}
+.cert .ckb{display:flex;gap:18px;justify-content:center;margin-top:10px}.cert .ckb .okb{font-size:30px;padding:6px 26px}
 .cert .big{font-size:60px;font-weight:800;color:var(--accent);line-height:1.5}
 /* 2026-12-11 بطلب حمزة: بطاقات الدروس تملأ عرض الشريحة، عمود لكل درس */
 .map{display:grid;grid-template-columns:repeat(var(--n,5),1fr);gap:22px;width:1460px}
@@ -310,6 +311,41 @@ const plain=t=>String(t).replace(/<[^>]+>/g,' ').replace(/[^؀-ۿݐ-ݿ0-9 ،.؟!
 /* the key keeps the short vowels: in a reading lesson بَ and بُ are different sounds, so they need different clips */
 const VK=t=>plain(t).replace(/[ـ ،.؟!]/g,'');
 let SAID=null;/* 2026-12-11: آخر ما طُلب نطقه، يلتقط جملة الخطوة الأولى التي تُرسم قبل فتح الشريحة */
+/*CERTKIT*/
+/* 2026-12-11 بطلب حمزة: شهادة الإنجاز تُطبع أو تُحفظ ملف PDF، من نهاية الوحدة ومن صفحة وليّ الأمر.
+   CK.draw يرسم الشهادة على لوحة A4 بالعرض، وCK.print يطبعها وحدها، وCK.pdf ينزّل ملف PDF مكتوبًا هنا بلا مكتبة. */
+const CK={
+  F:(w,s)=>`${w} ${s}px "Naskh","Baloo Bhaijaan 2","Segoe UI",Tahoma,sans-serif`,
+  date:()=>{try{return new Date().toLocaleDateString('ar-OM',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}},
+  async draw(o){try{await document.fonts.load(CK.F(800,60));await document.fonts.load(CK.F(700,40))}catch(e){}
+    const W=1600,H=1131,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+    x.fillStyle='#fffdf5';x.fillRect(0,0,W,H);x.strokeStyle='#f2b632';x.lineWidth=20;x.strokeRect(44,44,W-88,H-88);x.lineWidth=5;x.strokeRect(84,84,W-168,H-168);
+    x.direction='rtl';x.textAlign='center';x.textBaseline='alphabetic';
+    const T=(t,y,w,s,col)=>{x.font=CK.F(w,s);x.fillStyle=col;let z=s;while(x.measureText(t).width>W-260&&z>20){z-=2;x.font=CK.F(w,z)}x.fillText(t,W/2,y)};
+    T('🏅 شهادة إنجاز',250,800,100,'#23314f');
+    T('تُمنح هذه الشهادة إلى',375,700,50,'#23314f');
+    T(o.name,520,800,110,'#e5484d');
+    T(o.line,650,700,52,'#23314f');
+    if(o.stars)T(o.stars,790,800,66,'#d98200');
+    if(o.msg)T(o.msg,880,700,44,'#2f8f5b');
+    T([o.foot,CK.date()].filter(Boolean).join('  ·  '),H-140,700,34,'#5b6684');
+    return c},
+  print(c){let d=document.getElementById('ckPrint');if(!d){d=document.createElement('div');d.id='ckPrint';document.body.append(d);const st=document.createElement('style');
+      st.textContent='#ckPrint{display:none}@media print{@page{size:A4 landscape;margin:0}html,body{height:auto!important;overflow:visible!important;background:#fff!important}body>*:not(#ckPrint){display:none!important}#ckPrint{display:block!important}#ckPrint img{width:100%;height:auto;display:block}}';document.head.append(st)}
+    d.innerHTML=`<img alt="" src="${c.toDataURL('image/png')}">`;const im=d.firstChild;const go=()=>setTimeout(()=>window.print(),120);im.complete?go():(im.onload=go)},
+  pdf(c,file){const b=atob(c.toDataURL('image/jpeg',.92).split(',')[1]),img=new Uint8Array(b.length);for(let i=0;i<b.length;i++)img[i]=b.charCodeAt(i);
+    const W=842,H=595,en=new TextEncoder(),parts=[],off=[];let len=0;const push=v=>{if(typeof v==='string')v=en.encode(v);parts.push(v);len+=v.length};
+    const obj=(n,f)=>{off[n]=len;push(`${n} 0 obj\n`);f();push('\nendobj\n')};push('%PDF-1.4\n');
+    obj(1,()=>push('<</Type/Catalog/Pages 2 0 R>>'));obj(2,()=>push('<</Type/Pages/Kids[3 0 R]/Count 1>>'));
+    obj(3,()=>push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>`));
+    obj(4,()=>{push(`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${img.length}>>\nstream\n`);push(img);push('\nendstream')});
+    const cs=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;obj(5,()=>push(`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`));
+    const xr=len;push('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(n=>String(off[n]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);
+    const blob=new Blob(parts,{type:'application/pdf'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;document.body.append(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);return blob}
+};
+/*/CERTKIT*/
+const TSHP={'@v':'M200 70L200 330','@h':'M70 200L330 200','@s':'M280 80L120 320','@u':'M90 150A110 110 0 0 0 310 150'};
 function speak(t,after){t=plain(t);if(t)SAID=t;if(!t||MUTE||!READY)return;try{const P=window.VA,c=P&&P[VK(t)];if(CLIP){CLIP.pause();CLIP=null}speechSynthesis.cancel();
   if(c){CLIP=new Audio('data:audio/mpeg;base64,'+c);if(after)CLIP.onended=after;CLIP.play().catch(()=>{});return}
   if(!VOICE)return;const u=new SpeechSynthesisUtterance(t);u.lang=VOICE.lang;u.voice=VOICE;u.rate=.85;if(after)u.onend=after;speechSynthesis.speak(u)}catch(e){}}
@@ -406,7 +442,7 @@ const S=[
  {pic:PW('🚌','حافِلَةٌ'),p:'بِأَيِّ صَوْتٍ تَبْدَأُ الكَلِمَةُ؟',say:'حافلة. بأيّ صوت تبدأ الكلمة؟',o:['حَـ','بَـ','مَـ']},
  {pic:PW('🏫','مَدْرَسَةٌ'),p:'بِأَيِّ صَوْتٍ تَبْدَأُ الكَلِمَةُ؟',say:'مدرسة. بأيّ صوت تبدأ الكلمة؟',o:['مَـ','سَـ','لَـ']},
  {pic:PW('🇴🇲','عَلَمٌ'),p:'بِأَيِّ صَوْتٍ تَبْدَأُ الكَلِمَةُ؟',say:'علم. بأيّ صوت تبدأ الكلمة؟',o:['عَـ','كَـ','دَـ']}]},
-{type:'trace',part:'a',title:'نوصل <em>الخيط بالطائرة</em>',ref:19,ar:'لنمرّر الإصبع فوق الخط المنقّط.',items:['ا','ـ'],say:['خطٌّ مِنْ فَوْقُ إِلى تَحْتُ','خطٌّ أُفُقِيٌّ']},
+{type:'trace',part:'a',title:'نوصل <em>الخيط بالطائرة</em>',ref:19,ar:'لنمرّر الإصبع فوق الخط المنقّط.',items:['@v','@h'],say:['خطٌّ مِنْ فَوْقُ إِلى تَحْتُ','خطٌّ أُفُقِيٌّ']},
 
 /* ===================== الدرس الثاني: أتعرّف صفّي (ص ٢١–٢٨) ===================== */
 {type:'cards',part:'b',title:'أشياء <em>في صفّي</em>',ref:22,ar:'لنلمس كل بطاقة ونسمع اسمها.',cols:4,ch:270,cw:290,wz:38,items:[
@@ -435,7 +471,7 @@ const S=[
  {pic:PW('🎨','لَوْنٌ'),p:'بِأَيِّ صَوْتٍ تَبْدَأُ الكَلِمَةُ؟',say:'لون. بأيّ صوت تبدأ الكلمة؟',o:['لَـ','مَـ','بَـ']},
  {pic:PW('👧','ريمُ'),p:'بِأَيِّ صَوْتٍ تَبْدَأُ الكَلِمَةُ؟',say:'ريم. بأيّ صوت تبدأ الكلمة؟',o:['ر','ل','م']},
  {pic:PW('🚪','بابٌ'),p:'بِأَيِّ صَوْتٍ تَبْدَأُ الكَلِمَةُ؟',say:'باب. بأيّ صوت تبدأ الكلمة؟',o:['با','ما','را']}]},
-{type:'trace',part:'c',title:'نمرّر <em>القلم</em>',ref:34,ar:'لنمرّر الإصبع فوق الخطّ المنقّط.',items:['ر','ں'],say:['خطٌّ مائِلٌ','خطٌّ مُنْحَنٍ']},
+{type:'trace',part:'c',title:'نمرّر <em>القلم</em>',ref:34,ar:'لنمرّر الإصبع فوق الخطّ المنقّط.',items:['@s','@u'],say:['خطٌّ مائِلٌ','خطٌّ مُنْحَنٍ']},
 {type:'match',part:'c',title:'نصل <em>الشيء بما يكمّله</em>',ref:35,ar:'لنلمس صورة من اليمين، ثم ما يكمّلها.',p:'لنصل كل صورة بما يُكمّلها',pairs:[
  [E('🔒','none',70),E('🔑','none',70),'قُفْلٌ وَمِفْتاحٌ'],[E('✏️','none',70),E('📒','none',70),'قَلَمٌ وَدَفْتَرٌ'],[E('🦷','none',70),E('🪥','none',70),'سِنٌّ وَفُرْشاةٌ'],[E('🥛','none',70),E('🥣','none',70),'حَليبٌ وَوِعاءٌ']]},
 
@@ -508,16 +544,19 @@ match(s,body){const KS=['#e5484d','#2f8fe6','#2fb36b','#9b6bf2','#ff7a3d'];const
   w.append(L,R);if(s.p)body.append(el('div','pr',s.p));body.append(w);s.max=s.pairs.length;
   s.hint=()=>{if(sel!=null&&!ls[sel].classList.contains('ok'))return rs[sel];return ls.find(x=>!x.classList.contains('ok'))}},
 /* writing a numeral over its faint shape; the drawing must cover most of the shape and stay near it */
-trace(s,body){steps(s,body,s.items.length,(i,next,box)=>{const it=s.items[i],isL=typeof it==='string',g=isL?it:AR(it),Z=400;box.append(el('div','pr',isL?`لنكتب <b>${g}</b> بالإصبع فوق الرسم`:`لنكتب العدد <b>${g}</b> بالإصبع فوق الرسم`));speak(isL?((s.say||[])[i]||g):word(it));
+trace(s,body){steps(s,body,s.items.length,(i,next,box)=>{const it=s.items[i],isL=typeof it==='string',g=isL?it:AR(it),Z=400;
+  /* 2026-12-11 بلاغ حمزة «الحرف غير مفهوم»: خطوط تمرير القلم (ص ١٩ و٣٤) تُرسم خطوطًا حقيقية لا حروفًا */
+  const SH=isL&&TSHP[it]?new Path2D(TSHP[it]):null;
+  box.append(el('div','pr',SH?`لنرسم <b>${(s.say||[])[i]||''}</b> بالإصبع فوق الرسم`:isL?`لنكتب <b>${g}</b> بالإصبع فوق الرسم`:`لنكتب العدد <b>${g}</b> بالإصبع فوق الرسم`));speak(isL?((s.say||[])[i]||g):word(it));
   const cv=el('canvas','trc');cv.width=cv.height=Z;const x=cv.getContext('2d');const fz=isL?(g.length>1?220:270):g.length>1?250:300;const font=isL?`700 ${fz}px "Naskh","Segoe UI",Tahoma,sans-serif`:`800 ${fz}px "Naskh","Segoe UI",Tahoma,sans-serif`;
-  const mk=(lw)=>{const m=document.createElement('canvas');m.width=m.height=Z;const c=m.getContext('2d');c.font=font;c.textAlign='center';c.textBaseline='middle';c.direction='rtl';c.fillText(g,Z/2,Z/2+10);if(lw){c.lineWidth=lw;c.lineJoin='round';c.strokeText(g,Z/2,Z/2+10)}return c.getImageData(0,0,Z,Z).data};
+  const mk=(lw)=>{const m=document.createElement('canvas');m.width=m.height=Z;const c=m.getContext('2d');if(SH){c.lineCap=c.lineJoin='round';c.lineWidth=40+(lw||0);c.stroke(SH);return c.getImageData(0,0,Z,Z).data}c.font=font;c.textAlign='center';c.textBaseline='middle';c.direction='rtl';c.fillText(g,Z/2,Z/2+10);if(lw){c.lineWidth=lw;c.lineJoin='round';c.strokeText(g,Z/2,Z/2+10)}return c.getImageData(0,0,Z,Z).data};
   const ink=document.createElement('canvas');ink.width=ink.height=Z;const ix=ink.getContext('2d');ix.lineCap=ix.lineJoin='round';ix.lineWidth=40;ix.strokeStyle='#2f8fe6';
-  const paint=()=>{x.clearRect(0,0,Z,Z);x.font=font;x.textAlign='center';x.textBaseline='middle';x.direction='rtl';x.fillStyle='#e6e9f2';x.fillText(g,Z/2,Z/2+10);x.setLineDash([3,12]);x.lineWidth=3;x.strokeStyle='#7c88a8';x.strokeText(g,Z/2,Z/2+10);x.setLineDash([]);x.drawImage(ink,0,0)};
+  const paint=()=>{x.clearRect(0,0,Z,Z);if(SH){x.lineCap=x.lineJoin='round';x.lineWidth=40;x.strokeStyle='#e6e9f2';x.stroke(SH);x.setLineDash([3,12]);x.lineWidth=4;x.strokeStyle='#7c88a8';x.stroke(SH);x.setLineDash([]);x.drawImage(ink,0,0);return}x.font=font;x.textAlign='center';x.textBaseline='middle';x.direction='rtl';x.fillStyle='#e6e9f2';x.fillText(g,Z/2,Z/2+10);x.setLineDash([3,12]);x.lineWidth=3;x.strokeStyle='#7c88a8';x.strokeText(g,Z/2,Z/2+10);x.setLineDash([]);x.drawImage(ink,0,0)};
   let last=null;const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*Z/r.width,(e.clientY-r.top)*Z/r.height]};
   const seg=(a,b)=>{ix.beginPath();ix.moveTo(a[0],a[1]);ix.lineTo(b[0],b[1]);ix.stroke();paint()};
   cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}last=pos(e);seg(last,[last[0]+.1,last[1]])};cv.onpointermove=e=>{if(!last)return;const p=pos(e);seg(last,p);last=p};cv.onpointerup=cv.onpointercancel=()=>{last=null};
   const score=()=>{const m=mk(0),wide=mk(46),d=ix.getImageData(0,0,Z,Z).data;let gl=0,cov=0,dr=0,out=0;for(let p=3;p<d.length;p+=16){const G=m[p]>100,D=d[p]>60;if(G){gl++;if(D)cov++}if(D){dr++;if(wide[p]<60)out++}}return [gl?cov/gl:0,dr?out/dr:1]};
-  const ok=el('button','okb','✔'),cl=el('button','okb alt','مسح 🧽'),side=el('div','trside');side.append(el('div','',isL?`<span class="bigL">${g}</span>`:NUM(it,150,'orange')),ok,cl);
+  const ok=el('button','okb','✔'),cl=el('button','okb alt','مسح 🧽'),side=el('div','trside');side.append(el('div','',SH?`<svg viewBox="0 0 400 400" width="150" height="150"><path d="${TSHP[it]}" fill="none" stroke="#e5484d" stroke-width="34" stroke-linecap="round"/></svg>`:isL?`<span class="bigL">${g}</span>`:NUM(it,150,'orange')),ok,cl);
   cl.onclick=()=>{ix.clearRect(0,0,Z,Z);paint();sfx.tap()};
   ok.onclick=()=>{const [c,o]=score();if(c<.6||o>.4)return bad(cv);good();next()};
   const w=el('div','trw');w.append(cv,side);box.append(w);paint();try{document.fonts.ready.then(paint)}catch(e){}
@@ -625,11 +664,16 @@ carroll(s,body){body.append(el('div','pr',s.p||'أين نضع هذا الشكل�
   const draw=()=>{if(i>=s.items.length){cur.innerHTML='✔';return finish(s)}const it=s.items[i];cur.innerHTML=`${it[0]}${it[2]?`<span class="cl">${it[2]}</span>`:''}`;const sy=it[4]||it[2];if(sy)speak(sy)};
   const w=el('div','ctl');w.style.gap='40px';const side=el('div','col');side.style.width='230px';side.append(cur);w.append(side,g);body.append(w);s.max=s.items.length;s.enter=()=>{if(!i)draw()};s.hint=()=>Z[s.items[i][1]]},
 chant(s,body){const c=el('div','chant');const ps=s.lines.map(l=>{const p=el('p','',l);c.append(p);return p});const b=el('button','okb','▶ لننشد');let run=false;
-  b.onclick=async()=>{if(run)return;run=true;for(const p of ps){ps.forEach(x=>x.classList.remove('on'));p.classList.add('on');speak(p.textContent);sfx.tap();await wait(s.ms||2600)}ps.forEach(x=>x.classList.remove('on'));star(s.i+':c');finish(s);run=false};
+  b.onclick=async()=>{if(run)return;run=true;for(const p of ps){ps.forEach(x=>x.classList.remove('on'));p.classList.add('on');sfx.tap();
+    /* 2026-12-11 بلاغ حمزة: السطر يُقرأ كاملًا ثم ننتقل (كان ينتقل بعد مدة ثابتة فيقطع آخره) */
+    await new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r()}};speak(p.textContent,()=>setTimeout(f,350));const on=CLIP||(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending));setTimeout(f,on?20000:(s.ms||2600))})}ps.forEach(x=>x.classList.remove('on'));star(s.i+':c');finish(s);run=false};
   body.append(c,b);s.max=1;s.hint=()=>b},
 check(s,body){const w=el('div','chk');let n=0;const rows=s.items.map(t=>{const r=el('div','ci',`<span>${t}</span>`);const bs=['😀','🙂','🤔'].map(f=>{const b=el('button','',f);b.onclick=()=>{if(!bs.some(x=>x.classList.contains('sel')))n++;bs.forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sfx.tap();if(n===s.items.length){star(s.i+':k');finish(s)}};r.append(b);return b});w.append(r);return bs});
   body.append(el('div','pr','😀 أستطيع وحدي · 🙂 أحتاج تدريبًا · 🤔 أحتاج مساعدة'),w);s.max=1;s.doneMsg='شكرًا لصدقكم! 🌟';s.hint=()=>rows.find(bs=>!bs.some(x=>x.classList.contains('sel')))[0]},
-final(s,body){const c=el('div','cert');c.innerHTML=`<h2>🏅 شهادة إنجاز</h2><p>تُمنح هذه الشهادة إلى</p><input id="nm" placeholder="الاسم هنا" maxlength="30"><p>${UNIT.doneAr}</p><div class="big" id="fst"></div><p id="fmsg"></p>`;body.append(c);
+final(s,body){const c=el('div','cert');c.innerHTML=`<h2>🏅 شهادة إنجاز</h2><p>تُمنح هذه الشهادة إلى</p><input id="nm" placeholder="الاسم هنا" maxlength="30"><p>${UNIT.doneAr}</p><div class="big" id="fst"></div><p id="fmsg"></p><div class="ckb"><button class="okb" id="ckP">🖨️ طباعة الشهادة</button><button class="okb alt" id="ckD">📄 حفظ PDF</button></div>`;body.append(c);
+  const ckGo=async how=>{const nm=$('#nm').value.trim();if(!nm){$('#nm').focus();bad($('#nm'));return}sfx.tap();
+    const cv=await CK.draw({name:nm,line:UNIT.doneAr,stars:$('#fst').textContent,msg:$('#fmsg').textContent,foot:UNIT.pill});how==='p'?CK.print(cv):CK.pdf(cv,`شهادة ${nm} - ${UNIT.pill.split(' · ').pop()}.pdf`)};
+  $('#ckP',c).onclick=()=>ckGo('p');$('#ckD',c).onclick=()=>ckGo('d');
   s.enter=()=>{$('#fst').textContent=`⭐ ${AR(stars)} من ${AR(TOTAL)}`;$('#fmsg').textContent=stars>=TOTAL*.8?'ممتاز! عمل رائع في هذه الوحدة':stars>=TOTAL*.4?'جميل! لنعد إلى الأنشطة ونجمع نجومًا أكثر':'بداية جميلة! لنجرّب الأنشطة ونجمع النجوم';if(stars>=TOTAL*.8)sfx.win()}},
 credits(s,body){body.innerHTML=`<div class="cred"><div class="cdev"><img src="${typeof DEVB!=='undefined'?DEVB:''}" alt="حمزة — Nizwadeveloper"><div class="ctx">
    <h2>صمّمه وبرمجه حمزة — Nizwadeveloper</h2><p>${s.what||''}</p>
