@@ -351,6 +351,12 @@ h1 em{font-style:normal;color:var(--accent)}
 #stage.dark #pnum{color:#fff}#stage.dark .navb{background:#fff;color:var(--ink)}#stage.dark #pfill{background:var(--sun)}
 #sF{background:radial-gradient(circle at 50% 40%,#2b3b66,#111a30)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
+/* the certificate's buttons: print, save as PDF (2026-12-11) */
+.cert .ckb{display:flex;gap:18px;justify-content:center;align-items:center;margin:6px 0 4px}
+.cert .ckbt{font-size:28px;font-weight:800;background:#2fb36b;color:#fff;border-radius:99px;padding:4px 28px;box-shadow:0 6px 0 #1d8a4f}
+.cert .ckbt:active{transform:translateY(4px);box-shadow:0 2px 0 #1d8a4f}
+.cert .ckbt.alt{background:#fff;color:var(--ink);border:4px solid var(--ink);box-shadow:0 6px 0 var(--ink)}
+.cert .cknm{width:300px;font:inherit;font-size:28px;font-weight:800;text-align:center;border:4px solid var(--ink);border-radius:20px;padding:2px 12px}
 /* ---------- government curriculum additions (injected by build_gov.py) ---------- */
 .body.col{flex-direction:column;gap:12px}
 /* three book chips */
@@ -462,12 +468,7 @@ h1 em{font-style:normal;color:var(--accent)}
 /* Grade 2: the silent e of a split digraph (c-a-k-e) */
 .bt.mute{color:#9aa6bd;border-style:dashed}
 .lbig.dg3{font-size:96px;flex-direction:column;gap:0}
-/* the certificate's buttons: print, save as PDF (2026-12-11; gov-ext.js) */
-.cert .ckb{display:flex;gap:18px;justify-content:center;align-items:center;margin:6px 0 4px}
-.cert .ckbt{font-size:28px;font-weight:800;background:#2fb36b;color:#fff;border-radius:99px;padding:4px 28px;box-shadow:0 6px 0 #1d8a4f}
-.cert .ckbt:active{transform:translateY(4px);box-shadow:0 2px 0 #1d8a4f}
-.cert .ckbt.alt{background:#fff;color:var(--ink);border:4px solid var(--ink);box-shadow:0 6px 0 var(--ink)}
-.cert .cknm{width:300px;font:inherit;font-size:28px;font-weight:800;text-align:center;border:4px solid var(--ink);border-radius:20px;padding:2px 12px}
+/* the certificate's buttons (.ckb, .ckbt, .cknm) are in the shared engine since 2026-12-11 */
 </style>
 </head>
 <body>
@@ -653,7 +654,7 @@ const S=[
  {part:'a',type:'quiz',title:'What <em>colour</em> is it?',ar:'لننظر إلى اللون ونختر اسمه',amb:['🎨','❓'],ref:['p. 15','p. 13',''],tip:'What colour is it?<br><b>Green</b>, it\'s <b>green</b>.',
   qs:()=>shuffle([['🍎','red'],['🐸','green'],['🍌','yellow'],['🍊','orange'],['🍆','purple'],['🐻','brown'],['🐳','blue'],['🐼','black']])
    .map(([e,c])=>mk(row(E(e,'bob',150))+`What colour is it? It's ${gap}.`,c,shuffle(Object.keys(PAL).filter(x=>x!==c&&x!=='white')).slice(0,2),`What colour is it? It's ${c}.`))},
- {part:'a',type:'paint',title:'Colour the <em>butterfly</em>',ar:'لنستمع إلى اللونين، ثم نختار لونًا ونضغط على الجناح',amb:['🦋','🎨'],ref:['p. 15','p. 13',''],qs:[['red','yellow'],['blue','green'],['pink','purple'],['orange','black']]},
+ {part:'a',type:'paint',title:'Colour the <em>butterfly</em>',ar:'لنستمع إلى اللونين، ثم نختار لونًا ونضغط على الجناح',amb:['🦋','🎨'],ref:['p. 15','p. 13',''],qs:[['red','yellow'],['blue','green'],['pink','purple'],['black','orange']]},
  {part:'a',type:'chant',title:'Song: <em>What colour is it?</em>',ar:'لنضغط Play ونغنِّ ونُشِر إلى اللون',amb:['🎵','🎨','🎶'],ref:['p. 15','',''],band:E('🎨','swing',100)+E('🦋','fly',100),lines:[
    'Pink, purple, red or blue.','What colour is it? Blue, it is blue!','Orange, yellow, black or green.','What colour is it? Green, it is green!','Brown and white, so many colours,','Colour, colour, look at me!']},
  /* ===== B · My toys (Unit 1 Lessons 1–2, Sounds ai and oa) ===== */
@@ -1091,6 +1092,45 @@ credits(s,body){body.innerHTML=`<div class="cred">
    <div class="ccopy">© ${s.year||2026} حمزة — Nizwadeveloper · حقوق العرض وبرمجته وقصصه وأناشيده ورسومه المتحركة محفوظة.</div></div>`;s.max=0}
 });
 
+/* the certificate's print and PDF buttons (CKIT, the CERTKIT block) moved to the shared engine (.claude/skills/rayhan-english-book/engine.html) on 2026-12-11 */
+
+/* ---------- special slides ---------- */
+function title(s,node){
+  node.innerHTML=`<div class="sun"></div><i class="cloud e" style="top:40px">☁️</i><i class="cloud e" style="top:170px;animation-delay:-12s;font-size:90px">☁️</i>
+   <i class="bird e">🐦</i><i class="bird e" style="top:230px;animation-delay:-6s,-.4s;font-size:40px">🐦</i><i class="bus e">🚌</i>
+   <div class="school">${UNIT.icon}</div><h1>${UNIT.word.split('').map((c,i)=>`<span style="animation-delay:${i*.12}s">${c}</span>`).join('')}</h1>
+   <div class="tag">${UNIT.tag}</div>
+   <div class="namebox"><span>What is your name?</span><input id="nm" maxlength="12" placeholder="Write your name" autocomplete="off" spellcheck="false"></div>
+   <div id="nmNote"></div><button class="go" id="start">▶ Let's go!</button>`;
+  const inp=$('#nm',node),note=$('#nmNote',node);
+  inp.oninput=()=>{let v=inp.value.replace(/[^A-Za-z ]/g,'');if(v&&v[0]!==v[0].toUpperCase()){v=v[0].toUpperCase()+v.slice(1);note.textContent='✨ A name starts with an upper case letter!';sfx.ok()}inp.value=v;NAME=v.trim()};
+  $('#start',node).onclick=()=>{sfx.win();say((NAME?`Hello, ${NAME}! `:'Hello! ')+UNIT.hello);go(1)};
+}
+function map(s,node){
+  const first=p=>S.findIndex(x=>x.part===p);
+  node.innerHTML=`<h1>${UNIT.mapTitle}</h1><div class="body"><div class="map"><svg viewBox="0 0 1460 600"><path class="road" d="M40 520 C160 520 200 440 300 420 C460 390 520 250 700 250 C880 250 900 440 1080 430 C1240 420 1300 260 1400 180"/><path class="dash" d="M40 520 C160 520 200 440 300 420 C460 390 520 250 700 250 C880 250 900 440 1080 430 C1240 420 1300 260 1400 180"/></svg>
+    <div class="mbus"><span>🚌</span></div></div></div>`;
+  const m=$('.map',node);
+  [['a',300,390],['b',700,220],['c',1080,400],['f',1380,130,'🏆','Finish!','النهاية']].map(r=>r[0]==='f'?r:[...r,...UNIT.parts[r[0]]]).forEach(([p,x,y,e,t,ar])=>{
+    const b=el('button','stn',`<b>${e}</b><span>${t}</span><small>${ar}</small>`);b.style.left=x+'px';b.style.top=y+'px';b.style.setProperty('--k',p==='f'?'#2fb36b':`var(--${p})`);
+    b.onclick=()=>{sfx.win();go(p==='f'?S.length-1:first(p))};m.append(b)});
+  node.dataset.part='a';
+}
+let fxRun=0;
+function final(s,node){node.id='sF';
+  node.innerHTML=`<canvas id="fx" width="1600" height="900"></canvas><div class="body"><div class="cert"><div class="cup">🏆</div><h2>Certificate of a Super Star</h2><div class="nm" id="cnm"></div><p>finished <span style="color:var(--a)">${UNIT.pill}</span></p><p id="tot"></p><div class="ar" id="totAr"></div></div></div>`;
+  const cv=$('#fx',node),cx=cv.getContext('2d');let ps=[];
+  const loop=id=>{if(id!==fxRun)return;cx.fillStyle='rgba(17,26,48,.22)';cx.fillRect(0,0,1600,900);
+    if(Math.random()<.07){const x=rnd(150,1450),y=rnd(90,480),h=rnd(0,360);for(let k=0;k<46;k++){const a=rnd(0,6.28),v=rnd(1.5,7);ps.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,h})}tone(rnd(300,700),.25,'triangle',.03)}
+    ps=ps.filter(p=>p.l>0);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.l-=.013;cx.fillStyle=`hsla(${p.h},95%,65%,${p.l})`;cx.beginPath();cx.arc(p.x,p.y,4,0,7);cx.fill()});requestAnimationFrame(()=>loop(id))};
+  s.enter=()=>{$('#cnm').textContent=NAME||'Super Star';$('#tot').textContent=`⭐ ${stars} of ${TOTAL} stars`;
+    $('#totAr').textContent=stars>=TOTAL*.8?'ممتاز! عمل رائع في هذه الوحدة':stars>=TOTAL*.4?'جميل! لنعد إلى الأنشطة ونجمع نجومًا أكثر':'بداية جميلة! لنجرّب الأنشطة ونجمع النجوم';
+    sfx.win();say(`Well done${NAME?', '+NAME:''}! You are a super star!`);const id=++fxRun;loop(id)};
+  s.leave=()=>{fxRun++};
+}
+
+/* The certificate kit, shared since 2026-12-11 by English is fun (english-g1-unitN) and the government decks (moved here from
+   english-gN-gov/engine-gov/gov-ext.js, unchanged); english-g1-gov-app/tools/port.mjs copies the block below into the parent's page. */
 /*CERTKIT*/
 /* 2026-12-11, Hamza's request: the unit certificate is printed, or saved as a PDF file, from the end of the unit and from
    the parent's page (english-gN-gov-app/tools/port.mjs copies this block from here). Adapted from the certificate kit of
@@ -1130,9 +1170,9 @@ const CKIT={
     setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);return blob}
 };
 /*/CERTKIT*/
-/* the two buttons under the end-of-unit certificate (the shared engine's final() is wrapped here, it is not changed).
+/* the two buttons under the end-of-unit certificate (final() above is wrapped here).
    The name comes from the title slide; a child who skipped it writes it in the box that shows under the certificate. */
-{const govFinal=final;final=function(s,node){govFinal(s,node);const c=$('.cert',node);if(!c)return;
+{const baseFinal=final;final=function(s,node){baseFinal(s,node);const c=$('.cert',node);if(!c)return;
   const row=el('div','ckb','<input class="cknm" maxlength="12" placeholder="Write your name" autocomplete="off" spellcheck="false"><button class="ckbt" id="ckP">🖨️ Print</button><button class="ckbt alt" id="ckD">📄 Save PDF</button>');c.append(row);
   const inp=$('.cknm',row);
   inp.oninput=()=>{let v=inp.value.replace(/[^A-Za-z ]/g,'');if(v)v=v[0].toUpperCase()+v.slice(1);inp.value=v;NAME=v.trim();$('#cnm').textContent=NAME||'Super Star'};
@@ -1141,41 +1181,6 @@ const CKIT={
     how==='p'?CKIT.print(cv):CKIT.pdf(cv,`Certificate ${nm} - ${UNIT.pill.split(' · ').pop()}.pdf`.replace(/[\/:*?"<>|]/g,''))};
   $('#ckP',row).onclick=()=>ckGo('p');$('#ckD',row).onclick=()=>ckGo('d');
   const en=s.enter;s.enter=()=>{inp.value=NAME||'';inp.style.display=NAME?'none':'';if(en)en()}}}
-
-/* ---------- special slides ---------- */
-function title(s,node){
-  node.innerHTML=`<div class="sun"></div><i class="cloud e" style="top:40px">☁️</i><i class="cloud e" style="top:170px;animation-delay:-12s;font-size:90px">☁️</i>
-   <i class="bird e">🐦</i><i class="bird e" style="top:230px;animation-delay:-6s,-.4s;font-size:40px">🐦</i><i class="bus e">🚌</i>
-   <div class="school">${UNIT.icon}</div><h1>${UNIT.word.split('').map((c,i)=>`<span style="animation-delay:${i*.12}s">${c}</span>`).join('')}</h1>
-   <div class="tag">${UNIT.tag}</div>
-   <div class="namebox"><span>What is your name?</span><input id="nm" maxlength="12" placeholder="Write your name" autocomplete="off" spellcheck="false"></div>
-   <div id="nmNote"></div><button class="go" id="start">▶ Let's go!</button>`;
-  const inp=$('#nm',node),note=$('#nmNote',node);
-  inp.oninput=()=>{let v=inp.value.replace(/[^A-Za-z ]/g,'');if(v&&v[0]!==v[0].toUpperCase()){v=v[0].toUpperCase()+v.slice(1);note.textContent='✨ A name starts with an upper case letter!';sfx.ok()}inp.value=v;NAME=v.trim()};
-  $('#start',node).onclick=()=>{sfx.win();say((NAME?`Hello, ${NAME}! `:'Hello! ')+UNIT.hello);go(1)};
-}
-function map(s,node){
-  const first=p=>S.findIndex(x=>x.part===p);
-  node.innerHTML=`<h1>${UNIT.mapTitle}</h1><div class="body"><div class="map"><svg viewBox="0 0 1460 600"><path class="road" d="M40 520 C160 520 200 440 300 420 C460 390 520 250 700 250 C880 250 900 440 1080 430 C1240 420 1300 260 1400 180"/><path class="dash" d="M40 520 C160 520 200 440 300 420 C460 390 520 250 700 250 C880 250 900 440 1080 430 C1240 420 1300 260 1400 180"/></svg>
-    <div class="mbus"><span>🚌</span></div></div></div>`;
-  const m=$('.map',node);
-  [['a',300,390],['b',700,220],['c',1080,400],['f',1380,130,'🏆','Finish!','النهاية']].map(r=>r[0]==='f'?r:[...r,...UNIT.parts[r[0]]]).forEach(([p,x,y,e,t,ar])=>{
-    const b=el('button','stn',`<b>${e}</b><span>${t}</span><small>${ar}</small>`);b.style.left=x+'px';b.style.top=y+'px';b.style.setProperty('--k',p==='f'?'#2fb36b':`var(--${p})`);
-    b.onclick=()=>{sfx.win();go(p==='f'?S.length-1:first(p))};m.append(b)});
-  node.dataset.part='a';
-}
-let fxRun=0;
-function final(s,node){node.id='sF';
-  node.innerHTML=`<canvas id="fx" width="1600" height="900"></canvas><div class="body"><div class="cert"><div class="cup">🏆</div><h2>Certificate of a Super Star</h2><div class="nm" id="cnm"></div><p>finished <span style="color:var(--a)">${UNIT.pill}</span></p><p id="tot"></p><div class="ar" id="totAr"></div></div></div>`;
-  const cv=$('#fx',node),cx=cv.getContext('2d');let ps=[];
-  const loop=id=>{if(id!==fxRun)return;cx.fillStyle='rgba(17,26,48,.22)';cx.fillRect(0,0,1600,900);
-    if(Math.random()<.07){const x=rnd(150,1450),y=rnd(90,480),h=rnd(0,360);for(let k=0;k<46;k++){const a=rnd(0,6.28),v=rnd(1.5,7);ps.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,h})}tone(rnd(300,700),.25,'triangle',.03)}
-    ps=ps.filter(p=>p.l>0);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.l-=.013;cx.fillStyle=`hsla(${p.h},95%,65%,${p.l})`;cx.beginPath();cx.arc(p.x,p.y,4,0,7);cx.fill()});requestAnimationFrame(()=>loop(id))};
-  s.enter=()=>{$('#cnm').textContent=NAME||'Super Star';$('#tot').textContent=`⭐ ${stars} of ${TOTAL} stars`;
-    $('#totAr').textContent=stars>=TOTAL*.8?'ممتاز! عمل رائع في هذه الوحدة':stars>=TOTAL*.4?'جميل! لنعد إلى الأنشطة ونجمع نجومًا أكثر':'بداية جميلة! لنجرّب الأنشطة ونجمع النجوم';
-    sfx.win();say(`Well done${NAME?', '+NAME:''}! You are a super star!`);const id=++fxRun;loop(id)};
-  s.leave=()=>{fxRun++};
-}
 
 /* ---------- mount ---------- */
 document.title=UNIT.pill;$('.unit').textContent=UNIT.pill;if(UNIT.css)document.head.append(el('style','',UNIT.css));
