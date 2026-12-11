@@ -310,7 +310,7 @@ const plain=t=>String(t).replace(/<[^>]+>/g,' ').replace(/[^؀-ۿݐ-ݿ0-9 ،.؟!
 /* A recorded voice pack may be handed in as window.VA ({phrase: mp3 base64}); otherwise the device's Arabic voice speaks, when it has one. */
 /* the key keeps the short vowels: in a reading lesson بَ and بُ are different sounds, so they need different clips */
 const VK=t=>plain(t).replace(/[ـ ،.؟!]/g,'');
-let SAID=null;/* 2026-12-11: آخر ما طُلب نطقه، يلتقط جملة الخطوة الأولى التي تُرسم قبل فتح الشريحة */
+let SAID=null,HOLD=false;/* HOLD: ما يُنطق عند فتح الشريحة يُؤجَّل حتى تُقرأ جملة الفقاعة، فلا تقطعه (ملاحظة حمزة 2026-12-11) *//* 2026-12-11: آخر ما طُلب نطقه، يلتقط جملة الخطوة الأولى التي تُرسم قبل فتح الشريحة */
 /*CERTKIT*/
 /* 2026-12-11 بطلب حمزة: شهادة الإنجاز تُطبع أو تُحفظ ملف PDF، من نهاية الوحدة ومن صفحة وليّ الأمر.
    CK.draw يرسم الشهادة على لوحة A4 بالعرض، وCK.print يطبعها وحدها، وCK.pdf ينزّل ملف PDF مكتوبًا هنا بلا مكتبة. */
@@ -346,7 +346,7 @@ const CK={
 };
 /*/CERTKIT*/
 const TSHP={'@v':'M200 70L200 330','@h':'M70 200L330 200','@s':'M280 80L120 320','@u':'M90 150A110 110 0 0 0 310 150'};
-function speak(t,after){t=plain(t);if(t)SAID=t;if(!t||MUTE||!READY)return;try{const P=window.VA,c=P&&P[VK(t)];if(CLIP){CLIP.pause();CLIP=null}speechSynthesis.cancel();
+function speak(t,after){/* جملة فيها فراغ ___ لا تُقرأ تلقائيًّا عند الفتح ولا تُحفظ لتُقرأ بعد الفقاعة: تُسمع ناقصة */const blank=/_/.test(String(t));if(HOLD&&blank)return;t=plain(t);if(t&&!blank)SAID=t;if(!t||MUTE||!READY||HOLD)return;try{const P=window.VA,c=P&&P[VK(t)];if(CLIP){CLIP.pause();CLIP=null}speechSynthesis.cancel();
   if(c){CLIP=new Audio('data:audio/mpeg;base64,'+c);if(after)CLIP.onended=after;CLIP.play().catch(()=>{});return}
   if(!VOICE)return;const u=new SpeechSynthesisUtterance(t);u.lang=VOICE.lang;u.voice=VOICE;u.rate=.85;if(after)u.onend=after;speechSynthesis.speak(u)}catch(e){}}
 let stars=0;const won=new Set();
@@ -681,7 +681,7 @@ credits(s,body){body.innerHTML=`<div class="cred"><div class="cdev"><img src="${
    <div class="cnote">${s.note||''}</div><div class="ccopy">© ${AR(s.year||2026)} حمزة — Nizwadeveloper · حقوق العرض وبرمجته وقصصه وأناشيده ورسومه محفوظة.</div></div>`}
 };
 S.forEach((s,i)=>{const node=el('section','slide');node.id='s'+i;s.node=node;const p=PARTS[s.part];if(p){node.style.setProperty('--accent',p.col);node.style.setProperty('--bg1',`color-mix(in srgb,${p.col} 7%,#fff)`);node.style.setProperty('--bg2',`color-mix(in srgb,${p.col} 24%,#fff)`)}
-  slidesEl.append(node);if(s.type!=='title'){node.append(el('h1','',s.title||''));const body=el('div','body');body.style.zoom=s.zoom||ZOOM[s.type]||1;node.append(body);ENG[s.type](s,body,node);if(s.amb)amb(node,s.amb)}else ENG.title(s,null,node)});
+  slidesEl.append(node);if(s.type!=='title'){node.append(el('h1','',s.title||''));const body=el('div','body');body.style.zoom=s.zoom||ZOOM[s.type]||1;node.append(body);SAID=null;ENG[s.type](s,body,node);/* ما نطقته الشريحة وهي تُبنى يُقرأ بعد جملة الفقاعة عند فتحها */if(!s.say0&&SAID){s.say0=SAID;s.at0=()=>!s.fin}if(s.amb)amb(node,s.amb)}else ENG.title(s,null,node)});
 const TOTAL=S.reduce((t,s)=>t+(s.max||0),0);
 function markMap(){$$('.stn').forEach(b=>{const k=b.dataset.k;const sl=S.filter(x=>x.part===k);b.classList.toggle('dn',sl.every(x=>x.fin||!x.max))})}
 function go(n){n=Math.max(0,Math.min(S.length-1,n));cur=n;try{speechSynthesis.cancel()}catch(e){}if(CLIP){try{CLIP.pause()}catch(e){}CLIP=null}
@@ -691,10 +691,14 @@ function go(n){n=Math.max(0,Math.min(S.length-1,n));cur=n;try{speechSynthesis.ca
   $('#bub').textContent=s.ar||'';$('#bub').classList.remove('new');void $('#bub').offsetWidth;$('#bub').classList.add('new');
   $('#pfill').style.width=(n/(S.length-1)*100)+'%';$('#pnum').textContent=AR(n+1)+' / '+AR(S.length);$('#prev').disabled=n===0;$('#next').disabled=n===S.length-1;$('#next').classList.toggle('hint',!!s.fin||!s.max&&s.type!=='story'&&n<S.length-1&&n>0);
   $('#bar').style.display=$('#nav').style.display=n===0?'none':'';$('#pip').style.display=$('#bub').style.visibility=n===0?'none':'';if(n===0)$('#bub').style.display='none';else $('#bub').style.display='';
-  if(s.enter)s.enter();
+  /* ما تنطقه الشريحة عند فتحها (جملة القصة الأولى مثلًا) يُحفظ ولا يُنطق، ثم يُقرأ بعد جملة الفقاعة */
+  SAID=null;HOLD=true;try{if(s.enter)s.enter()}finally{HOLD=false}
+  /* في نسخة صوت ريحان لا يُقرأ تلقائيًّا ما ليس له مقطع، فلا يختلط صوت الجهاز بصوتها */
+  const voiced=t=>!window.VA||!!window.VA[VK(plain(t))];const said=SAID&&voiced(SAID)?SAID:null;
   /* أول سؤال في شريحة الخطوات يُرسم عند التحميل، فتُنطق جملته بعد جملة الشريحة */
-  const q0=n>0&&s.say0&&s.at0&&s.at0()&&s.say0!==plain(s.ar||'')?()=>{if(cur===n&&s.at0())speak(s.say0)}:null;
-  if(s.ar&&n>0)speak(s.ar,q0);else if(q0)q0()}
+  const q0=n>0&&s.say0&&voiced(s.say0)&&s.at0&&s.at0()&&s.say0!==plain(s.ar||'')?()=>{if(cur===n&&s.at0())speak(s.say0)}:null;
+  const q=n>0&&said&&said!==plain(s.ar||'')&&said!==s.say0?()=>{if(cur===n)speak(said,q0)}:q0;
+  if(s.ar&&n>0)speak(s.ar,q);else if(q)q()}
 $('#next').onclick=()=>{sfx.tap();go(cur+1)};$('#prev').onclick=()=>{sfx.tap();go(cur-1)};
 $('#mapB').onclick=()=>{sfx.tap();go(1)};$('#pip').onclick=()=>speak(S[cur].ar||'');
 $('#infoB').onclick=()=>{const k=S.findIndex(x=>x.type==='credits');if(k>=0){sfx.tap();go(k)}};

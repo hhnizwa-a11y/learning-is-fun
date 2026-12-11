@@ -352,7 +352,7 @@ const CK={
 /*/CERTKIT*/
 /* HOLD: ما يُنطق عند فتح الشريحة يُؤجَّل حتى تُقرأ جملة الفقاعة، فلا تقطعه (ملاحظة حمزة 2026-12-11) */
 let SAID=null,HOLD=false;
-function speak(t,after){t=plain(t);if(t)SAID=t;if(!t||MUTE||!READY||HOLD)return;try{const P=window.VA,c=P&&P[VK(t)];if(CLIP){CLIP.pause();CLIP=null}speechSynthesis.cancel();
+function speak(t,after){/* جملة فيها فراغ ___ لا تُقرأ تلقائيًّا عند الفتح ولا تُحفظ لتُقرأ بعد الفقاعة: تُسمع ناقصة */const blank=/_/.test(String(t));if(HOLD&&blank)return;t=plain(t);if(t&&!blank)SAID=t;if(!t||MUTE||!READY||HOLD)return;try{const P=window.VA,c=P&&P[VK(t)];if(CLIP){CLIP.pause();CLIP=null}speechSynthesis.cancel();
   if(c){CLIP=new Audio('data:audio/mpeg;base64,'+c);if(after)CLIP.onended=after;CLIP.play().catch(()=>{});return}
   if(!VOICE)return;const u=new SpeechSynthesisUtterance(t);u.lang=VOICE.lang;u.voice=VOICE;u.rate=.85;if(after)u.onend=after;speechSynthesis.speak(u)}catch(e){}}
 let stars=0;const won=new Set();

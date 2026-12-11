@@ -329,7 +329,7 @@ const CK={
 /*/CERTKIT*/
 /* HOLD: ما يُنطق عند فتح الشريحة يُؤجَّل حتى تُقرأ جملة الفقاعة، فلا تقطعه (ملاحظة حمزة 2026-12-11) */
 let SAID=null,HOLD=false;
-function speak(t,after){t=plain(t);if(t)SAID=t;if(!t||MUTE||!READY||HOLD)return;try{const P=window.VA,c=P&&P[VK(t)];if(CLIP){CLIP.pause();CLIP=null}speechSynthesis.cancel();
+function speak(t,after){/* جملة فيها فراغ ___ لا تُقرأ تلقائيًّا عند الفتح ولا تُحفظ لتُقرأ بعد الفقاعة: تُسمع ناقصة */const blank=/_/.test(String(t));if(HOLD&&blank)return;t=plain(t);if(t&&!blank)SAID=t;if(!t||MUTE||!READY||HOLD)return;try{const P=window.VA,c=P&&P[VK(t)];if(CLIP){CLIP.pause();CLIP=null}speechSynthesis.cancel();
   if(c){CLIP=new Audio('data:audio/mpeg;base64,'+c);if(after)CLIP.onended=after;CLIP.play().catch(()=>{});return}
   if(!VOICE)return;const u=new SpeechSynthesisUtterance(t);u.lang=VOICE.lang;u.voice=VOICE;u.rate=.85;if(after)u.onend=after;speechSynthesis.speak(u)}catch(e){}}
 let stars=0;const won=new Set();
@@ -822,7 +822,7 @@ hop(s,body){steps(s,body,s.qs.length,(i,next,box)=>{const q=s.qs[i];box.append(e
     if(cur===to){ln.dataset.lock=1;const eq=el('div','eq');box.append(eq);if(q.to!=null){const [list,ri]=choices(near(h,1,20));box.insertBefore(el('div','pr',q.askp||'كم قفزة قفزنا؟'),eq);const r=options(box,list,ri,()=>{eq.innerHTML=q.full||'';speak(q.full||'');next()});box.append(eq);s.hint=()=>r}else{good();eq.innerHTML=q.full||'';speak(q.full||'');next()}}};ln.append(b)}
   box.append(ln);if(q.full)s.gapMs=1800;s.hint=()=>bs[cur+dir]})},
 /* paying a price exactly with 1, 5 and 10 rial notes */
-pay(s,body){steps(s,body,s.qs.length,(i,next,box)=>{const q=s.qs[i];const NS=q.notes||[10,5,1];box.append(el('div','pr',q.p||`ثمن ${q.name} ${AR(q.price)} ${q.price<=10?'ريالات':'ريالًا'}. لنلمس الأوراق النقدية لندفع الثمن تمامًا`));speak(q.p||`ثمن ${q.name} ${word(q.price)} ريالا`);
+pay(s,body){steps(s,body,s.qs.length,(i,next,box)=>{const q=s.qs[i];const NS=q.notes||[10,5,1];box.append(el('div','pr',q.p||`ثمن ${q.name} ${AR(q.price)} ${q.price<=10?'ريالات':'ريالًا'}. لنلمس الأوراق النقدية لندفع الثمن تمامًا`));speak(q.p||`ثمن ${q.name} ${q.price===1?'ريال واحد':q.price===2?'ريالان':word(q.price)+(q.price<=10?' ريالات':' ريالًا')}`);
   let tot=0;const till=el('div','till'),cnt=el('span','cnt',AR(0));const draw=()=>{cnt.textContent=AR(tot)};
   const nb=NS.map(v=>{const b=el('button','',NOTE(v,150));b.onclick=()=>{if(till.dataset.lock)return;tot+=v;till.insertAdjacentHTML('beforeend',NOTE(v,110));sfx.pop();draw()};return b});
   const clr=el('button','okb alt','مسح 🧽'),ok=el('button','okb','✔');clr.onclick=()=>{tot=0;till.innerHTML='';sfx.tap();draw()};
@@ -892,7 +892,7 @@ function go(n){n=Math.max(0,Math.min(S.length-1,n));cur=n;try{speechSynthesis.ca
   const q0=n>0&&s.say0&&voiced(s.say0)&&s.at0&&s.at0()&&s.say0!==plain(s.ar||'')?()=>{if(cur===n&&s.at0())speak(s.say0)}:null;
   const q=n>0&&said&&said!==plain(s.ar||'')&&said!==s.say0?()=>{if(cur===n)speak(said,q0)}:q0;
   /* لا شيء آخر يُقال: يُقرأ سؤال الوسط الظاهر (.pr) بعد جملة الفقاعة */
-  const pr=!q&&n>0?[...s.node.querySelectorAll('.pr')].map(x=>plain(x.innerText||'')).find(t=>t&&t!==plain(s.ar||'')):null;const prv=pr&&voiced(pr)?pr:null;
+  const pr=!q&&n>0&&s.type!=='check'?[...s.node.querySelectorAll('.pr')].map(x=>plain(x.innerText||'')).find(t=>t&&t!==plain(s.ar||'')):null;const prv=pr&&voiced(pr)?pr:null;
   if(prv&&!s.fin){if(s.ar)speak(s.ar,()=>{if(cur===n)speak(prv)});else speak(prv);return}
   if(s.ar&&n>0)speak(s.ar,q);else if(q)q()}
 $('#next').onclick=()=>{sfx.tap();go(cur+1)};$('#prev').onclick=()=>{sfx.tap();go(cur-1)};
