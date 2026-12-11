@@ -458,6 +458,12 @@ h1 em{font-style:normal;color:var(--accent)}
 
 /* a question line above its answer inside a quiz prompt (the prompt is a wrapping flex box, so <br> would not break it) */
 .prompt .ql{flex-basis:100%}.prompt>.numrow{flex-basis:100%}
+/* the certificate's buttons: print, save as PDF (2026-12-11; gov-ext.js) */
+.cert .ckb{display:flex;gap:18px;justify-content:center;align-items:center;margin:6px 0 4px}
+.cert .ckbt{font-size:28px;font-weight:800;background:#2fb36b;color:#fff;border-radius:99px;padding:4px 28px;box-shadow:0 6px 0 #1d8a4f}
+.cert .ckbt:active{transform:translateY(4px);box-shadow:0 2px 0 #1d8a4f}
+.cert .ckbt.alt{background:#fff;color:var(--ink);border:4px solid var(--ink);box-shadow:0 6px 0 var(--ink)}
+.cert .cknm{width:300px;font:inherit;font-size:28px;font-weight:800;text-align:center;border:4px solid var(--ink);border-radius:20px;padding:2px 12px}
 </style>
 </head>
 <body>
@@ -563,7 +569,7 @@ const POPT=(list,bg,idle)=>({scene:POPS(list.map(([,e],k)=>[k,e]),bg,idle),state
 const GN=new Set(["abeer","abir","aesha","afra","afraa","aisha","aishah","amal","asma","asmaa","ayesha","ayisha","aysha","badria","badriya","badriyah","badriyya","batool","batoul","batul","boshra","bothaina","bushra","bushraa","buthaina","buthainah","buthayna","buthaynah","fatema","fatima","fatimah","fatma","fatmah","ghaleya","ghalia","ghaliya","ghaliyah","haajar","hajar","hajer","hana","hanaan","hanan","haneen","hanin","hanine","hend","hind","hoda","houda","huda","jood","joud","jud","jude","khadeeja","khadeejah","khadija","khadijah","lama","lamaa","layan","layyan","lina","lojain","lujain","lujayn","lujein","lulu","maha","malaak","malak","manaar","manar","mariam","mariyam","marwa","marwah","maryam","maryem","mayar","mayyar","meryem","mona","mouna","muna","nada","nadaa","nasra","nasrah","noor","nour","nur","rahma","rahmah","raihan","raihana","raiya","rawan","raya","rayhaan","rayhan","rayhana","rayya","reehan","reem","reim","rim","roqaya","rukaya","ruqaiya","ruqaya","ruqayah","ruqayya","rwan","safa","safaa","salma","salmaa","sana","sanaa","sara","shadha","shahad","shahd","shaima","shaimaa","shamsa","shamsah","shatha","shayma","shaymaa","shaza","shima","somaya","sumaiya","sumaya","sumayah","sumayya","thoraya","thuraiya","thuraya","thurayya","turaya","wafa","wafaa","yosra","yousra","yusra","zahra","zahraa","zahrah","zainab","zaynab","zeinab","zinab"]),BN=new Set(["abdalla","abdallah","abdulah","abdulla","abdullah","adam","adem","ahmad","ahmd","ahmed","alee","ali","aly","amar","ammar","anas","azan","azzaan","azzan","badar","bader","badr","belal","bilal","ebrahim","eisa","esa","essa","fahad","fahd","fahed","faisal","faysal","faysel","fesal","gais","haitam","haitham","haithem","hamad","hammood","hammoud","hamood","hamoud","hamud","hamza","hamzah","hamzeh","hasan","hashem","hashim","hassan","haytham","helal","hilal","hosain","husain","husein","hussain","hussein","hussien","ibraheem","ibrahem","ibrahim","isa","issa","jaber","jabir","kais","khaled","khaleed","khalid","khalled","maajid","mahmood","mahmoud","mahmud","majed","majid","mazen","mazin","mhmd","mohamad","mohamed","mohammad","mohammd","mohammed","mohanad","mohannad","mohmmed","mohsen","mohsin","monther","monzer","moosa","mosa","mostafa","mousa","muhammad","muhammed","muhanad","muhannad","muhsin","mundher","mundhir","munther","munthir","munzir","musa","mustafa","mustafah","mustapha","naseer","naser","nasir","nasser","nassir","omar","omer","qais","qays","qeis","raashid","raian","rashed","rashid","rayan","rayyan","saaed","saalim","saed","saeed","saeid","said","saied","saif","saiph","salem","salim","sami","sayf","seif","soliman","sulaiman","sulaman","sulayman","suleiman","suliman","sultaan","sultan","talal","tareeq","tarek","tareq","tarik","tariq","tom","umar","waled","waleed","walid","yacoub","yahia","yahya","yahyaa","yakoob","yakub","yaqob","yaqoob","yaqoub","yaqub","yehya","yosef","yousef","yousif","yousof","youssef","yousuf","yusef","yusuf","zaied","zayed","zayid","zeyad","ziad","ziyaad","ziyad"]);
 const girl=n=>{const k=String(n).toLowerCase().replace(/[^a-z]/g,'');return GN.has(k)||(!BN.has(k)&&/(a|ah|at)$/.test(k))};
 const KID=n=>girl(n)?'🙋‍♀️':'🙋‍♂️';
-const OTHERS=n=>(girl(n)?['Sami','Ali','Omar']:['Lulu','Hana','Sara']).filter(x=>x.toLowerCase()!==String(n).toLowerCase()).slice(0,2);
+const OTHERS=n=>(girl(n)?['Sami','Majid','Omar']:['Lulu','Hana','Sara']).filter(x=>x.toLowerCase()!==String(n).toLowerCase()).slice(0,2);
 
 /* Government curriculum · Grade 1 · Team Together Oman 1A · Welcome + Unit 1 "Family and friends".
    Built with english-g1-gov/build_gov.py. ref:[Class Book, Activity Book, Sounds and Spelling] (printed page numbers).
@@ -612,7 +618,7 @@ const S=[
  {part:'a',type:'quiz',title:'Boy, girl or <em>cat</em>?',ar:'لننظر إلى الصورة ونختر الكلمة الصحيحة',amb:['👦','👧','🐱'],ref:['p. 13','p. 11',''],qs:[
    mk(row(E('👦','wave',150))+`I'm a ${gap}.`,'boy',['girl','cat'],"I'm a boy."),mk(row(E('👧','wave',150))+`I'm a ${gap}.`,'girl',['boy','cat'],"I'm a girl."),
    mk(row(E('🐱','peek',150))+`I'm a ${gap}.`,'cat',['girl','boy'],"I'm a cat."),mk(row(E('👦','bob',130)+E('🤝','pulse',100)+E('👧','bob',130))+`Lulu is my ${gap}.`,'friend',['cat','boy'],'Lulu is my friend.'),
-   mk(row(E(FAM.sister,'bob',150))+`Hana is a ${gap}.`,'girl',['boy','cat'],'Hana is a girl.'),mk(row(E(FAM.brother,'bob',150))+`Ali is a ${gap}.`,'boy',['girl','cat'],'Ali is a boy.')]},
+   mk(row(E(FAM.sister,'bob',150))+`Hana is a ${gap}.`,'girl',['boy','cat'],'Hana is a girl.'),mk(row(E(FAM.brother,'bob',150))+`Majid is a ${gap}.`,'boy',['girl','cat'],'Majid is a boy.')]},
  {part:'a',type:'quiz',title:"What's your <em>name</em>?",ar:"نسأل What's your name? ونجيب My name's… أو I'm…",amb:['💬','👋'],ref:['p. 12–13','p. 11',''],
   tip:"<b>What's</b> = What is<br><b>name's</b> = name is<br><b>I'm</b> = I am",
   qs:()=>{const N=who(),W=OTHERS(N);return[
@@ -642,13 +648,13 @@ const S=[
    [E(FAM.mum,'bob',190)+E('❤️','pulse',100),'This is my mum.'],
    [E(FAM.dad,'bob',190)+E('🍢','swing',110),'This is my dad. Yum, yum!'],
    [E(FAM.sister,'dance',170)+E('🎈','swing',110),'This is my sister, Hana.'],
-   [E(FAM.brother,'bob',170)+E('⚽','spin',100),'This is my brother, Ali.'],
+   [E(FAM.brother,'bob',170)+E('⚽','spin',100),'This is my brother, Majid.'],
    [E('👧','walk',160)+E('🍽️','bob',110)+E(FAM.mum,'bob',170),'Lulu helps Mum. Be helpful!'],
    [E('🐱','peek',160)+E('🍗','swing',100),'Oh no! Biscuit has the chicken!'],
    [E('👨‍👩‍👧‍👦','bob',190)+E('👧','dance',150)+E('❤️','pulse',110),'I love my family and my friends!']]},
  {part:'b',type:'balloons',title:'Listen. Look and <em>point</em>',ar:'لنستمع إلى جملة من القصة ثم نفرقع الصورة المناسبة',amb:['🎵','🧺'],ref:['p. 14','p. 12',''],qs:[
    {say:'This is my mum.',o:[FAM.mum,FAM.dad,'🐱',FAM.sister],a:0},{say:'Oh no! Biscuit has the chicken!',o:['🧺','🐱','👧','🌳'],a:1},
-   {say:'This is my brother, Ali.',o:[FAM.sister,'🐱',FAM.brother,FAM.mum],a:2},{say:'Lulu helps Mum.',o:['🎈','⚽','🐟','🍽️'],a:3},
+   {say:'This is my brother, Majid.',o:[FAM.sister,'🐱',FAM.brother,FAM.mum],a:2},{say:'Lulu helps Mum.',o:['🎈','⚽','🐟','🍽️'],a:3},
    {say:'This is my sister, Hana.',o:[FAM.sister,FAM.brother,FAM.dad,'🐱'],a:0},{say:'This is my dad. Yum, yum!',o:[FAM.mum,FAM.dad,'👧','🐱'],a:1}]},
  {part:'b',type:'quiz',title:'Values: <em>Be helpful</em>',ar:'هل هذا الفعل فيه مساعدة؟ لنختر 👍 أو 👎',amb:['🤝','💛'],ref:['p. 14','p. 12',''],
   tip:'<b>Be helpful!</b><br>Help your family<br>and your friends.',qs:()=>shuffle([
@@ -725,7 +731,7 @@ const S=[
    mk(row(E(FAM.sister,'bob',96)),'Hana is a girl.',['hana is a girl.','Hana is a girl'],'Hana is a girl.')]},
  {part:'c',type:'ink',title:'Draw your <em>family</em>',ar:'لنرسم العائلة بالألوان، ثم نضغط Done',amb:['🎨','❤️'],ref:['p. 17','',''],items:[{free:1,cap:'This is my family.'}]},
  {part:'c',type:'tick',title:'Get ready for… <em>Starters</em>',ar:'لنستمع جيدًا ثم نضع علامة ✔ على الصورة الصحيحة A أو B أو C',amb:['🎯','🎧'],ref:['p. 18–19','p. 15',''],qs:[
-   {say:"Who's this? This is my brother, Ali.",o:[FAM.sister,FAM.brother,FAM.mum],a:1},{say:'Look! This is my mum.',o:[FAM.mum,FAM.dad,'👦'],a:0},
+   {say:"Who's this? This is my brother, Majid.",o:[FAM.sister,FAM.brother,FAM.mum],a:1},{say:'Look! This is my mum.',o:[FAM.mum,FAM.dad,'👦'],a:0},
    {say:"Who's this? It's my friend Lulu. She's a girl.",o:['👦','🐱','👧'],a:2},{say:'This is my dad.',o:[FAM.brother,'👴🏽',FAM.dad],a:2},
    {say:"My name's Sami. I'm a boy.",o:['👦','👧',FAM.dad],a:0},{say:"Who's this? This is my sister.",o:[FAM.mum,FAM.sister,FAM.brother],a:1}]},
  {part:'c',type:'check',title:'How did I <em>do</em>?',ar:'لنلوّن في كل سطر الوجه الذي يعبّر عنّا',amb:['😊','⭐'],ref:['','p. 14',''],
@@ -1028,6 +1034,57 @@ credits(s,body){body.innerHTML=`<div class="cred">
    <div class="cnote">${s.note||''}</div>
    <div class="ccopy">© ${s.year||2026} حمزة — Nizwadeveloper · حقوق العرض وبرمجته وقصصه وأناشيده ورسومه المتحركة محفوظة.</div></div>`;s.max=0}
 });
+
+/*CERTKIT*/
+/* 2026-12-11, Hamza's request: the unit certificate is printed, or saved as a PDF file, from the end of the unit and from
+   the parent's page (english-gN-gov-app/tools/port.mjs copies this block from here). Adapted from the certificate kit of
+   arabic-g1-gov/engine/engine.html, in the language of this deck's certificate (English, left to right); a line written in
+   Arabic letters (a name typed in Arabic on the parent's page, the Arabic praise) is drawn right to left.
+   CKIT.draw draws the certificate on an A4 landscape canvas, CKIT.print prints it alone, CKIT.pdf downloads a PDF written here
+   by hand (one JPEG page, PDF 1.4, no library). */
+/* named CKIT, not CK as in the Arabic engine: unit 8 of grade 1 has a CK of its own (the clock face) */
+const CKIT={
+  F:(w,s)=>`${w} ${s}px "Baloo 2","Baloo Bhaijaan 2","Segoe UI","Segoe UI Emoji",Tahoma,sans-serif`,
+  date:()=>{try{return new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}},
+  async draw(o){try{await document.fonts.load(CKIT.F(800,60));await document.fonts.load(CKIT.F(700,40))}catch(e){}
+    const W=1600,H=1131,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+    x.fillStyle='#fffdf5';x.fillRect(0,0,W,H);x.strokeStyle='#f2b632';x.lineWidth=20;x.strokeRect(44,44,W-88,H-88);x.lineWidth=5;x.strokeRect(84,84,W-168,H-168);
+    x.textAlign='center';x.textBaseline='alphabetic';
+    const T=(t,y,w,s,col)=>{t=String(t);x.direction=/[\u0600-\u06FF]/.test(t)?'rtl':'ltr';x.font=CKIT.F(w,s);x.fillStyle=col;let z=s;while(x.measureText(t).width>W-260&&z>20){z-=2;x.font=CKIT.F(w,z)}x.fillText(t,W/2,y)};
+    T('🏆',240,800,120,'#23314f');
+    T('Certificate of a Super Star',360,800,84,'#23314f');
+    T(o.name,520,800,120,'#e5484d');
+    T(o.line,640,700,56,'#23314f');
+    if(o.stars)T(o.stars,770,800,64,'#d98200');
+    if(o.msg)T(o.msg,870,700,46,'#2f8f5b');
+    T([o.foot,CKIT.date()].filter(Boolean).join('  ·  '),H-140,700,34,'#5b6684');
+    return c},
+  print(c){let d=document.getElementById('ckPrint');if(!d){d=document.createElement('div');d.id='ckPrint';document.body.append(d);const st=document.createElement('style');
+      st.textContent='#ckPrint{display:none}@media print{@page{size:A4 landscape;margin:0}html,body{height:auto!important;overflow:visible!important;background:#fff!important}body>*:not(#ckPrint){display:none!important}#ckPrint{display:block!important}#ckPrint img{width:100%;height:auto;display:block}}';document.head.append(st)}
+    d.innerHTML=`<img alt="" src="${c.toDataURL('image/png')}">`;const im=d.firstChild;const go=()=>setTimeout(()=>window.print(),120);im.complete?go():(im.onload=go)},
+  pdf(c,file){const b=atob(c.toDataURL('image/jpeg',.92).split(',')[1]),img=new Uint8Array(b.length);for(let i=0;i<b.length;i++)img[i]=b.charCodeAt(i);
+    const W=842,H=595,en=new TextEncoder(),parts=[],off=[];let len=0;const push=v=>{if(typeof v==='string')v=en.encode(v);parts.push(v);len+=v.length};
+    const obj=(n,f)=>{off[n]=len;push(`${n} 0 obj\n`);f();push('\nendobj\n')};push('%PDF-1.4\n');
+    obj(1,()=>push('<</Type/Catalog/Pages 2 0 R>>'));obj(2,()=>push('<</Type/Pages/Kids[3 0 R]/Count 1>>'));
+    obj(3,()=>push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>`));
+    obj(4,()=>{push(`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${img.length}>>\nstream\n`);push(img);push('\nendstream')});
+    const cs=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;obj(5,()=>push(`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`));
+    const xr=len;push('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(n=>String(off[n]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);
+    const blob=new Blob(parts,{type:'application/pdf'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;document.body.append(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);return blob}
+};
+/*/CERTKIT*/
+/* the two buttons under the end-of-unit certificate (the shared engine's final() is wrapped here, it is not changed).
+   The name comes from the title slide; a child who skipped it writes it in the box that shows under the certificate. */
+{const govFinal=final;final=function(s,node){govFinal(s,node);const c=$('.cert',node);if(!c)return;
+  const row=el('div','ckb','<input class="cknm" maxlength="12" placeholder="Write your name" autocomplete="off" spellcheck="false"><button class="ckbt" id="ckP">🖨️ Print</button><button class="ckbt alt" id="ckD">📄 Save PDF</button>');c.append(row);
+  const inp=$('.cknm',row);
+  inp.oninput=()=>{let v=inp.value.replace(/[^A-Za-z ]/g,'');if(v)v=v[0].toUpperCase()+v.slice(1);inp.value=v;NAME=v.trim();$('#cnm').textContent=NAME||'Super Star'};
+  const ckGo=async how=>{const nm=(NAME||'').trim();if(!nm){inp.style.display='';inp.focus();try{bad()}catch(e){}return}sfx.tap();
+    const cv=await CKIT.draw({name:nm,line:'finished '+UNIT.pill,stars:$('#tot').textContent,msg:$('#totAr').textContent,foot:String(UNIT.tag||'').split(' · ').pop()});
+    how==='p'?CKIT.print(cv):CKIT.pdf(cv,`Certificate ${nm} - ${UNIT.pill.split(' · ').pop()}.pdf`.replace(/[\/:*?"<>|]/g,''))};
+  $('#ckP',row).onclick=()=>ckGo('p');$('#ckD',row).onclick=()=>ckGo('d');
+  const en=s.enter;s.enter=()=>{inp.value=NAME||'';inp.style.display=NAME?'none':'';if(en)en()}}}
 
 /* ---------- special slides ---------- */
 function title(s,node){
