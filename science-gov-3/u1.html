@@ -361,7 +361,7 @@ R.map=(s,b)=>{ask(b,'هذه دروس الوحدة. لنختر درسًا، أو 
  b.appendChild(t)};
 /* G3: the list beside a large picture of the lesson, so the slide is filled (Hamza: «راجع حجم البطاقات ليملأ الصفحة») */
 const GFILL=(s,b,l)=>{const p=UNIT.parts[s.part],k=s.pic||(p&&p[2]);const w=el('div','gfill');w.appendChild(l);if(k)w.appendChild(el('div','gpic',pic(k)));b.appendChild(w)};
-R.goals=(s,b)=>{ask(b,s.p||'في هذا الدرس سنتعلّم أن نقول:');const l=el('div','list');s.items.forEach(t=>l.appendChild(el('div','li',`<span class="ic">🎯</span><span>${t}</span>`)));if(s.codes)l.appendChild(el('div','codes',s.codes));GFILL(s,b,l)};
+/* 2026-12-12 بطلب حمزة: الأهداف تُقرأ كلها بعد جملة العنوان، وكل هدف يُعاد بالضغط عليه */R.goals=(s,b)=>{ask(b,s.p||'في هذا الدرس سنتعلّم أن نقول:');b._seq=s.items.slice();const l=el('div','list');s.items.forEach(t=>{const li=el('button','li',`<span class="ic">🎯</span><span>${t}</span>`);li.onclick=()=>say(t);l.appendChild(li)});if(s.codes)l.appendChild(el('div','codes',s.codes));GFILL(s,b,l)};
 R.learned=(s,b)=>{ask(b,'لنقرأ معًا ما تعلّمناه في هذا الدرس.');const l=el('div','list');s.items.forEach(t=>{const li=el('button','li',`<span class="ic">🌀</span><span>${t}</span>`);li.onclick=()=>say(t);l.appendChild(li)});GFILL(s,b,l)};
 R.words=(s,b)=>{ask(b,s.p||'مفردات للتعلّم. لنضغط كل بطاقة لنقرأ الكلمة.');const g=el('div','grid');let n=0;
  s.items.forEach(w=>{const t=el('button','tile word',`<div class="timg">${pic(w[1])}</div><div class="wtxt">${w[0]}</div><span class="q">❓</span>`);t._ok=true;
@@ -499,7 +499,7 @@ function go(n){n=Math.max(0,Math.min(S.length-1,n));cur=n;const s=S[n];try{speec
  $('#refs').innerHTML=s.ref?(s.ref[0]?`<span class="rf sb">📘 كتاب التلميذ ص ${AR(s.ref[0])}</span>`:'')+(s.ref[1]?`<span class="rf ab">📗 كتاب النشاط ص ${AR(s.ref[1])}</span>`:''):'';$('#app').dataset.part=s.part||'a';
  $('#app').classList.toggle('on-title',s.type==='title');{const u=$('#bub'),t=s.type==='title'?'لنكتب الاسم، ثم نضغط الزر البرتقالي.':s.type==='map'?'لنختر المحطة التي نزورها، أو نتبع السهم.':(s.tip||TIPS[s.type]||'');u.classList.remove('new');u.textContent=t;void u.offsetWidth;if(t)u.classList.add('new')}
  $('#bprev').disabled=n===0;$('#bnext').disabled=n===S.length-1;$('#pos').textContent=AR(n+1)+' / '+AR(S.length);hint();$('#trk').style.width=(100*(n+1)/S.length)+'%';head();
- fit();const a=$('.ask span',b),nx=s._then;s._then=null;s._seen=0;if(a)say(a.textContent,nx?()=>say(nx):null);else if(nx)say(nx)}
+ fit();const a=$('.ask span',b),nx=s._then,sq=b._seq;s._then=null;s._seen=0;if(a&&sq){let i=0;const nq=()=>{if(i<sq.length&&cur===n)say(sq[i++],nq)};say(a.textContent,nq)}else if(a)say(a.textContent,nx?()=>say(nx):null);else if(nx)say(nx)}
 const TIPS={goals:'لنقرأ أهداف الدرس معًا.',learned:'لنضغط كل جملة لنسمعها.',words:'لنضغط كل بطاقة لنسمع الكلمة.',talk:'لننظر إلى الصورة ونتحدّث عنها.',explore:'لنضغط الصور ونكتشف.',lab:'لنجرّب ونلاحظ ماذا يحدث.',sort:'لنضع كل بطاقة في مكانها الصحيح.',pick:'لنختر الصور الصحيحة.',match:'لنصل كل بطاقة بما يناسبها.',order:'لنرتّب البطاقات بالترتيب الصحيح.',predict:'لنتوقّع أولًا، ثم نتحقّق.',build:'لنختر ما يكمل الصورة.',plate:'لنملأ الطبق بالطعام المناسب.',label:'لنضع كل اسم في مكانه.',quiz:'لنقرأ السؤال ونختر الإجابة.',check:'لنتذكّر ما نستطيعه الآن.',final:'أحسنّا! هذه شهادتنا.',credits:'الحقوق ومصادر الصور.'};
 let FITQ=0;
 function fit(){FITQ=0;const st=$('#stage'),n=S[cur]&&S[cur].node;if(!n||S[cur].type==='credits')return;let k=1,f=1;n.style.setProperty('--k',1);n.style.fontSize='';
