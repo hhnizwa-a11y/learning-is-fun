@@ -63,7 +63,7 @@ h1 em{font-style:normal;color:var(--accent)}
 .a-none{}
 .no{animation:shake .35s}
 /* progress dots, prompt, options */
-.prog{display:flex;gap:8px;direction:rtl}.prog i{width:16px;height:16px;border-radius:50%;background:#d6dbe8}.prog i.d{background:var(--ok)}.prog i.c{background:var(--accent);transform:scale(1.3)}
+.prog{display:flex;gap:8px;direction:rtl}.prog i{width:16px;height:16px;border-radius:50%;background:#d6dbe8}.prog i.d{background:var(--ok)}.prog i.c{background:var(--accent);transform:scale(1.3)}.prog.pick i{width:22px;height:22px}.prog i.go{cursor:pointer;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ok)}.prog i.go:hover{transform:scale(1.25)}
 .pr{font-size:38px;font-weight:800;line-height:1.6;text-align:center;max-width:1380px}
 .pr b{color:var(--accent)}
 .pic{display:flex;align-items:center;justify-content:center;gap:26px;min-height:120px;flex-wrap:wrap;max-width:1400px}
@@ -874,11 +874,11 @@ const ZOOM={build:1,shade:1.05,array:1,gridgo:1,quiz:1.2,cards:1.12,tapcount:1.0
 const slidesEl=$('#slides');
 function amb(node,chars){const a=el('div','amb');for(let k=0;k<9;k++){const i=el('i','',chars[k%chars.length]);i.style.cssText=`left:${6+k*11}%;font-size:${40+((k*37)%50)}px;animation-duration:${14+((k*7)%12)}s;animation-delay:${-k*2.3}s`;a.append(i)}node.prepend(a)}
 function finish(s){if(s.fin)return;s.fin=true;const n=s.node;n.classList.add('done');if(s.max){n.append(el('div','doneB',s.doneMsg||'أحسنتم! 🌟'));sfx.win()}$('#next').classList.add('hint');markMap()}
-function dots(body,n){const p=el('div','prog');for(let k=0;k<n;k++)p.append(el('i'));body.append(p);return i=>{[...p.children].forEach((d,k)=>{d.className=k<i?'d':k===i?'c':''})}}
+/* 2026-12-12 بطلب حمزة: نقاط الأجزاء أزرار؛ الضغط على جزء محلول يعيد عرضه (pick) */function dots(body,n,pick){const p=el('div','prog');let top=0,cur=0;for(let k=0;k<n;k++){const d=el('i');d.title='الجزء '+AR(k+1);if(pick)d.onclick=e=>{e.stopPropagation();if(k<=top&&k<n&&k!==cur)pick(k)};p.append(d)}if(pick)p.classList.add('pick');body.append(p);return i=>{cur=i;if(i>top)top=i;[...p.children].forEach((d,k)=>{d.className=k===i?'c':k<top?'d':'';d.classList.toggle('go',!!pick&&k<=top&&k!==i)})}}
 /* runs n steps one after the other; draw(i,next) builds step i and calls next() when it is solved */
-function steps(s,body,n,draw,starEach=true){const set=dots(body,n);const box=el('div','body');box.style.flex='1';box.style.width='100%';body.append(box);let i=0,held=false;
+function steps(s,body,n,draw,starEach=true){let T=0;const set=dots(body,n,k=>{clearTimeout(T);i=k;held=false;set(k);box.innerHTML='';s.hint=null;draw(k,next,box)});const box=el('div','body');box.style.flex='1';box.style.width='100%';body.append(box);let i=0,held=false;
   /* held: step i is solved and the next one is not drawn yet, so a second tap on ✔ (trace, measure, setclock) is ignored */
-  const next=()=>{if(held)return;held=true;if(starEach)star(s.i+':'+i);i++;if(i<n){set(i);setTimeout(()=>{box.innerHTML='';s.hint=null;held=false;draw(i,next,box)},s.gapMs||900)}else{set(n);finish(s)}};
+  const next=()=>{if(held)return;held=true;if(starEach)star(s.i+':'+i);i++;if(i<n){set(i);T=setTimeout(()=>{box.innerHTML='';s.hint=null;held=false;draw(i,next,box)},s.gapMs||900)}else{set(n);finish(s)}};
   set(0);SAID=null;draw(0,next,box);s.say0=SAID;s.at0=()=>i===0&&!held;if(starEach)s.max=n}
 function options(box,list,rightIdx,onRight,cls){const w=el('div','opts');const bs=list.map((h,k)=>{const b=el('button','opt'+(typeof h==='number'?'':' '+(cls||'txt')),typeof h==='number'?AR(h):h);b.onclick=()=>{if(w.dataset.lock)return;if(k===rightIdx){w.dataset.lock=1;b.classList.add('ok');good();onRight(b)}else{b.classList.add('bad');bad(b)}};w.append(b);return b});box.append(w);return bs[rightIdx]}
 /* numbers are shown in rising order, other choices are mixed */

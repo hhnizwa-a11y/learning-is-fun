@@ -155,7 +155,7 @@ h1 em{font-style:normal;color:var(--accent)}
 .opt.no{background:#ffe1e2;border-color:var(--no);box-shadow:0 8px 0 var(--no);animation:shake .35s}
 .prog{display:flex;gap:8px}
 .prog i{width:46px;height:12px;border-radius:9px;background:#fff;border:2px solid #c8cfe0}
-.prog i.d{background:var(--ok);border-color:var(--ok)}.prog i.c{background:var(--accent);border-color:var(--accent);animation:pulse .8s infinite}
+.prog i.d{background:var(--ok);border-color:var(--ok)}.prog i.c{background:var(--accent);border-color:var(--accent);animation:pulse .8s infinite}.prog.pick i{height:18px}.prog i.go{cursor:pointer;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ok)}.prog i.go:hover{transform:scale(1.15)}
 .done{font-size:76px;font-weight:800;text-align:center;animation:wig .8s}
 .done small{display:block;font-family:"Baloo Bhaijaan 2";font-size:32px;color:var(--soft);font-weight:700}
 .again{font-size:28px;font-weight:800;background:var(--ink);color:#fff;border-radius:99px;padding:6px 32px}
@@ -649,7 +649,7 @@ const DOM=(a,b,z=100,col)=>`<span class="dom">${DICE(a,z,col)}${DICE(b,z,col)}</
 const PATS={1:[[1]],2:[[2],[1,1]],3:[[3],[1,2],[2,1]],4:[[2,2],[1,2,1],[4]],5:[[2,1,2],[3,2],[1,3,1]],6:[[3,3],[1,2,3],[2,2,2]],7:[[3,1,3],[4,3],[2,3,2]],8:[[4,4],[3,2,3],[2,2,2,2]],9:[[3,3,3],[4,5],[2,3,4]],10:[[5,5],[1,2,3,4],[3,4,3]]};
 const PAT=(n,v=0,z=34,col)=>`<span class="pat" style="--z:${z}px${col?';--pc:'+col:''}">${PATS[n][v%PATS[n].length].map(r=>`<span>${'<i></i>'.repeat(r)}</span>`).join('')}</span>`;
 const near=(n,lo=0,hi=10,k=2)=>shuffle([n,...shuffle([-3,-2,-1,1,2,3].map(d=>n+d).filter(v=>v>=lo&&v<=hi)).slice(0,k)]);
-function progress(n,i){const pg=el('div','prog');for(let k=0;k<n;k++)pg.append(el('i',k<i?'d':k===i?'c':''));return pg}
+/* 2026-12-12 بطلب حمزة: أشرطة الأجزاء أزرار؛ الضغط على جزء محلول يعيد عرضه (go)، وتبقى بعد Well done */const PGT={};function progress(n,i,go){const pg=el('div','prog');let st=PGT[cur];if(!st||st.n!==n)st=PGT[cur]={n,top:0};if(i>st.top)st.top=i;if(go)st.go=go;for(let k=0;k<n;k++){const d=el('i',k===i?'c':(k<i||k<st.top)?'d':'');if(go&&k<=st.top&&k!==i){d.classList.add('go');d.onclick=e=>{e.stopPropagation();go(k)}}pg.append(d)}if(go)pg.classList.add('pick');return pg}
 const OR=['','1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th'],OW=['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth'];
 const LINE=(items,o={})=>{const hs=[].concat(o.hi??[]);return `<span class="ln${items.length>7?' many':''}" style="--z:${o.z||84}px">${o.l?`<em class="lnend">${o.l}</em>`:''}${items.map((it,k)=>{const [e,lb]=Array.isArray(it)?it:[it];return `<span class="lni${hs.includes(k)?' hi':''}"><i>${e}</i>${lb?`<small>${lb}</small>`:''}</span>`}).join('')}${o.r?`<em class="lnend">${o.r}</em>`:''}</span>`};
 const PAIRS=(e,n,z=44)=>`<span class="prs" style="--z:${z}px">${`<span><i>${e}</i><i>${e}</i></span>`.repeat(n>>1)}${n%2?`<span class="one"><i>${e}</i></span>`:''}</span>`;
@@ -683,7 +683,7 @@ const SCN=(list,w=520,ht=300,bg='')=>`<span class="scn" style="width:${w}px;heig
 const TINY=(html,k=.5,ht=100,w)=>`<span style="display:inline-block;height:${ht}px${w?`;width:${w}px`:''}"><span style="display:inline-block;transform:scale(${k});transform-origin:top ${w?'left':'center'}">${html}</span></span>`;
 const CLOCK=(hr,mn=0,z=200,nums=1)=>{const ha=(hr%12)*30+mn/2,ma=mn*6;return `<svg class="sh" width="${z}" height="${z}" viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="#fff7d6" stroke="#23314f" stroke-width="6"/>${nums?[...Array(12)].map((_,k)=>{const a=(k+1)*30*Math.PI/180;return `<text x="${100+74*Math.sin(a)}" y="${100-74*Math.cos(a)+8}" text-anchor="middle" font-size="22" font-weight="800" fill="#23314f" font-family="inherit">${k+1}</text>`}).join(''):''}<line x1="100" y1="100" x2="100" y2="38" stroke="#e5484d" stroke-width="5" stroke-linecap="round" transform="rotate(${ma} 100 100)"/><line x1="100" y1="100" x2="100" y2="60" stroke="#23314f" stroke-width="9" stroke-linecap="round" transform="rotate(${ha} 100 100)"/><circle cx="100" cy="100" r="7" fill="#23314f"/></svg>`};
 const TIMEW=(hr,half)=>half?`half past ${hr}`:`${hr} o'clock`;
-function finish(box,again){box.innerHTML='';box.append(el('div','done','🎉 Well done!<small>أحسنتِ! اضغطي السهم الأخضر للمتابعة</small>'));const b=el('button','again','↻ Again');b.onclick=again;box.append(b);sfx.win();pip('yay');$('#next').classList.add('hint')}
+function finish(box,again){box.innerHTML='';{const st=PGT[cur];if(st&&st.go){st.top=st.n;const g=st.go;box.append(progress(st.n,st.n,g))}}box.append(el('div','done','🎉 Well done!<small>أحسنتِ! اضغطي السهم الأخضر للمتابعة</small>'));const b=el('button','again','↻ Again');b.onclick=again;box.append(b);sfx.win();pip('yay');$('#next').classList.add('hint')}
 function amb(node,items,n=14){const a=el('div','amb');for(let k=0;k<n;k++){const i=el('i','',items[k%items.length]);i.style.left=rnd(0,1540)+'px';i.style.fontSize=rnd(34,76)+'px';i.style.animationDuration=rnd(9,20)+'s';i.style.animationDelay=-rnd(0,20)+'s';i.style.color=['#ff7a3d','#e8479b','#2f8fe6','#2fb36b'][k%4];a.append(i)}node.prepend(a)}
 
 /* ---------- content ---------- */
@@ -866,7 +866,7 @@ quiz(s,body){const box=el('div','quiz');body.append(box);let i=0,qs=[];
     q.o.forEach((t,k)=>{const b=el('button','opt'+(q.pics?' pic':'')+(s.long?' long':''),t);
       b.onclick=()=>{if(k===q.a){b.classList.add('ok');$$('button',os).forEach(x=>x.disabled=true);const g=$('.gap',pr);if(g){g.textContent=t;g.style.animation='none'}if(first)star(s.id+'-'+i);good();say(q.full);const my=TOK;setTimeout(()=>{if(my===TOK){i++;draw()}},1700)}
         else{first=false;bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}};os.append(b)});
-    box.append(pr,os,progress(qs.length,i))};
+    box.append(pr,os,progress(qs.length,i,k=>{TOK++;i=k;draw()}))};
   s.reset=()=>{qs=typeof s.qs==='function'?s.qs():s.qs;i=0;draw()};s.max=(typeof s.qs==='function'?s.qs():s.qs).length},
 balloons(s,body){const box=el('div','quiz');body.append(box);let i=0,qs=[];
   const draw=()=>{box.innerHTML='';if(i>=qs.length)return finish(box,s.reset);
@@ -876,7 +876,7 @@ balloons(s,body){const box=el('div','quiz');body.append(box);let i=0,qs=[];
     q.o.forEach((t,k)=>{const b=el('button','bal',`<span>${t}</span>`);b.style.setProperty('--h',(k*83+i*47)%360);b.style.animationDelay=-k*.8+'s';b.style.animationDuration=2.4+k%3*.5+'s';
       b.onclick=()=>{if(k===q.a){sfx.pop();b.classList.add('pop');$$('.bal',sky).forEach(x=>{x.disabled=true;x!==b&&x.classList.add('away')});if(first)star(s.id+'-'+i);pip('yay');say(q.full||q.say);const my=TOK;setTimeout(()=>{if(my===TOK){i++;draw()}},1500)}
         else{first=false;bad();b.classList.remove('wob');void b.offsetWidth;b.classList.add('wob')}};sky.append(b)});
-    box.append(pr,sky,progress(qs.length,i))};
+    box.append(pr,sky,progress(qs.length,i,k=>{TOK++;i=k;draw()}))};
   s.reset=()=>{qs=typeof s.qs==='function'?s.qs():s.qs;i=0;draw()};s.max=(typeof s.qs==='function'?s.qs():s.qs).length},
 train(s,body){const box=el('div','quiz');body.append(box);let i=0;
   const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
@@ -889,7 +889,7 @@ train(s,body){const box=el('div','quiz');body.append(box);let i=0;
           if(picked.join(' ')===s.qs[i]){rail.classList.add('go');sfx.choo();if(first)star(s.id+'-'+i);pip('yay');say(s.spell?s.qs[i].replace(/ /g,''):s.qs[i]);const my=TOK;setTimeout(()=>{if(my===TOK){i++;draw()}},2300)}
           else{first=false;bad();rail.classList.add('no');setTimeout(()=>{rail.classList.remove('no');clear()},650)}}};
       bank.append(c)});
-    if(s.pics)box.append(el('div','tpic',E(s.pics[i],'bob',100)));box.append(rail,bank,progress(s.qs.length,i))};
+    if(s.pics)box.append(el('div','tpic',E(s.pics[i],'bob',100)));box.append(rail,bank,progress(s.qs.length,i,k=>{TOK++;i=k;draw()}))};
   s.reset=()=>{i=0;draw()};s.max=s.qs.length},
 story(s,body){const box=el('div','story');body.append(box);let i=0;
   const sc=el('div','scene'),cap=el('div','cap'),ctl=el('div','ctl');
@@ -920,7 +920,7 @@ merge(s,body){const box=el('div','quiz');body.append(box);let i=0;
     const [e1,t1,e2,t2,r]=s.qs[i];const m=el('div','merge'),res=el('div','mres','');
     const a=el('div','mcard',E(e1,'bob',96)+t1),b=el('div','mcard',E(e2,'bob',96,'animation-delay:-1s')+t2),and=el('button','andb','and');
     and.onclick=()=>{if(m.classList.contains('joined'))return;m.classList.add('joined');star(s.id+'-'+i);good();res.textContent=r;say(r);const my=TOK;setTimeout(()=>{if(my===TOK){i++;draw()}},2600)};
-    m.append(a,and,b);box.append(m,res,progress(s.qs.length,i))};
+    m.append(a,and,b);box.append(m,res,progress(s.qs.length,i,k=>{TOK++;i=k;draw()}))};
   s.reset=()=>{i=0;draw()};s.max=s.qs.length},
 plural(s,body){const IT=s.items;
   const box=el('div','plu'),picks=el('div','picks'),things=el('div','things'),sent=el('div','psent'),pm=el('div','pm');body.append(box);
@@ -980,7 +980,7 @@ ink(s,body){const box=el('div','quiz');body.append(box);let i=0;
     if(it.free)['#23314f','#e5484d','#ff7a3d','#ffc93c','#2fb36b','#2f8fe6','#e8479b','#8a5a2b'].forEach((c,k)=>{const b=el('button','dot'+(k?'':' sel'));b.style.background=c;b.style.animationDelay=-k*.2+'s';b.onclick=()=>{col=c;sfx.tap();$$('.dot',ctl).forEach(x=>x.classList.toggle('sel',x===b))};ctl.append(b)});
     const clr=el('button','again','🧽 Clear');clr.onclick=()=>{cx.clearRect(0,0,W,H);ink=0;ok.classList.remove('ready')};
     ok.onclick=()=>{if(!ok.classList.contains('ready')){bad();return}star(s.id+'-'+i);good();say(capT);const my=TOK;setTimeout(()=>{if(my===TOK){i++;draw()}},1400)};
-    ctl.append(clr,ok);box.append(cap,pad,ctl,progress(s.items.length,i))};
+    ctl.append(clr,ok);box.append(cap,pad,ctl,progress(s.items.length,i,k=>{TOK++;i=k;draw()}))};
   s.reset=()=>{i=0;draw()};s.max=s.items.length},
 caps(s,body){const box=el('div','quiz');body.append(box);let i=0;
   const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
@@ -989,7 +989,7 @@ caps(s,body){const box=el('div','quiz');body.append(box);let i=0;
       const b=el('button','ch',ch);b.onclick=()=>{if(b.classList.contains('hit'))return;
         if(ch===ch.toUpperCase()){b.classList.add('hit');sfx.pop();if(--left===0){if(first)star(s.id+'-'+i);good();say(t);const my=TOK;setTimeout(()=>{if(my===TOK){i++;draw()}},1800)}}
         else{first=false;bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}};line.append(b)});
-    box.append(el('div','inkcap',`${E('🔍','swing',70)} Tap all the <b>UPPER CASE</b> letters`),line,progress(s.qs.length,i))};
+    box.append(el('div','inkcap',`${E('🔍','swing',70)} Tap all the <b>UPPER CASE</b> letters`),line,progress(s.qs.length,i,k=>{TOK++;i=k;draw()}))};
   s.reset=()=>{i=0;draw()};s.max=s.qs.length},
 toy(s,body){const box=el('div','quiz'),sc=el('div','toysc',s.scene),sent=el('div','psent',''),os=el('div','opts');const seen=new Set();
   s.states.forEach(([lab,cls,t],k)=>{const b=el('button','opt',lab);b.style.cssText='font-size:38px;min-width:0;padding:6px 26px';
@@ -1028,7 +1028,7 @@ paint(s,body){const box=el('div','quiz');body.append(box);let i=0;const tc=c=>c=
       if(fill[0]&&fill[1]){if((fill[0]===c1&&fill[1]===c2)||(fill[0]===c2&&fill[1]===c1)){if(first)star(s.id+'-'+i);good();say(`I can see a ${c1} and ${c2} butterfly.`);$$('.z',bf).forEach(x=>x.onclick=null);const my=TOK;setTimeout(()=>{if(my===TOK){i++;draw()}},2400)}
         else{first=false;bad()}}});
     const my=TOK;setTimeout(()=>my===TOK&&say(`Colour the butterfly ${c1} and ${c2}.`),450);
-    box.append(cap,bf,pal,progress(s.qs.length,i))};
+    box.append(cap,bf,pal,progress(s.qs.length,i,k=>{TOK++;i=k;draw()}))};
   s.reset=()=>{i=0;draw()};s.max=s.qs.length},
 /* ===== maths activities ===== */
 tapcount(s,body){const box=el('div','quiz');body.append(box);let i=0;
@@ -1044,7 +1044,7 @@ tapcount(s,body){const box=el('div','quiz');body.append(box);let i=0;
     if(q.ten){field.append(el('div','tenbox','<b>10</b>'+`<i class="e">${q.e}</i>`.repeat(10)));for(let j=0;j<n-10;j++)add(q.e,476+(j%5)*90,50+(j/5|0)*126,76,true,j)}
     else{const all=shuffle([...Array(n).fill([q.e,true]),...(q.mix||[]).flatMap(([e,k])=>Array(k).fill([e,false]))]),big=all.length>10,cols=big?7:5,slots=shuffle([...Array(big?21:10).keys()]);
       all.forEach(([e,mine],j)=>{const cell=slots[j];add(e,(big?14:18)+(cell%cols)*(big?130:180)+rnd(0,big?24:40),(big?20:18)+(cell/cols|0)*(big?96:146)+rnd(0,big?10:22),big?76:104,mine,j)})}
-    rowd.append(field,num);box.append(cap,rowd,os,progress(s.qs.length,i));if(c===n)setTimeout(ask,q.ten?900:300)};
+    rowd.append(field,num);box.append(cap,rowd,os,progress(s.qs.length,i,k=>{TOK++;i=k;draw()}));if(c===n)setTimeout(ask,q.ten?900:300)};
   s.reset=()=>{i=0;draw()};s.max=s.qs.length},
 tenframe(s,body){const box=el('div','quiz');body.append(box);let i=0;
   const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
@@ -1056,7 +1056,7 @@ tenframe(s,body){const box=el('div','quiz');body.append(box);let i=0;
         c.onclick=()=>{if(done)return;const on=c.classList.toggle('on');on?sfx.pop():sfx.tap();const v=count();num.textContent=v;if(on)say(NW[v])};tf.append(c)}tfs.append(tf)}
     ok.onclick=()=>{if(done)return;if(count()===n){done=true;num.innerHTML=`${n}<small>${NW[n]}</small>`;if(first)star(s.id+'-'+i);good();say(q.full||NW[n]);setTimeout(()=>{if(my===TOK){i++;draw()}},1900)}
       else{first=false;bad();tfs.classList.remove('no');void tfs.offsetWidth;tfs.classList.add('no')}};
-    rowd.append(tfs,num);box.append(cap,rowd,ok,progress(s.qs.length,i));setTimeout(()=>my===TOK&&say(t),450)};
+    rowd.append(tfs,num);box.append(cap,rowd,ok,progress(s.qs.length,i,k=>{TOK++;i=k;draw()}));setTimeout(()=>my===TOK&&say(t),450)};
   s.reset=()=>{i=0;draw()};s.max=s.qs.length},
 match(s,body){const box=el('div','mt');body.append(box);
   const build=()=>{box.innerHTML='<svg></svg>';const svg=$('svg',box),L=el('div','mcol'),R=el('div','mcol'),N=s.pairs.length;box.append(L,R);box.style.setProperty('--h',(N>4?96:N>3?118:140)+'px');
@@ -1085,7 +1085,7 @@ numline(s,body){const box=el('div','quiz');body.append(box);const lo=s.lo??0,hi=
       if(mode!=='miss')tk.onclick=()=>{if(done)return;if(v!==exp)return no(tk);if(mode==='find'){sfx.tap();return win()}
         if(v===n)return win();hop(v);tk.classList.add('ok');sfx.pop();say(NW[v]);exp+=st};nl.append(tk)}
     if(mode==='miss')near(n,lo,hi).forEach(v=>{const b=el('button','opt',v);b.onclick=()=>{if(done)return;if(v===n){b.classList.add('ok');win()}else no(b)};os.append(b)});
-    box.append(cap,nl,os,progress(s.qs.length,i));setTimeout(()=>my===TOK&&say(t),450)};
+    box.append(cap,nl,os,progress(s.qs.length,i,k=>{TOK++;i=k;draw()}));setTimeout(()=>my===TOK&&say(t),450)};
   s.reset=()=>{i=0;draw()};s.max=s.qs.length},
 basket(s,body){const box=el('div','quiz');body.append(box);let i=0;
   const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
@@ -1102,7 +1102,7 @@ basket(s,body){const box=el('div','quiz');body.append(box);let i=0;
       bk.append(b)}
     const ok=el('button','okb ready','✔ Check');
     ok.onclick=()=>{if(done)return;if(lay()===n){done=true;if(first)star(s.id+'-'+i);good();say(`${NW[n]} ${w}`);setTimeout(()=>{if(my===TOK){i++;draw()}},1900)}else{first=false;bad();bk.classList.remove('no');void bk.offsetWidth;bk.classList.add('no')}};
-    box.append(cap,bk,ok,progress(s.qs.length,i));lay();setTimeout(()=>my===TOK&&say(t),450)};
+    box.append(cap,bk,ok,progress(s.qs.length,i,k=>{TOK++;i=k;draw()}));lay();setTimeout(()=>my===TOK&&say(t),450)};
   s.reset=()=>{i=0;draw()};s.max=s.qs.length},
 flash(s,body){const box=el('div','quiz');body.append(box);let i=0,qs=[];const get=()=>typeof s.qs==='function'?s.qs():s.qs;
   const draw=()=>{box.innerHTML='';if(i>=qs.length)return finish(box,s.reset);
@@ -1112,7 +1112,7 @@ flash(s,body){const box=el('div','quiz');body.append(box);let i=0,qs=[];const ge
     again.onclick=()=>{if(!done){sfx.tap();show()}};const o=near(n,s.lo??1,s.hi||10);os.dataset.a=o.indexOf(n);
     o.forEach(v=>{const b=el('button','opt',v);b.onclick=()=>{if(done)return;if(v===n){done=true;b.classList.add('ok');fl.classList.remove('hid');if(first)star(s.id+'-'+i);good();say(NW[n]);setTimeout(()=>{if(my===TOK){i++;draw()}},1900)}
       else{first=false;bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}};os.append(b)});
-    box.append(cap,fl,os,again,progress(qs.length,i));show()};
+    box.append(cap,fl,os,again,progress(qs.length,i,k=>{TOK++;i=k;draw()}));show()};
   s.reset=()=>{qs=get();i=0;draw()};s.max=get().length},
 line(s,body){const box=el('div','quiz');body.append(box);let i=0;
   const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
@@ -1124,7 +1124,7 @@ line(s,body){const box=el('div','quiz');body.append(box);let i=0;
         b.classList.add('ok');if(q.reveal)$('i',b).textContent=q.reveal;if(q.tag)b.append(el('u','',q.tag));sfx.pop();
         if(--left===0){if(first)star(s.id+'-'+i);good();say(q.full||t);setTimeout(()=>{if(my===TOK){i++;draw()}},2100)}};ln.append(b)});
     if(q.r)ln.append(el('em','lnend',q.r));
-    box.append(cap,ln,progress(s.qs.length,i));setTimeout(()=>my===TOK&&say(t),450)};
+    box.append(cap,ln,progress(s.qs.length,i,k=>{TOK++;i=k;draw()}));setTimeout(()=>my===TOK&&say(t),450)};
   s.reset=()=>{i=0;draw()};s.max=s.qs.length},
 sort(s,body){const box=el('div','quiz');body.append(box);let i=0,items=[],got=[[],[]];
   const draw=()=>{box.innerHTML='';if(i>=items.length)return finish(box,s.reset);
@@ -1133,7 +1133,7 @@ sort(s,body){const box=el('div','quiz');body.append(box);let i=0,items=[],got=[[
     const mkb=k=>{const b=el('button','srtbin',`${s.bins[k]}<div class="got">${got[k].map(x=>`<span>${x}</span>`).join('')}</div>`);
       b.onclick=()=>{if(done)return;if(k!==bin){first=false;bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return}
         done=true;got[k].push(lab);b.classList.add('ok');$('.got',b).append(el('span','',lab));if(first)star(s.id+'-'+i);good();say(sp||`${lab} is ${s.bins[k]}`);setTimeout(()=>{if(my===TOK){i++;draw()}},1500)};return b};
-    w.append(mkb(0),el('div','srtcur',`<b>${lab}</b>${pic||''}`),mkb(1));box.append(cap,w,progress(items.length,i));if(i===0)setTimeout(()=>my===TOK&&say(t),450)};
+    w.append(mkb(0),el('div','srtcur',`<b>${lab}</b>${pic||''}`),mkb(1));box.append(cap,w,progress(items.length,i,k=>{TOK++;i=k;draw()}));if(i===0)setTimeout(()=>my===TOK&&say(t),450)};
   s.reset=()=>{items=s.keep?s.items:shuffle(s.items);got=[[],[]];i=0;draw()};s.max=s.items.length},
 maze(s,body){const box=el('div','quiz');body.append(box);
   const build=()=>{box.innerHTML='';const my=TOK,cols=s.grid[0].length,key=([r,c])=>r*cols+c,t=s.say||s.p;let at=0,first=true;
@@ -1159,7 +1159,7 @@ split(s,body){const box=el('div','quiz');body.append(box);let i=0;
       if((q.need!=null&&b!==q.need)||dup){bad();w.classList.remove('no');void w.offsetWidth;w.classList.add('no');say(dup?'Find a different way.':q.hint||'Try again.');return}
       found.push(key);star(s.id+'-'+i+'-'+found.length);good();log.append(el('span','',`${n} = ${a} and ${b}`));say(`${NW[a]} and ${NW[b]} make ${NW[n]}.`);
       if(found.length>=ways){lock=true;setTimeout(()=>{if(my===TOK){i++;draw()}},2400)}};
-    upd();w.append(bd,pa,pb);rw.append(ok,log);box.append(cap,w,rw,progress(s.qs.length,i));setTimeout(()=>my===TOK&&say(t),450)};
+    upd();w.append(bd,pa,pb);rw.append(ok,log);box.append(cap,w,rw,progress(s.qs.length,i,k=>{TOK++;i=k;draw()}));setTimeout(()=>my===TOK&&say(t),450)};
   s.reset=()=>{i=0;draw()};s.max=s.qs.reduce((a,q)=>a+(q.ways||1),0)},
 spot(s,body){const box=el('div','quiz');body.append(box);let i=0;
   const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
@@ -1169,7 +1169,7 @@ spot(s,body){const box=el('div','quiz');body.append(box);let i=0;
     q.things.forEach(([e,x,y,z=70,st=''],k)=>{const tap=!q.only||q.only.includes(k),b=el(tap?'button':'i',tap?'scb':'',e);b.style.cssText=`left:${x}px;top:${y}px;font-size:${z}px;${st}`;
       if(tap){b.dataset.ok=k===q.a?1:0;b.onclick=()=>{if(done)return;if(k!==q.a){first=false;bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return}
         done=true;b.classList.add('ok');if(q.reveal)b.innerHTML=q.reveal;if(first)star(s.id+'-'+i);good();say(q.full||t);setTimeout(()=>{if(my===TOK){i++;draw()}},2200)}}sc.append(b)});
-    box.append(cap,sc,progress(s.qs.length,i));setTimeout(()=>my===TOK&&say(t),450)};
+    box.append(cap,sc,progress(s.qs.length,i,k=>{TOK++;i=k;draw()}));setTimeout(()=>my===TOK&&say(t),450)};
   s.reset=()=>{i=0;draw()};s.max=s.qs.length},
 turn(s,body){const box=el('div','quiz');body.append(box);let i=0;
   const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
@@ -1180,7 +1180,7 @@ turn(s,body){const box=el('div','quiz');body.append(box);let i=0;
     b.onclick=()=>{if(done)return;rot+=90;sfx.tap();$('svg',b).style.transform=`rotate(${rot}deg)`};
     ok.onclick=()=>{if(done)return;if(((rot-q.to)%sym+sym)%sym){first=false;bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return}
       done=true;if(first)star(s.id+'-'+i);good();say(q.full||'It is still the same shape.');setTimeout(()=>{if(my===TOK){i++;draw()}},2100)};
-    w.append(b,g);box.append(cap,w,ok,progress(s.qs.length,i));if(i===0)setTimeout(()=>my===TOK&&say(t),450)};
+    w.append(b,g);box.append(cap,w,ok,progress(s.qs.length,i,k=>{TOK++;i=k;draw()}));if(i===0)setTimeout(()=>my===TOK&&say(t),450)};
   s.reset=()=>{i=0;draw()};s.max=s.qs.length},
 walk(s,body){const box=el('div','quiz');body.append(box);let i=0;const D={U:[-1,0,'⬆','up'],D:[1,0,'⬇','down'],L:[0,-1,'⬅','left'],R:[0,1,'➡','right']};
   const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
@@ -1195,7 +1195,7 @@ walk(s,body){const box=el('div','quiz');body.append(box);let i=0;const D={U:[-1,
       b.onclick=()=>{if(done)return;const nr=pos[0]+D[d][0],nc=pos[1]+D[d][1];if(!free(nr,nc)){bad();w.classList.remove('no');void w.offsetWidth;w.classList.add('no');return}
         cells[pos[0]*q.cols+pos[1]].classList.add('trail');pos=[nr,nc];sfx.tap();paint();
         if(nr===q.goal[0]&&nc===q.goal[1]){done=true;star(s.id+'-'+i);good();say(q.full||'Home! Well done.');setTimeout(()=>{if(my===TOK){i++;draw()}},2200)}else say(D[d][3])};pad.append(b)});
-    paint();w.append(g,pad);box.append(cap,w,progress(s.qs.length,i));setTimeout(()=>my===TOK&&say(t),450)};
+    paint();w.append(g,pad);box.append(cap,w,progress(s.qs.length,i,k=>{TOK++;i=k;draw()}));setTimeout(()=>my===TOK&&say(t),450)};
   s.reset=()=>{i=0;draw()};s.max=s.qs.length},
 cross(s,body){const box=el('div','quiz');body.append(box);let i=0;
   const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
@@ -1206,7 +1206,7 @@ cross(s,body){const box=el('div','quiz');body.append(box);let i=0;
     for(let j=0;j<n;j++){const b=el('button','crx',q.e);b.onclick=()=>{if(done)return;sfx.tap();c+=b.classList.toggle('x')?1:-1;upd()};w.append(b)}
     ok.onclick=()=>{if(done)return;if(c!==kk){first=false;bad();w.classList.remove('no');void w.offsetWidth;w.classList.add('no');say(c<kk?'Cross out more.':'That is too many.');return}
       done=true;upd();if(first)star(s.id+'-'+i);good();say(q.full||`${NW[n]} minus ${NW[kk]} equals ${NW[n-kk]}. ${NW[n-kk]} ${n-kk===1?q.one:q.many} are left.`);setTimeout(()=>{if(my===TOK){i++;draw()}},2600)};
-    upd();box.append(cap,w,sen,ok,progress(s.qs.length,i));setTimeout(()=>my===TOK&&say(t),450)};
+    upd();box.append(cap,w,sen,ok,progress(s.qs.length,i,k=>{TOK++;i=k;draw()}));setTimeout(()=>my===TOK&&say(t),450)};
   s.reset=()=>{i=0;draw()};s.max=s.qs.length},
 picto(s,body){const box=el('div','quiz');body.append(box);let i=0;
   const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
@@ -1218,7 +1218,7 @@ picto(s,body){const box=el('div','quiz');body.append(box);let i=0;
       bt.append(mi,pl);c.append(st,el('div','pgl',label),bt);w.append(c)});
     ok.onclick=()=>{if(done)return;if(q.cats.some((c,k)=>cnt[k]!==c[2])){first=false;bad();w.classList.remove('no');void w.offsetWidth;w.classList.add('no');say('Count again.');return}
       done=true;if(first)star(s.id+'-'+i);good();say(q.full||'Well done!');setTimeout(()=>{if(my===TOK){i++;draw()}},2400)};
-    box.append(cap,w,ok,progress(s.qs.length,i));setTimeout(()=>my===TOK&&say(t),450)};
+    box.append(cap,w,ok,progress(s.qs.length,i,k=>{TOK++;i=k;draw()}));setTimeout(()=>my===TOK&&say(t),450)};
   s.reset=()=>{i=0;draw()};s.max=s.qs.length},
 setclock(s,body){const box=el('div','quiz');body.append(box);let i=0;
   const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
@@ -1230,7 +1230,7 @@ setclock(s,body){const box=el('div','quiz');body.append(box);let i=0;
     ["o'clock",'half past'].forEach((l,k)=>{const b=el('button','ckm',l);b.dataset.m=k;b.onclick=()=>{if(done)return;half=!!k;sfx.tap();upd()};ms.push(b);side.append(b)});
     ok.onclick=()=>{if(done)return;if(hr!==q.h||half!==!!q.half){first=false;bad();w.classList.remove('no');void w.offsetWidth;w.classList.add('no');return}
       done=true;if(first)star(s.id+'-'+i);good();say(q.full||`It is ${want}.`);setTimeout(()=>{if(my===TOK){i++;draw()}},2200)};
-    side.append(tx,ok);rw.append(w,side);upd();box.append(cap,rw,progress(s.qs.length,i));setTimeout(()=>my===TOK&&say(t),450)};
+    side.append(tx,ok);rw.append(w,side);upd();box.append(cap,rw,progress(s.qs.length,i,k=>{TOK++;i=k;draw()}));setTimeout(()=>my===TOK&&say(t),450)};
   s.reset=()=>{i=0;draw()};s.max=s.qs.length},
 pickall(s,body){const box=el('div','quiz');body.append(box);let i=0;
   const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
@@ -1239,7 +1239,7 @@ pickall(s,body){const box=el('div','quiz');body.append(box);let i=0;
     shuffle(q.items).forEach(([h,v],k)=>{const b=el('button','pk',h);b.style.animationDelay=k*.07+'s';b.dataset.ok=v===q.n?1:0;
       b.onclick=()=>{if(b.classList.contains('ok')||!left)return;if(v!==q.n){first=false;bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return}
         b.classList.add('ok');sfx.pop();if(--left===0){if(first)star(s.id+'-'+i);good();say(q.full||NW[q.n]);setTimeout(()=>{if(my===TOK){i++;draw()}},1900)}};pk.append(b)});
-    box.append(cap,pk,progress(s.qs.length,i));setTimeout(()=>my===TOK&&say(t),450)};
+    box.append(cap,pk,progress(s.qs.length,i,k=>{TOK++;i=k;draw()}));setTimeout(()=>my===TOK&&say(t),450)};
   s.reset=()=>{i=0;draw()};s.max=s.qs.length},
 colourby(s,body){const box=el('div','quiz');body.append(box);
   const build=()=>{box.innerHTML='';let cur=null,left=s.items.length;const miss=new Set(),col=Object.fromEntries(s.key);
@@ -1263,7 +1263,7 @@ estimate(s,body){const box=el('div','quiz');body.append(box);let i=0;
         if(v===best){star(s.id+'-'+i);good();msg.innerHTML=`${n} is close to ${v}. <span style="color:var(--ok)">Good estimate!</span>`;say(`${NW[n]} ${w}. About ${NW[v]} is a good estimate!`)}
         else{b.classList.add('no');bad();msg.innerHTML=`${n} is closer to <span style="color:var(--ok)">${best}</span>.`;say(`${NW[n]} ${w}. That is closer to ${NW[best]}.`)}
         setTimeout(()=>{if(my===TOK){i++;draw()}},3000)};os.append(b)});
-    rowd.append(field,num);box.append(cap,rowd,os,msg,progress(s.qs.length,i));setTimeout(()=>my===TOK&&say(t),450)};
+    rowd.append(field,num);box.append(cap,rowd,os,msg,progress(s.qs.length,i,k=>{TOK++;i=k;draw()}));setTimeout(()=>my===TOK&&say(t),450)};
   s.reset=()=>{i=0;draw()};s.max=s.qs.length},
 board(s,body){const box=el('div','quiz');body.append(box);const hi=s.hi||20,goal=s.goal||4,X=v=>60+v*1220/hi;
   const build=()=>{box.innerHTML='';let pos=0,d=0,wins=0,first=true,busy=false;const my=TOK;

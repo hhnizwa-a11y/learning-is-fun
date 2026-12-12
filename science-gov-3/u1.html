@@ -297,6 +297,8 @@ body,button,input{font-family:"Baloo Bhaijaan 2","Naskh","Noto Naskh Arabic",Tah
 #app .t-label .labscene{width:calc(560px*var(--k,1));font-size:calc(21px*var(--k,1))}
 #app .scene{width:min(calc(430px*var(--k,1)),896px)}
 .timg .pimg{object-fit:cover}
+
+.pips{display:flex;gap:10px;justify-content:center;direction:rtl;margin:.2em 0}.pips button{width:22px;height:22px;border-radius:50%;border:0;padding:0;background:#d6dbe8}.pips button.d{background:var(--ok,#2fb36b)}.pips button.c{background:var(--sky,#2f8fe6);transform:scale(1.25)}.pips button.go{cursor:pointer;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ok,#2fb36b)}
 </style>
 </head>
 <body>
@@ -339,9 +341,10 @@ function pipA(c){const p=document.getElementById('pip');if(!p)return;p.classList
 function head(){$('#stars').textContent='⭐ '+AR(got());hint()}
 function hint(){const s=S[cur];if(!s)return;$('#bnext').classList.toggle('hint',cur>0&&cur<S.length-1&&s.type!=='title'&&(!s.max||(ST[s.i]||0)>=s.max))}
 let RND=0;function ask(b,t){const a=el('div','ask',`<span>${t}</span><button class="spk" title="استماع">🔊</button>`);$('.spk',a).onclick=()=>say(t);b.appendChild(a);if(!RND)say(t);return a}
-function finish(s,b,n,msg){award(s,n);const last=s.i>=S.length-1;
+function finish(s,b,n,msg){if(s.max)n=Math.min(n,s.max);award(s,n);const last=s.i>=S.length-1;
  const d=el('div','done pop',(s.max?`<div class="dstars">${'⭐'.repeat(n)}${'☆'.repeat(Math.max(0,s.max-n))}</div>`:'')+`<div class="dmsg">${msg||'رائع!'}</div><div class="dbtn"><button class="again">↺ مرة أخرى</button>${last?'':'<button class="big nx">التالي ◀</button>'}</div>`);
  b.appendChild(d);$('.again',d).onclick=()=>go(s.i);if(!last)$('.nx',d).onclick=()=>go(s.i+1);fanfare();say(msg);try{d.scrollIntoView({block:'nearest'})}catch(e){}}
+/* 2026-12-12 بطلب حمزة: نقاط أجزاء الشريحة أعلاها؛ الضغط على جزء محلول يعيد عرضه */function PIPS(b,s,i,go){const n=s.qs.length;if(n<2)return;if(!(s._pt>i))s._pt=Math.max(s._pt||0,i);const p=el('div','pips');for(let k=0;k<n;k++){const d=el('button',k===i?'c':k<s._pt?'d':'');d.title='الجزء '+AR(k+1);if(k<=s._pt&&k!==i){d.classList.add('go');d.onclick=()=>go(k)}else d.disabled=true;p.appendChild(d)}b.appendChild(p)}
 function note(b,text,cb,label){const n=el('div','note pop',`<span>${text||'رائع!'}</span><button class="big nx">${label||'التالي ◀'}</button>`);b.appendChild(n);say(text);$('.nx',n).onclick=cb;try{n.scrollIntoView({block:'nearest'})}catch(e){}return n}
 /* ---------- أنواع الشرائح ---------- */
 const R={},MAX={};
@@ -374,7 +377,7 @@ R.talk=(s,b)=>{let i=0;const w=el('div','talk'),nav=el('div','tnav');b.append(w,
 R.explore=(s,b)=>{ask(b,s.p);const g=el('div','grid ex'),info=el('div','info');let n=0;
  s.items.forEach(it=>{const t=tile(it[0],it[1]);t._ok=true;t.onclick=()=>{info.textContent=it[3]||'';say(it[1]+'. '+(it[3]||''));if(t.classList.contains('c'+it[2]))return tick();t.classList.add('c'+it[2]);good();
   $('.tlab',t).innerHTML=it[1]+'<br><small>'+s.tags[it[2]]+'</small>';if(++n===s.items.length)finish(s,b,2,s.full)};g.appendChild(t)});b.append(g,info)};MAX.explore=()=>2;
-R.lab=(s,b)=>{let qi=0,n=0;const run=()=>{b.innerHTML='';const q=s.qs[qi];ask(b,(s.p||'لنختبر: NAME').replace('NAME',q.name));
+R.lab=(s,b)=>{let qi=0,n=0;const run=()=>{b.innerHTML='';PIPS(b,s,qi,k=>{qi=k;run()});const q=s.qs[qi];ask(b,(s.p||'لنختبر: NAME').replace('NAME',q.name));
  const w=el('div','lab'),sub=tile(q.k,q.name,'subj'),ts=el('div','tests');sub.disabled=true;w.append(sub,ts);b.appendChild(w);let left=s.tests.length,first=true;
  const vd=el('div','opts');(q.verdict||s.verdict).forEach(v=>{const o=el('button','opt',v[0]);o.disabled=true;o._ok=v[1]===q.a;o.onclick=()=>{if(o._ok){good();o.classList.add('ok');$$('.opt',vd).forEach(x=>x.disabled=true);if(first)n++;
    qi<s.qs.length-1?note(b,q.full,()=>{qi++;run()}):finish(s,b,n,q.full)}else{bad();first=false;o.classList.add('no');o.disabled=true;info.textContent='لننظر إلى نتائج الاختبارات مرة أخرى.';info.classList.add('bad')}};vd.appendChild(o)});
@@ -401,19 +404,19 @@ R.match=(s,b)=>{ask(b,s.p);const A=el('div','mrow'),B=el('div','mrow'),info=el('
   if(sel._i===t._i){good();[sel,t].forEach(x=>{x.classList.remove('sel');x.classList.add('ok','c'+(t._i%6))});info.classList.remove('bad');info.textContent=s.pairs[t._i][4]||'';{const w=$('.tlab',t)?.textContent,f=s.pairs[t._i][4];w&&f?say(w,()=>say(f)):say(w||f)}sel=null;if(++n===s.pairs.length)finish(s,b,byMiss(miss),s.full)}
   else{bad();miss++;shake(t);say($('.tlab',t)?.textContent);info.classList.add('bad');info.textContent='لنحاول مرة أخرى.'}});
  b.append(el('div','mlab',s.la||''),A,el('div','mlab',s.lb||''),B,info)};MAX.match=()=>3;
-R.order=(s,b)=>{let qi=0,n=0;const run=()=>{b.innerHTML='';const q=s.qs[qi];ask(b,q.p);const slots=el('div','slots'),tray=el('div','mrow'),info=el('div','info');let k=0,miss=0;
+R.order=(s,b)=>{let qi=0,n=0;const run=()=>{b.innerHTML='';PIPS(b,s,qi,k=>{qi=k;run()});const q=s.qs[qi];ask(b,q.p);const slots=el('div','slots'),tray=el('div','mrow'),info=el('div','info');let k=0,miss=0;
  q.items.forEach((_,i)=>slots.appendChild(el('div','slot',`<span class="sn">${AR(i+1)}</span>`)));
  const mark=()=>$$('.tile',tray).forEach(t=>t._ok=t._i===k);
  let sh=shuffle(q.items.map((it,i)=>[it,i]));if(sh.every((x,i)=>x[1]===i))sh.reverse();
  sh.forEach(([it,i])=>{const t=tile(it[0],it[1]);t._i=i;t.onclick=()=>{if(t.parentNode!==tray)return;say(it[1]);if(i===k){good();slots.children[k].appendChild(t);k++;mark();
    if(k===q.items.length){if(!miss)n++;qi<s.qs.length-1?note(b,q.full,()=>{qi++;run()}):finish(s,b,n,q.full)}}else{bad();miss++;shake(t)}};tray.appendChild(t)});mark();b.append(slots,tray,info)};run()};MAX.order=s=>s.qs.length;
-R.predict=(s,b)=>{let qi=0,n=0;const run=()=>{b.innerHTML='';const q=s.qs[qi];ask(b,q.p);const sc=el('div','scene'+(q.wide?' wide':''),pic(q.pic)),c=el('div','center'),opts=el('div','opts'),info=el('div','info','أولًا: ماذا نتوقّع؟');let ch=-1;
+R.predict=(s,b)=>{let qi=0,n=0;const run=()=>{b.innerHTML='';PIPS(b,s,qi,k=>{qi=k;run()});const q=s.qs[qi];ask(b,q.p);const sc=el('div','scene'+(q.wide?' wide':''),pic(q.pic)),c=el('div','center'),opts=el('div','opts'),info=el('div','info','أولًا: ماذا نتوقّع؟');let ch=-1;
  const tb=el('button','big','لنجرّب! 🔎');tb.disabled=true;
  q.opts.forEach((o,i)=>{const x=el('button','opt',o);x._ok=true;x.onclick=()=>{if(tb._used)return;ch=i;$$('.opt',opts).forEach(y=>y.classList.remove('sel'));x.classList.add('sel');tb.disabled=false;tick()};opts.appendChild(x)});
  tb.onclick=()=>{tb._used=true;tb.remove();sc.innerHTML=pic(q.show);sc.classList.add('pop');$$('.opt',opts).forEach((y,i)=>{y.disabled=true;if(i===q.a)y.classList.add('ok')});n++;
   info.textContent=ch===q.a?'حدث ما توقّعناه!':'لم يحدث ما توقّعناه. هكذا يتعلّم العلماء: بالتجربة!';good();
   qi<s.qs.length-1?note(b,q.full,()=>{qi++;run()}):finish(s,b,n,q.full)};c.append(sc,info,opts,tb);b.appendChild(c)};run()};MAX.predict=s=>s.qs.length;
-R.build=(s,b)=>{let qi=0,n=0;const run=()=>{b.innerHTML='';const q=s.qs[qi];ask(b,q.p);const top=el('div','row'),hero=tile(q.hero,q.name,'subj');hero.disabled=true;hero.style.width='calc(9em*var(--k,1))';
+R.build=(s,b)=>{let qi=0,n=0;const run=()=>{b.innerHTML='';PIPS(b,s,qi,k=>{qi=k;run()});const q=s.qs[qi];ask(b,q.p);const top=el('div','row'),hero=tile(q.hero,q.name,'subj');hero.disabled=true;hero.style.width='calc(9em*var(--k,1))';
  const needs=el('div','needs');q.needs.forEach(nd=>{const x=el('span','need',nd[1]+' '+nd[2]);x._id=nd[0];needs.appendChild(x)});
  const side=el('div','center');side.style.justifyContent='center';side.append(el('div','mlab',q.nl||'يحتاج إلى:'),needs);top.append(hero,side);
  const g=el('div','grid'),info=el('div','info');let left=q.needs.length;
@@ -436,7 +439,7 @@ R.label=(s,b)=>{ask(b,s.p);const w=el('div','labw'),sc=el('div','labscene',s.svg
    else{bad();miss++;shake(bx);info.classList.add('bad');info.textContent='لنحاول مرة أخرى.'}}});
  shuffle(s.labels.map((L,i)=>[L,i])).forEach(([L,i])=>{const c=el('button','opt chip',L[1]);c._i=i;c.onclick=()=>{$$('.chip',chips).forEach(x=>x.classList.remove('sel'));sel=c;c.classList.add('sel');tick();say(L[1])};chips.appendChild(c)});
  w.append(sc,chips);b.append(w,info)};MAX.label=()=>3;
-R.quiz=(s,b)=>{let qi=0,n=0;const run=()=>{b.innerHTML='';const q=s.qs[qi];ask(b,q.q);if(q.pic)b.appendChild(el('div','qpic',IMG[q.pic]?`<div class="scene">${pic(q.pic)}</div>`:q.pic));
+R.quiz=(s,b)=>{let qi=0,n=0;const run=()=>{b.innerHTML='';PIPS(b,s,qi,k=>{qi=k;run()});const q=s.qs[qi];ask(b,q.q);if(q.pic)b.appendChild(el('div','qpic',IMG[q.pic]?`<div class="scene">${pic(q.pic)}</div>`:q.pic));
  const o=el('div','qopts'),info=el('div','info');let first=true;const hasPic=q.o.some(x=>x[0]);
  (q.keep?q.o.map((x,i)=>[x,i]):shuffle(q.o.map((x,i)=>[x,i]))).forEach(([x,i])=>{const t=hasPic?tile(x[0],x[1]):el('button','opt',x[1]);t._ok=i===q.a;
   t.onclick=()=>{if(t._ok){good();t.classList.add('ok');$$('button',o).forEach(y=>y.disabled=true);if(first)n++;qi<s.qs.length-1?note(b,q.full,()=>{qi++;run()}):finish(s,b,n,q.full)}

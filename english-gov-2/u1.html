@@ -155,7 +155,7 @@ h1 em{font-style:normal;color:var(--accent)}
 .opt.no{background:#ffe1e2;border-color:var(--no);box-shadow:0 8px 0 var(--no);animation:shake .35s}
 .prog{display:flex;gap:8px}
 .prog i{width:46px;height:12px;border-radius:9px;background:#fff;border:2px solid #c8cfe0}
-.prog i.d{background:var(--ok);border-color:var(--ok)}.prog i.c{background:var(--accent);border-color:var(--accent);animation:pulse .8s infinite}
+.prog i.d{background:var(--ok);border-color:var(--ok)}.prog i.c{background:var(--accent);border-color:var(--accent);animation:pulse .8s infinite}.prog.pick i{height:18px}.prog i.go{cursor:pointer;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ok)}.prog i.go:hover{transform:scale(1.15)}
 .done{font-size:76px;font-weight:800;text-align:center;animation:wig .8s}
 .done small{display:block;font-family:"Baloo Bhaijaan 2";font-size:32px;color:var(--soft);font-weight:700}
 .again{font-size:28px;font-weight:800;background:var(--ink);color:#fff;border-radius:99px;padding:6px 32px}
@@ -552,8 +552,8 @@ const SING=z=>`<span class="sing e a-pulse" style="font-size:${z}px">🎤<i>🎵
 const row=h=>`<span class="row">${h}</span>`;
 const mk=(p,right,wrongs,full)=>{const o=shuffle([right,...wrongs]);return{p,o,a:o.indexOf(right),full:full||right}};
 const who=()=>/^[A-Za-z]/.test(NAME)?NAME:'Sara';
-function progress(n,i){const pg=el('div','prog');for(let k=0;k<n;k++)pg.append(el('i',k<i?'d':k===i?'c':''));return pg}
-function finish(box,again){box.innerHTML='';box.append(el('div','done','🎉 Well done!<small>رائع! لنضغط السهم الأخضر للمتابعة</small>'));const b=el('button','again','↻ Again');b.onclick=again;box.append(b);sfx.win();pip('yay');$('#next').classList.add('hint')}
+/* 2026-12-12 بطلب حمزة: أشرطة الأجزاء أزرار؛ الضغط على جزء محلول يعيد عرضه (go)، وتبقى بعد Well done */const PGT={};function progress(n,i,go){const pg=el('div','prog');let st=PGT[cur];if(!st||st.n!==n)st=PGT[cur]={n,top:0};if(i>st.top)st.top=i;if(go)st.go=go;for(let k=0;k<n;k++){const d=el('i',k===i?'c':(k<i||k<st.top)?'d':'');if(go&&k<=st.top&&k!==i){d.classList.add('go');d.onclick=e=>{e.stopPropagation();go(k)}}pg.append(d)}if(go)pg.classList.add('pick');return pg}
+function finish(box,again){box.innerHTML='';{const st=PGT[cur];if(st&&st.go){st.top=st.n;const g=st.go;box.append(progress(st.n,st.n,g))}}box.append(el('div','done','🎉 Well done!<small>رائع! لنضغط السهم الأخضر للمتابعة</small>'));const b=el('button','again','↻ Again');b.onclick=again;box.append(b);sfx.win();pip('yay');$('#next').classList.add('hint')}
 function amb(node,items,n=14){const a=el('div','amb');for(let k=0;k<n;k++){const i=el('i','',items[k%items.length]);i.style.left=rnd(0,1540)+'px';i.style.fontSize=rnd(34,76)+'px';i.style.animationDuration=rnd(9,20)+'s';i.style.animationDelay=-rnd(0,20)+'s';i.style.color=['#ff7a3d','#e8479b','#2f8fe6','#2fb36b'][k%4];a.append(i)}node.prepend(a)}
 
 /* ---------- content ---------- */
@@ -808,7 +808,7 @@ quiz(s,body){const box=el('div','quiz');body.append(box);let i=0,qs=[];
     q.o.forEach((t,k)=>{const b=el('button','opt'+(q.pics?' pic':'')+(s.long?' long':''),t);
       b.onclick=()=>{if(k===q.a){b.classList.add('ok');$$('button',os).forEach(x=>x.disabled=true);const g=$('.gap',pr);if(g){g.textContent=t;g.style.animation='none'}if(first)star(s.id+'-'+i);good();say(q.full);const my=TOK;setTimeout(()=>{if(my===TOK){i++;draw()}},1700)}
         else{first=false;bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}};os.append(b)});
-    box.append(pr,os,progress(qs.length,i))};
+    box.append(pr,os,progress(qs.length,i,k=>{TOK++;i=k;draw()}))};
   s.reset=()=>{qs=typeof s.qs==='function'?s.qs():s.qs;i=0;draw()};s.max=(typeof s.qs==='function'?s.qs():s.qs).length},
 balloons(s,body){const box=el('div','quiz');body.append(box);let i=0,qs=[];
   const draw=()=>{box.innerHTML='';if(i>=qs.length)return finish(box,s.reset);
@@ -818,7 +818,7 @@ balloons(s,body){const box=el('div','quiz');body.append(box);let i=0,qs=[];
     q.o.forEach((t,k)=>{const b=el('button','bal',`<span>${t}</span>`);b.style.setProperty('--h',(k*83+i*47)%360);b.style.animationDelay=-k*.8+'s';b.style.animationDuration=2.4+k%3*.5+'s';
       b.onclick=()=>{if(k===q.a){sfx.pop();b.classList.add('pop');$$('.bal',sky).forEach(x=>{x.disabled=true;x!==b&&x.classList.add('away')});if(first)star(s.id+'-'+i);pip('yay');say(q.full||q.say);const my=TOK;setTimeout(()=>{if(my===TOK){i++;draw()}},1500)}
         else{first=false;bad();b.classList.remove('wob');void b.offsetWidth;b.classList.add('wob')}};sky.append(b)});
-    box.append(pr,sky,progress(qs.length,i))};
+    box.append(pr,sky,progress(qs.length,i,k=>{TOK++;i=k;draw()}))};
   s.reset=()=>{qs=typeof s.qs==='function'?s.qs():s.qs;i=0;draw()};s.max=(typeof s.qs==='function'?s.qs():s.qs).length},
 train(s,body){const box=el('div','quiz');body.append(box);let i=0;
   const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
@@ -831,7 +831,7 @@ train(s,body){const box=el('div','quiz');body.append(box);let i=0;
           if(picked.join(' ')===s.qs[i]){rail.classList.add('go');sfx.choo();if(first)star(s.id+'-'+i);pip('yay');say(s.spell?s.qs[i].replace(/ /g,''):s.qs[i]);const my=TOK;setTimeout(()=>{if(my===TOK){i++;draw()}},2300)}
           else{first=false;bad();rail.classList.add('no');setTimeout(()=>{rail.classList.remove('no');clear()},650)}}};
       bank.append(c)});
-    if(s.pics)box.append(el('div','tpic',E(s.pics[i],'bob',100)));box.append(rail,bank,progress(s.qs.length,i))};
+    if(s.pics)box.append(el('div','tpic',E(s.pics[i],'bob',100)));box.append(rail,bank,progress(s.qs.length,i,k=>{TOK++;i=k;draw()}))};
   s.reset=()=>{i=0;draw()};s.max=s.qs.length},
 story(s,body){const box=el('div','story');body.append(box);let i=0;
   const sc=el('div','scene'),cap=el('div','cap'),ctl=el('div','ctl');
@@ -862,7 +862,7 @@ merge(s,body){const box=el('div','quiz');body.append(box);let i=0;
     const [e1,t1,e2,t2,r]=s.qs[i];const m=el('div','merge'),res=el('div','mres','');
     const a=el('div','mcard',E(e1,'bob',96)+t1),b=el('div','mcard',E(e2,'bob',96,'animation-delay:-1s')+t2),and=el('button','andb','and');
     and.onclick=()=>{if(m.classList.contains('joined'))return;m.classList.add('joined');star(s.id+'-'+i);good();res.textContent=r;say(r);const my=TOK;setTimeout(()=>{if(my===TOK){i++;draw()}},2600)};
-    m.append(a,and,b);box.append(m,res,progress(s.qs.length,i))};
+    m.append(a,and,b);box.append(m,res,progress(s.qs.length,i,k=>{TOK++;i=k;draw()}))};
   s.reset=()=>{i=0;draw()};s.max=s.qs.length},
 plural(s,body){const IT=s.items;
   const box=el('div','plu'),picks=el('div','picks'),things=el('div','things'),sent=el('div','psent'),pm=el('div','pm');body.append(box);
@@ -922,7 +922,7 @@ ink(s,body){const box=el('div','quiz');body.append(box);let i=0;
     if(it.free)['#23314f','#e5484d','#ff7a3d','#ffc93c','#2fb36b','#2f8fe6','#e8479b','#8a5a2b'].forEach((c,k)=>{const b=el('button','dot'+(k?'':' sel'));b.style.background=c;b.style.animationDelay=-k*.2+'s';b.onclick=()=>{col=c;sfx.tap();$$('.dot',ctl).forEach(x=>x.classList.toggle('sel',x===b))};ctl.append(b)});
     const clr=el('button','again','🧽 Clear');clr.onclick=()=>{cx.clearRect(0,0,W,H);ink=0;ok.classList.remove('ready')};
     ok.onclick=()=>{if(!ok.classList.contains('ready')){bad();return}star(s.id+'-'+i);good();say(capT);const my=TOK;setTimeout(()=>{if(my===TOK){i++;draw()}},1400)};
-    ctl.append(clr,ok);box.append(cap,pad,ctl,progress(s.items.length,i))};
+    ctl.append(clr,ok);box.append(cap,pad,ctl,progress(s.items.length,i,k=>{TOK++;i=k;draw()}))};
   s.reset=()=>{i=0;draw()};s.max=s.items.length},
 caps(s,body){const box=el('div','quiz');body.append(box);let i=0;
   const draw=()=>{box.innerHTML='';if(i>=s.qs.length)return finish(box,s.reset);
@@ -931,7 +931,7 @@ caps(s,body){const box=el('div','quiz');body.append(box);let i=0;
       const b=el('button','ch',ch);b.onclick=()=>{if(b.classList.contains('hit'))return;
         if(ch===ch.toUpperCase()){b.classList.add('hit');sfx.pop();if(--left===0){if(first)star(s.id+'-'+i);good();say(t);const my=TOK;setTimeout(()=>{if(my===TOK){i++;draw()}},1800)}}
         else{first=false;bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}};line.append(b)});
-    box.append(el('div','inkcap',`${E('🔍','swing',70)} Tap all the <b>UPPER CASE</b> letters`),line,progress(s.qs.length,i))};
+    box.append(el('div','inkcap',`${E('🔍','swing',70)} Tap all the <b>UPPER CASE</b> letters`),line,progress(s.qs.length,i,k=>{TOK++;i=k;draw()}))};
   s.reset=()=>{i=0;draw()};s.max=s.qs.length},
 toy(s,body){const box=el('div','quiz'),sc=el('div','toysc',s.scene),sent=el('div','psent',''),os=el('div','opts');const seen=new Set();
   s.states.forEach(([lab,cls,t],k)=>{const b=el('button','opt',lab);b.style.cssText='font-size:38px;min-width:0;padding:6px 26px';
@@ -970,7 +970,7 @@ paint(s,body){const box=el('div','quiz');body.append(box);let i=0;const tc=c=>c=
       if(fill[0]&&fill[1]){if((fill[0]===c1&&fill[1]===c2)||(fill[0]===c2&&fill[1]===c1)){if(first)star(s.id+'-'+i);good();say(`I can see a ${c1} and ${c2} butterfly.`);$$('.z',bf).forEach(x=>x.onclick=null);const my=TOK;setTimeout(()=>{if(my===TOK){i++;draw()}},2400)}
         else{first=false;bad()}}});
     const my=TOK;setTimeout(()=>my===TOK&&say(`Colour the butterfly ${c1} and ${c2}.`),450);
-    box.append(cap,bf,pal,progress(s.qs.length,i))};
+    box.append(cap,bf,pal,progress(s.qs.length,i,k=>{TOK++;i=k;draw()}))};
   s.reset=()=>{i=0;draw()};s.max=s.qs.length},
 check(s,body){const box=el('div','chk');s.lines.forEach(t=>{const r=el('div','',`<span>${t}</span><span></span>`);
     ['😐','🙂','🤩'].forEach(f=>{const b=el('button','',f);b.onclick=()=>{$$('button',r).forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sfx.ok();pip('yay');if($$('.sel',box).length===3)$('#next').classList.add('hint')};r.lastChild.append(b)});box.append(r)});
@@ -1028,7 +1028,7 @@ blend(s,body){const box=el('div','quiz');body.append(box);let i=0;
       for(const [k,t] of ts.entries()){if(my!==TOK)return;t.classList.add('now');await lsnd(P[k]);t.classList.remove('now');await wait(90)}
       if(my!==TOK)return;tiles.classList.add('joined');pic.classList.add('show');await wait(300);if(my!==TOK)return;star(s.id+'-'+i);pip('yay');sfx.ok();await speak(w,.75);
       setTimeout(()=>{if(my===TOK){i++;draw()}},1300)};
-    box.append(el('div','inkcap',`${E('🔗','swing',60)} Tap the letters. Then <b>blend!</b>`),pic,tiles,go,progress(s.qs.length,i))};
+    box.append(el('div','inkcap',`${E('🔗','swing',60)} Tap the letters. Then <b>blend!</b>`),pic,tiles,go,progress(s.qs.length,i,k=>{TOK++;i=k;draw()}))};
   s.reset=()=>{i=0;draw()};s.max=s.qs.length},
 /* Look and say the sounds. Circle the letter: tap every car that carries the letter */
 spot(s,body){const box=el('div','quiz');body.append(box);let i=0;
@@ -1039,7 +1039,7 @@ spot(s,body){const box=el('div','quiz');body.append(box);let i=0;
     T.forEach((c,k)=>{const b=el('button','spc'+(c.length>1?' dg':''),c);b.style.animationDelay=-k*.25+'s';
       b.onclick=()=>{if(b.classList.contains('hit'))return;if(c===l){b.classList.add('hit');sfx.pop();lsnd(l);if(--left===0){if(first)star(s.id+'-'+i);good();tr.classList.add('go');const my=TOK;setTimeout(()=>{if(my===TOK){i++;draw()}},1700)}}
         else{first=false;bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');lsnd(c)}};tr.append(b)});
-    box.append(cap,tr,progress(s.qs.length,i));const my=TOK;setTimeout(()=>my===TOK&&lsnd(l),450)};
+    box.append(cap,tr,progress(s.qs.length,i,k=>{TOK++;i=k;draw()}));const my=TOK;setTimeout(()=>my===TOK&&lsnd(l),450)};
   s.reset=()=>{i=0;draw()};s.max=s.qs.length},
 /* Listen and circle: hear a letter's sound, pop the balloon with that letter */
 hear(s,body){const box=el('div','quiz');body.append(box);let i=0,qs=[];
@@ -1049,7 +1049,7 @@ hear(s,body){const box=el('div','quiz');body.append(box);let i=0,qs=[];
     q.o.forEach((t,k)=>{const b=el('button','bal',`<span>${t}</span>`);b.style.setProperty('--h',(k*83+i*47)%360);b.style.animationDelay=-k*.8+'s';b.style.animationDuration=2.4+k%3*.5+'s';
       b.onclick=()=>{if(t===q.l){sfx.pop();b.classList.add('pop');$$('.bal',sky).forEach(x=>{x.disabled=true;x!==b&&x.classList.add('away')});if(first)star(s.id+'-'+i);pip('yay');const my=TOK;lsnd(q.l).then(()=>my===TOK&&q.w&&speak(q.w));setTimeout(()=>{if(my===TOK){i++;draw()}},2000)}
         else{first=false;bad();lsnd(t);b.classList.remove('wob');void b.offsetWidth;b.classList.add('wob')}};sky.append(b)});
-    box.append(pr,sky,progress(qs.length,i));const my=TOK;setTimeout(()=>my===TOK&&lsnd(q.l),450)};
+    box.append(pr,sky,progress(qs.length,i,k=>{TOK++;i=k;draw()}));const my=TOK;setTimeout(()=>my===TOK&&lsnd(q.l),450)};
   s.reset=()=>{qs=s.qs.map(([l,w])=>({l,w,o:shuffle([l,...shuffle(s.pool.filter(x=>x!==l)).slice(0,3)])}));i=0;draw()};s.max=s.qs.length},
 /* Listen and tick (✔) the box: hear a sentence, tick picture A, B or C */
 tick(s,body){const box=el('div','quiz');body.append(box);let i=0;
@@ -1059,7 +1059,7 @@ tick(s,body){const box=el('div','quiz');body.append(box);let i=0;
     q.o.forEach((e,k)=>{const b=el('button','tbox',`<div class="tp">${E(e,GOVA[k],q.z||120)}</div><div class="tl"><span>${'ABCD'[k]}</span><i></i></div>`);b.style.animationDelay=k*.08+'s';
       b.onclick=()=>{if(k===q.a){b.classList.add('ok');$$('.tbox',row).forEach(x=>x.disabled=true);if(first)star(s.id+'-'+i);good();const my=TOK;say(q.full||q.say);setTimeout(()=>{if(my===TOK){i++;draw()}},2000)}
         else{first=false;bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}};row.append(b)});
-    box.append(pr,row,progress(s.qs.length,i));const my=TOK;setTimeout(()=>my===TOK&&say(q.say),450)};
+    box.append(pr,row,progress(s.qs.length,i,k=>{TOK++;i=k;draw()}));const my=TOK;setTimeout(()=>my===TOK&&say(q.say),450)};
   s.reset=()=>{i=0;draw()};s.max=s.qs.length},
 /* Look, trace and draw: pre-writing patterns traced over a dashed guide */
 pattern(s,body){const box=el('div','quiz');body.append(box);let i=0;const W=1240,H=300;
@@ -1080,7 +1080,7 @@ pattern(s,body){const box=el('div','quiz');body.append(box);let i=0;const W=1240
     const clr=el('button','again','🧽 Clear');clr.onclick=()=>{cx.clearRect(0,0,W,H);ink=0;ok.classList.remove('ready')};
     ok.onclick=()=>{if(!ok.classList.contains('ready')){bad();return}star(s.id+'-'+i);good();say(label);const my=TOK;setTimeout(()=>{if(my===TOK){i++;draw()}},1300)};
     const ctl=el('div','opts');ctl.append(clr,ok);
-    box.append(el('div','inkcap',`${E(emo,'write',64)} Trace the <b>${label}</b>`),pad,ctl,progress(s.items.length,i))};
+    box.append(el('div','inkcap',`${E(emo,'write',64)} Trace the <b>${label}</b>`),pad,ctl,progress(s.items.length,i,k=>{TOK++;i=k;draw()}))};
   s.reset=()=>{i=0;draw()};s.max=s.items.length},
 /* about / rights page with the developer card */
 credits(s,body){body.innerHTML=`<div class="cred">
