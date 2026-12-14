@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<title>مواد الصف الأول · Learning is Fun</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#23314f">
+<link rel="icon" type="image/png" sizes="192x192" href="../icons/hub-192.png">
+<link rel="apple-touch-icon" href="../icons/hub-apple.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مواد الصف الأول">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#23314f;--line:#e7dcc6;--ok:#2fb36b;--bad:#c92a2a;--a:#ff7a3d}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(#fff8ef,#ffe9d6) fixed;font-family:"Baloo Bhaijaan 2",system-ui,sans-serif;color:var(--ink);font-weight:700;line-height:1.5}
+main{width:min(760px,100%);margin:auto;padding:16px 14px 40px}
+h1{margin:6px 0 2px;font-size:clamp(24px,6vw,34px);font-weight:800}
+.sub{margin:0 0 14px;font-size:16px}.sub .jump{color:#1c5fb0;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;list-style:none;margin:0;padding:0}
+.subj{background:#fff;border:3px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.subj img{width:100%;height:auto;aspect-ratio:5/2;object-fit:cover;display:block;background:#f3e8d6}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+html,body{overflow-x:hidden}
+.subj .in{padding:10px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.subj h2{margin:0;font-size:20px}
+.st{font-size:14px;padding:3px 10px;border-radius:99px;background:#f3eee4;align-self:flex-start}
+.st.ok{background:#e3f7ea;color:#1d7a46}.st.old{background:#fff4d6;color:#8a5a00}.st.go{background:#e5f0ff;color:#1c5fb0}
+.open{margin-top:auto;display:block;text-align:center;text-decoration:none;color:#fff;background:var(--ink);border-radius:14px;padding:10px;font-size:17px;border:0;font:inherit;cursor:pointer;width:100%}
+.act{margin-top:16px;background:#fff;border:3px solid var(--line);border-radius:22px;padding:14px}
+.act h2{margin:0 0 4px;font-size:19px}.act p{margin:0 0 10px;font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row input{flex:1 1 200px;min-width:0;font:inherit;font-size:19px;padding:10px 12px;border:3px solid var(--line);border-radius:14px;direction:ltr;text-align:center;letter-spacing:.06em}
+.row button{font:inherit;font-size:17px;padding:10px 18px;border:0;border-radius:14px;background:var(--a);color:#fff;cursor:pointer}
+.row button:disabled{opacity:.6}
+.msg{min-height:1.5em;margin:10px 0 0;font-size:15px}.msg.bad{color:var(--bad)}.msg.good{color:#1d7a46}
+.prog{height:10px;border-radius:99px;background:#eee4d2;overflow:hidden;margin-top:8px;direction:ltr}.prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.links{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 16px;font-size:15px}.links a{color:var(--ink)}
+:focus-visible{outline:3px solid #2f8fe6;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <h1>مواد الصف الأول 📚</h1>
+  <p class="sub">المنهج الحكومي. في كل مادة الوحدة الأولى مجانية للتجربة. <a href="#act" class="jump">عندي كود الصف ↓</a></p>
+  <ul class="grid" id="grid" aria-label="المواد"></ul>
+  <section class="act" id="act" aria-labelledby="actT">
+    <h2 id="actT">🔑 كود الصف</h2>
+    <p id="actP">إن اشتريتم باقة الصف أو أكثر من مادة، اكتبوا الكود هنا مرة واحدة.</p>
+    <form class="row" id="f" novalidate>
+      <label for="code" class="sr">رمز التفعيل</label>
+      <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NIZ-XXXX-XXXX" inputmode="latin">
+      <button id="go" type="submit">تفعيل</button>
+    </form>
+    <div class="prog" id="prog" hidden><i></i></div>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  </section>
+  <nav class="links" aria-label="روابط">
+    <a href="parent.html">👨‍👩‍👧 صفحات وليّ الأمر</a>
+    <a href="https://wa.me/96897247727?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A8%D8%A7%D9%82%D8%A9%20%D8%A7%D9%84%D8%B5%D9%81%20%D8%A7%D9%84%D8%A3%D9%88%D9%84" target="_blank" rel="noopener">💬 اطلب الباقة على واتساب</a>
+  </nav>
+</main>
+<script id="cfg" type="application/json">{"subjects":[{"s":"english","name":"English is Fun","ar":"الإنجليزي","path":"../english-gov/","key":"egv-web","col":"gfam","salt":"bLIjT/DIjnNsjIOjbYtnZg==","iter":300000,"img":"../bg-english-gov.webp"},{"s":"maths","name":"الرياضيات الممتعة","ar":"الرياضيات","path":"../maths-gov/","key":"mgv-web","col":"gmfam","salt":"x3NzCgrLb4Z3fQWOTSR5cQ==","iter":300000,"img":"../bg-maths-gov.webp"},{"s":"science","name":"العلوم الممتعة","ar":"العلوم","path":"../science-gov/","key":"sgv-web","col":"gsfam","salt":"Gjff202ycul1q+4UMXU4RA==","iter":300000,"img":"../bg-science-gov.webp"},{"s":"arabic","name":"أحب لغتي","ar":"العربي","path":"../arabic-gov/","key":"agv-web","col":"gafam","salt":"D2S7QfsPDfYzeBjKIKsxEA==","iter":300000,"img":"../bg-arabic-gov.webp"}],"fam":{"p":"english-is-fun-cdec8","k":"AIzaSyBXY6KlzyR3rt6ma5WwObkm2FwQlEfWamA"}}</script>
+<script>/* RL — small, dependency-free crypto used by the bundle, identical in the browser and in Node.
+   Written in plain JS (not WebCrypto) because the file must also unlock when opened from WhatsApp or a
+   file manager, where the page is not always a "secure context" and crypto.subtle is missing.
+   Primitives are standard: SHA-256, HMAC-SHA256, PBKDF2-HMAC-SHA256 and AES. The cipher is AES-256 in counter
+   mode (AES-256-CTR), authenticated with a separate HMAC-SHA256 tag (encrypt-then-MAC).
+   tools/selftest.mjs checks SHA-256, HMAC, PBKDF2 and AES against Node's own crypto. */
+const RL=(()=>{
+  const K=new Int32Array(64),H0=new Int32Array(8),W=new Int32Array(64);
+  {let n=0;for(let p=2;n<64;p++){let prime=true;for(let d=2;d*d<=p;d++)if(p%d===0){prime=false;break}
+    if(prime){if(n<8)H0[n]=(Math.pow(p,1/2)%1)*4294967296|0;K[n++]=(Math.pow(p,1/3)%1)*4294967296|0}}}
+  function comp(h,b,o){
+    for(let i=0;i<16;i++,o+=4)W[i]=b[o]<<24|b[o+1]<<16|b[o+2]<<8|b[o+3];
+    for(let i=16;i<64;i++){const x=W[i-15],y=W[i-2];
+      W[i]=(W[i-16]+((x>>>7|x<<25)^(x>>>18|x<<14)^(x>>>3))+W[i-7]+((y>>>17|y<<15)^(y>>>19|y<<13)^(y>>>10)))|0}
+    let a=h[0],bb=h[1],c=h[2],d=h[3],e=h[4],f=h[5],g=h[6],hh=h[7];
+    for(let i=0;i<64;i++){
+      const t1=(hh+((e>>>6|e<<26)^(e>>>11|e<<21)^(e>>>25|e<<7))+((e&f)^(~e&g))+K[i]+W[i])|0;
+      const t2=(((a>>>2|a<<30)^(a>>>13|a<<19)^(a>>>22|a<<10))+((a&bb)^(a&c)^(bb&c)))|0;
+      hh=g;g=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0}
+    h[0]=(h[0]+a)|0;h[1]=(h[1]+bb)|0;h[2]=(h[2]+c)|0;h[3]=(h[3]+d)|0;h[4]=(h[4]+e)|0;h[5]=(h[5]+f)|0;h[6]=(h[6]+g)|0;h[7]=(h[7]+hh)|0}
+  const out=(h,o,at=0)=>{for(let i=0;i<8;i++){const v=h[i];o[at++]=v>>>24;o[at++]=v>>>16&255;o[at++]=v>>>8&255;o[at++]=v&255}return o};
+  /* finish a hash whose state h has already absorbed `pre` bytes */
+  function fin(h,data,pre){const n=data.length,p=new Uint8Array(((n+72)>>6)<<6);p.set(data);p[n]=128;
+    const bits=(pre+n)*8,L=p.length;p[L-8]=0;p[L-5]=Math.floor(bits/4294967296)&255;p[L-4]=bits>>>24;p[L-3]=bits>>>16&255;p[L-2]=bits>>>8&255;p[L-1]=bits&255;
+    for(let o=0;o<L;o+=64)comp(h,p,o);return out(h,new Uint8Array(32))}
+  const sha256=d=>fin(H0.slice(),d,0);
+  function hkey(key){if(key.length>64)key=sha256(key);const a=new Uint8Array(64),b=new Uint8Array(64);
+    for(let i=0;i<64;i++){const k=key[i]||0;a[i]=k^0x36;b[i]=k^0x5c}const I=H0.slice(),O=H0.slice();comp(I,a,0);comp(O,b,0);return{I,O}}
+  const hmac=(ks,msg)=>fin(ks.O.slice(),fin(ks.I.slice(),msg,64),64);
+  /* fast path: HMAC of a message shorter than 56 bytes, written into `o` without allocating */
+  const B1=new Uint8Array(64),B2=new Uint8Array(64),T=new Int32Array(8),D=new Uint8Array(32);
+  B2[32]=128;B2[62]=3;B2[63]=0;                                  /* outer block: 32-byte digest, total 96 bytes = 768 bits */
+  function small(ks,msg,len,o){B1.fill(0);for(let i=0;i<len;i++)B1[i]=msg[i];B1[len]=128;const bits=(64+len)*8;B1[62]=bits>>>8;B1[63]=bits&255;
+    T.set(ks.I);comp(T,B1,0);out(T,D);for(let i=0;i<32;i++)B2[i]=D[i];T.set(ks.O);comp(T,B2,0);return out(T,o)}
+  function pbkdf2(pass,salt,iter,blocks){const ks=hkey(pass),res=new Uint8Array(32*blocks),U=new Uint8Array(32);
+    for(let b=1;b<=blocks;b++){const first=new Uint8Array(salt.length+4);first.set(salt);first[salt.length+3]=b;
+      const u=hmac(ks,first),t=u.slice();U.set(u);
+      for(let j=1;j<iter;j++){small(ks,U,32,U);for(let i=0;i<32;i++)t[i]^=U[i]}
+      res.set(t,(b-1)*32)}
+    return res}
+  /* AES (FIPS-197): S-box and the four round tables are computed, not typed in */
+  const S=new Uint8Array(256),T0=new Int32Array(256),T1=new Int32Array(256),T2=new Int32Array(256),T3=new Int32Array(256);
+  {let p=1,q=1;do{p=(p^(p<<1)^(p&128?0x1b:0))&255;q^=q<<1;q^=q<<2;q^=q<<4;q&=255;if(q&128)q^=9;
+      S[p]=(q^((q<<1|q>>>7)&255)^((q<<2|q>>>6)&255)^((q<<3|q>>>5)&255)^((q<<4|q>>>4)&255)^0x63)&255}while(p!==1);S[0]=0x63;
+    for(let i=0;i<256;i++){const s=S[i],s2=(s<<1^(s&128?0x1b:0))&255,t=s2<<24|s<<16|s<<8|(s2^s);
+      T0[i]=t;T1[i]=t>>>8|t<<24;T2[i]=t>>>16|t<<16;T3[i]=t>>>24|t<<8}}
+  const sub=w=>S[w>>>24]<<24|S[w>>>16&255]<<16|S[w>>>8&255]<<8|S[w&255];
+  /* round keys for a 16-, 24- or 32-byte key (the bundle uses 32 bytes: AES-256, 14 rounds) */
+  function aesKey(key){const nk=key.length>>2,nr=nk+6,w=new Int32Array(4*(nr+1));
+    for(let i=0;i<nk;i++)w[i]=key[4*i]<<24|key[4*i+1]<<16|key[4*i+2]<<8|key[4*i+3];
+    for(let i=nk,rc=1;i<w.length;i++){let t=w[i-1];
+      if(i%nk===0){t=sub(t<<8|t>>>24)^rc<<24;rc=(rc<<1^(rc&128?0x1b:0))&255}else if(nk>6&&i%nk===4)t=sub(t);
+      w[i]=w[i-nk]^t}
+    return{w,nr}}
+  /* encrypt one 16-byte block: b[bo..] -> o[oo..] */
+  function aesBlock(rk,b,bo,o,oo){const w=rk.w,nr=rk.nr;
+    let a=(b[bo]<<24|b[bo+1]<<16|b[bo+2]<<8|b[bo+3])^w[0],c=(b[bo+4]<<24|b[bo+5]<<16|b[bo+6]<<8|b[bo+7])^w[1],
+        d=(b[bo+8]<<24|b[bo+9]<<16|b[bo+10]<<8|b[bo+11])^w[2],e=(b[bo+12]<<24|b[bo+13]<<16|b[bo+14]<<8|b[bo+15])^w[3],k=4;
+    for(let r=1;r<nr;r++,k+=4){
+      const a2=T0[a>>>24]^T1[c>>>16&255]^T2[d>>>8&255]^T3[e&255]^w[k],c2=T0[c>>>24]^T1[d>>>16&255]^T2[e>>>8&255]^T3[a&255]^w[k+1],
+            d2=T0[d>>>24]^T1[e>>>16&255]^T2[a>>>8&255]^T3[c&255]^w[k+2],e2=T0[e>>>24]^T1[a>>>16&255]^T2[c>>>8&255]^T3[d&255]^w[k+3];
+      a=a2;c=c2;d=d2;e=e2}
+    const f=[(S[a>>>24]<<24|S[c>>>16&255]<<16|S[d>>>8&255]<<8|S[e&255])^w[k],(S[c>>>24]<<24|S[d>>>16&255]<<16|S[e>>>8&255]<<8|S[a&255])^w[k+1],
+             (S[d>>>24]<<24|S[e>>>16&255]<<16|S[a>>>8&255]<<8|S[c&255])^w[k+2],(S[e>>>24]<<24|S[a>>>16&255]<<16|S[c>>>8&255]<<8|S[d&255])^w[k+3]];
+    for(let i=0;i<4;i++){const v=f[i];o[oo++]=v>>>24;o[oo++]=v>>>16&255;o[oo++]=v>>>8&255;o[oo++]=v&255}return o}
+  /* AES-256 in counter mode (NIST SP 800-38A): counter block = 12-byte nonce || 32-bit block number from 0.
+     XORs data with the keystream, so the same call encrypts and decrypts. Same output as Node's 'aes-256-ctr'. */
+  function stream(encKey,nonce,data){const rk=aesKey(encKey),m=new Uint8Array(16),blk=new Uint8Array(16),o=new Uint8Array(data.length);m.set(nonce);
+    for(let c=0,p=0;p<data.length;c++){m[12]=c>>>24;m[13]=c>>>16&255;m[14]=c>>>8&255;m[15]=c&255;aesBlock(rk,m,0,blk,0);
+      const n=Math.min(16,data.length-p);for(let i=0;i<n;i++,p++)o[p]=data[p]^blk[i]}
+    return o}
+  const cat=(...a)=>{const o=new Uint8Array(a.reduce((s,x)=>s+x.length,0));let p=0;for(const x of a){o.set(x,p);p+=x.length}return o};
+  const tag=(macKey,nonce,ct)=>hmac(hkey(macKey),cat(nonce,ct)).slice(0,16);
+  const seal=(keys,nonce,plain)=>{const ct=stream(keys.subarray(0,32),nonce,plain);return{ct,tag:tag(keys.subarray(32,64),nonce,ct)}};
+  /* returns the plaintext, or null when the code is wrong or the data was altered */
+  function open(keys,nonce,ct,tg){const t=tag(keys.subarray(32,64),nonce,ct);let d=0;for(let i=0;i<16;i++)d|=t[i]^tg[i];return d?null:stream(keys.subarray(0,32),nonce,ct)}
+  const utf8=s=>new TextEncoder().encode(s),text=b=>new TextDecoder().decode(b);
+  const b64=b=>{let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return btoa(s)};
+  const unb64=s=>{const r=atob(s),o=new Uint8Array(r.length);for(let i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o};
+  /* the code as typed: letters and digits only, upper case, so dashes, spaces and case never matter */
+  const norm=c=>String(c).toUpperCase().replace(/[^A-Z0-9]/g,'');
+  const keysFor=(code,salt,iter)=>pbkdf2(utf8(norm(code)),salt,iter,2);
+  return{sha256,hkey,hmac,pbkdf2,aesKey,aesBlock,stream,seal,open,utf8,text,b64,unb64,norm,keysFor,cat}})();
+</script>
+<script>
+(function(){
+  const C=JSON.parse(document.getElementById('cfg').textContent),$=id=>document.getElementById(id);
+  const HK='g1gov-hub',norm=RL.norm,hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
+  const ARD=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+  /* this page keeps only its own state: { code, inc: [subjects the code opens], targets: [subjects reserved], done | pending }.
+     It never writes into a subject's storage: a subject saves the code itself when it is opened with #nzcode. */
+  const hubGet=()=>{try{const o=JSON.parse(localStorage.getItem(HK)||'null');return o&&typeof o.code==='string'?o:null}catch(e){return null}};
+  const hubSet=o=>{try{localStorage.setItem(HK,JSON.stringify(o));const b=hubGet();return!!b&&b.code===o.code&&!!b.done===!!o.done}catch(e){return false}};
+  /* a subject's saved code, read only; a damaged entry reads as none */
+  const subCode=s=>{try{const o=JSON.parse(localStorage.getItem(s.key)||'{}');return o&&typeof o.code==='string'?o.code:''}catch(e){return''}};
+  const devId=()=>{let d=localStorage.getItem('epa-device');if(!/^[0-9a-f]{16}$/.test(d||'')){d=hex(crypto.getRandomValues(new Uint8Array(8)));localStorage.setItem('epa-device',d)}return d};
+  function say(t,c){const m=$('msg');m.textContent=t;m.className='msg '+(c||'')}
+  function bar(x){const p=$('prog');if(x==null){p.hidden=true;return}p.hidden=false;p.firstElementChild.style.width=(100*x)+'%'}
+
+  function draw(){const h=hubGet(),G=$('grid');G.innerHTML='';
+    for(const s of C.subjects){const sc=subCode(s),mine=h&&h.done&&h.inc.includes(s.s);let st,cls;
+      if(h&&sc&&sc===norm(h.code)){st='✅ الكود محفوظ في المادة';cls='ok'}
+      else if(sc){st='🔑 كود سابق محفوظ — يُتحقق منه داخل المادة';cls='old'}
+      else if(mine&&h.targets.includes(s.s)){st='📌 محجوزة لهذا الجهاز — افتحها لإتمام التفعيل';cls='go'}
+      else{st='🎁 الوحدة الأولى مجانية';cls=''}
+      const li=document.createElement('li');li.className='subj';
+      li.innerHTML=`<img src="${s.img}" alt="" width="1200" height="675" loading="lazy"><div class="in"><h2>${s.name}</h2><span class="st ${cls}">${st}</span><button type="button" class="open">افتح ${s.ar}</button></div>`;
+      li.querySelector('button').onclick=()=>go(s);G.append(li)}
+    if(h&&h.pending&&!h.done){$('actP').textContent='لم يكتمل تفعيل الكود السابق. اضغطوا «تفعيل» لإكماله.';$('code').value=h.code}
+  }
+  /* opening a subject: the bundle code travels in the address (#nzcode) only to a subject that has no code of its own
+     yet. The subject's state is read again now, at the click, not trusted from when the code was activated. */
+  function go(s){const h=hubGet(),sc=subCode(s);let url=s.path;
+    if(h&&h.done&&h.targets.includes(s.s)&&!sc)url+='#nzcode='+norm(h.code);
+    location.href=url}
+
+  /* the keys of the code for each subject (slow on purpose): in a worker so the page keeps moving */
+  function derive(code,list){return new Promise((ok,no)=>{let w;try{w=new Worker('derive.js')}catch(e){no(e);return}
+    const out=[];w.onmessage=e=>{const m=e.data;if(m.err){w.terminate();no(new Error(m.err));return}
+      out[m.i]=m;bar((m.i+1)/list.length*.7);if(out.filter(Boolean).length===list.length){w.terminate();ok(out)}};
+    w.onerror=e=>{w.terminate();no(e)};w.postMessage({code,list:list.map(s=>({salt:s.salt,iter:s.iter}))})})}
+  /* which subjects open with this code: their licence list has an entry for it that its keys open. A list that cannot
+     be fetched stops everything (never read as "this subject is not included") */
+  async function included(code){const ks=await derive(code,C.subjects),inc=[];
+    for(let i=0;i<C.subjects.length;i++){const s=C.subjects[i],k=RL.unb64(ks[i].k);
+      const r=await fetch(s.path+'lic.json',{cache:'no-store'});if(!r.ok)throw new Error('lic');const L=await r.json(),e=L[ks[i].id];
+      if(e&&RL.open(k,RL.unb64(e.n),RL.unb64(e.c),RL.unb64(e.t)))inc.push({s:s.s,col:s.col,fam:ks[i].fam})}
+    return inc}
+
+  /* Firestore over its plain REST interface (same project and rules as the subjects) */
+  const F=C.fam,DB='projects/'+F.p+'/databases/(default)/documents/',BASE=(F.h||'https://firestore.googleapis.com')+'/v1/'+DB;
+  const KEY=F.k?'key='+encodeURIComponent(F.k):'';
+  async function seatOf(t){const r=await fetch(BASE+t.col+'/'+t.fam+'/dev/c'+(KEY?'?'+KEY:''),{cache:'no-store',credentials:'omit'});
+    if(r.status===404)return null;if(!r.ok){const e=new Error('fs '+r.status);e.status=r.status;throw e}
+    const d=await r.json();return d.fields&&d.fields.d?d.fields.d.stringValue:''}
+  /* all the missing seats in ONE request: Firestore applies every write or none */
+  async function commit(list,me){const now=String(Date.now());
+    const r=await fetch((F.h||'https://firestore.googleapis.com')+'/v1/projects/'+F.p+'/databases/(default)/documents:commit'+(KEY?'?'+KEY:''),{method:'POST',cache:'no-store',credentials:'omit',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({writes:list.map(t=>({update:{name:DB+t.col+'/'+t.fam+'/dev/c',fields:{d:{stringValue:me},t:{integerValue:now}}},currentDocument:{exists:false}}))})});
+    if(!r.ok){const e=new Error('fs '+r.status);e.status=r.status;throw e}}
+  const TAKEN='هذا الرمز مفعَّل على جهاز آخر. الرمز الواحد يعمل على جهاز واحد فقط. لنقله إلى هذا الجهاز تواصلوا معنا على واتساب 97247727.';
+  const NET='تعذّر إتمام التفعيل الآن. تأكدوا من الاتصال بالإنترنت ثم اضغطوا «تفعيل» مرة أخرى.';
+  /* what one reading of the seats says: 'taken' one is another device's, 'mine' all this device's, 'gap' some still
+     empty. The same reading also names the empty seats, so nothing is decided from two different readings. */
+  const kind=(v,me)=>v.some(d=>d!==null&&d!==me)?'taken':v.every(d=>d===me)?'mine':'gap';
+
+  async function activate(raw){const code=norm(raw);
+    if(code.length<6){say('اكتبوا الرمز كما وصلكم.','bad');return}
+    $('go').disabled=true;say('جارٍ التحقق من الرمز في المواد الأربع…');bar(0);
+    try{
+      let inc;try{inc=await included(code)}catch(e){say('تعذّر التحقق من الرمز. تأكدوا من الاتصال بالإنترنت ثم أعيدوا المحاولة.','bad');return}
+      if(!inc.length){say('الرمز غير صحيح. تأكدوا من كتابته كما وصلكم، أو تواصلوا معنا.','bad');return}
+      /* a subject that keeps another code of its own is left as it is: no seat for it, the code is not sent to it */
+      const tg=inc.filter(t=>{const sc=subCode(C.subjects.find(s=>s.s===t.s));return!sc||sc===code});
+      const me=devId(),pend={code,inc:inc.map(t=>t.s),targets:tg.map(t=>t.s),pending:1};
+      say('جارٍ حجز المواد لهذا الجهاز…');bar(.8);
+      /* a seat that cannot be read stops everything: nothing is written from a partial reading */
+      const read=async()=>{try{return await Promise.all(tg.map(seatOf))}catch(e){return null}};
+      let state,status=0,v;
+      for(let tries=0;tries<2;tries++){
+        if(!(v=await read())){hubSet(pend);say(NET,'bad');return}
+        state=kind(v,me);if(state!=='gap')break;
+        /* only the seats this reading found empty, all in one request that fails whole if any of them was taken since */
+        try{await commit(tg.filter((t,i)=>v[i]===null),me)}catch(e){status=e.status|0}
+        /* the answer may have been lost after the server applied it: what counts is what the seats say now */
+        if(!(v=await read())){hubSet(pend);say(NET,'bad');return}
+        state=kind(v,me);if(state!=='gap'||status===403)break}
+      if(state==='taken'){say(TAKEN,'bad');return}
+      if(state==='gap'){hubSet(pend);say(status===403?'تعذّر التفعيل. تواصلوا معنا على واتساب 97247727.':NET,'bad');return}
+      const doneO={code,inc:inc.map(t=>t.s),targets:tg.map(t=>t.s),done:1};
+      if(!hubSet(doneO)){say('تعذّر حفظ الرمز على هذا الجهاز. أفرغوا بعض المساحة ثم أعيدوا المحاولة.','bad');return}
+      bar(1);const kept=inc.length-tg.length;
+      const n=tg.length,what=n===1?'مادة واحدة':n===2?'مادتين':ARD(n)+' مواد';
+      say(`✅ تم حجز ${what} لهذا الجهاز. افتحوا ${n===1?'المادة':'كل مادة'} لإتمام التفعيل.`+(kept?` وبقيت ${kept===1?'مادة واحدة':ARD(kept)+' مواد'} بكودها السابق.`:''),'good');
+      $('code').value='';draw()
+    }finally{$('go').disabled=false;setTimeout(()=>bar(null),800)}}
+
+  $('f').onsubmit=e=>{e.preventDefault();activate($('code').value)};
+  draw();
+  addEventListener('pageshow',draw);addEventListener('storage',draw);
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
