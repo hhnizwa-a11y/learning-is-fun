@@ -1,6 +1,6 @@
 /* The grade page's worker: keeps its own few files so the page opens with no connection. It answers only for this
    folder; everything else (the subjects' licence lists, Firestore) goes to the network untouched. */
-const C = 'g1gov-fa4842ab7d', CORE = ["./","index.html","derive.js","parent.html","manifest.webmanifest"];
+const C = 'g1gov-a38766ab8e', CORE = ["./","index.html","derive.js","install.js","parent.html","manifest.webmanifest"];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
   .then(ks => Promise.all(ks.filter(k => k.startsWith('g1gov-') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
