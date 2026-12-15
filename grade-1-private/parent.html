@@ -38,13 +38,15 @@ a.p small{display:block;font-size:14px;opacity:.85;font-weight:500}
   <li><a class="p" href="../maths/parent.html">Maths is Fun<small>متابعة الرياضيات</small></a></li>
   <li><a class="p" href="../science/parent.html">Science is Fun<small>متابعة العلوم</small></a></li>
   <li><a class="p" href="../arabic-gov/parent.html">أحب لغتي<small>متابعة العربي</small></a></li></ul>
-  <p><a class="back" href="./">↩ مواد الصف الأول</a></p>
+  <p><a class="back" href="./" data-own>↩ مواد الصف الأول</a></p>
 </main>
 <script src="install.js"></script>
 <script>
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   /* the same install bar as the grade page: it installs «مواد الصف الأول», which has this page in it */
   try{INST.init({icon:'icon-192.png',mark:'grade-1-private'});INST.bar(document.getElementById('instBar'))}catch(e){}
+  /* the page's own installed app (Astra 10/11): its links to its other page carry its mark (?app=), so a reload there after the window's session was lost still knows the window; in a browser tab or another app's window they stay plain */
+  try{if(matchMedia('(display-mode: standalone)').matches&&(new URLSearchParams(location.search).get('app')==='grade-1-private'||sessionStorage.getItem('ins-app')==='grade-1-private'))document.querySelectorAll('a[data-own]').forEach(a=>a.href=a.getAttribute('href')+'?app=grade-1-private')}catch(e){}
 </script>
 </body>
 </html>
