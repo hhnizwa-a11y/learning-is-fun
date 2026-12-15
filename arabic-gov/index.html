@@ -303,7 +303,8 @@ footer{margin-top:26px;text-align:center;font-size:14px;color:#6b7791;line-heigh
   <button class="musb" id="musB" type="button" aria-label="متحف إنجازاتي: My Medal Collection"></button>
   <div id="goalC" hidden></div>
   <div class="grid" id="grid"></div>
-  <a class="parl" href="../grade-1-gov/">📚 مواد صفي: كل مواد الصف الأول</a>
+  <a class="parl" id="gradeL" href="../grade-1-gov/">📚 مواد صفي: كل مواد الصف الأول</a>
+  <script>try{if(localStorage.getItem('g1-grade')==='priv')document.getElementById('gradeL').href='../grade-1-private/'}catch(e){}</script>
   <a class="parl" id="parL" hidden target="_blank" rel="noopener">👨‍👩‍👧 صفحة وليّ الأمر: تابعوا تقدّم طفلكم وضعوا له هدفًا</a>
 
   <section class="box" id="act">
