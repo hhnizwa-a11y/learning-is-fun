@@ -1,0 +1,31 @@
+{
+ "lang": "ar",
+ "dir": "rtl",
+ "id": "grade-4-gov",
+ "name": "مواد الصف الرابع – Learning is Fun",
+ "short_name": "مواد الصف الرابع",
+ "description": "مواد الصف الرابع الحكومي الأربع في مكان واحد، بكود واحد للصف",
+ "start_url": "./?app=grade-4-gov",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#fff8ef",
+ "theme_color": "#23314f",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
