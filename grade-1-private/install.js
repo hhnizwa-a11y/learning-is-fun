@@ -11,9 +11,9 @@
 const INST=(()=>{
   const ua=navigator.userAgent||'',el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
   const ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/android/i.test(ua);
-  const alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  let alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   /* a browser inside another app cannot put an icon on the home screen; these are the ones that say who they are */
-  const inapp=/FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|musical_ly|Bytedance|Snapchat|Twitter|LinkedInApp|; wv\)/i.test(ua);
+  let inapp=/FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|musical_ly|Bytedance|Snapchat|Twitter|LinkedInApp|; wv\)/i.test(ua);
   const samsung=/SamsungBrowser/i.test(ua),phone=/iphone|ipod/i.test(ua),safari=ios&&!/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua)&&!inapp;
   const link=location.origin+location.pathname;
   let dp=null,o={},ov=null,bar=null;
@@ -99,7 +99,14 @@ const INST=(()=>{
   /* a press on the bar (a press is what lets the browser open its window) */
   async function go(){if(alone)return;if(dp){if(await ask())done();return}sheet()}
   return{ios,android,alone,inapp,
-    init(opts){o=opts||{}},
+    init(opts){o=opts||{};
+      /* opts.mark (the grade pages only): the page's own installed app starts at ?app=<mark>. Outside iPhone and iPad a
+         standalone window that did not start there is another installed app's window showing this page (on Android a
+         link from the installed store opens in the store's own window: Hamza's phone, 2026-12-15). Nothing installs
+         from there, so the bar stays, and its sheet opens the page in Chrome. */
+      if(o.mark&&alone&&!ios){let me=new URLSearchParams(location.search).get('app')===o.mark;
+        try{if(me)sessionStorage.setItem('ins-app',o.mark);else me=sessionStorage.getItem('ins-app')===o.mark}catch(e){}
+        if(!me){alone=false;inapp=true}}},
     /* the bar at the top of the menu: there for as long as the app runs in a browser */
     bar(host){if(alone||!host)return;style();
       bar=el('button','ins-bar','<img alt=""><span>ثبّتوا التطبيق على شاشة الجهاز<small>يفتح بضغطة من أيقونته ويعمل بلا إنترنت</small></span><i>تثبيت</i>');

@@ -254,7 +254,7 @@ const RL=(()=>{
   addEventListener('pageshow',draw);addEventListener('storage',draw);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   /* the bar «ثبّتوا التطبيق على شاشة الجهاز» of the subjects' apps (install.js), for as long as the page runs in a browser */
-  try{INST.init({icon:'icon-192.png',codes:true,code:()=>!!hubGet(),wa:()=>document.querySelector('.links a[href^="https://wa.me/"]').href});INST.bar(document.getElementById('instBar'))}catch(e){}
+  try{INST.init({icon:'icon-192.png',mark:'grade-1-private',codes:true,code:()=>!!hubGet(),wa:()=>document.querySelector('.links a[href^="https://wa.me/"]').href});INST.bar(document.getElementById('instBar'))}catch(e){}
 })();
 </script>
 </body>

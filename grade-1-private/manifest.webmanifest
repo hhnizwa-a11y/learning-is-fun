@@ -5,7 +5,7 @@
  "name": "مواد الصف الأول (المدارس الخاصة) – Learning is Fun",
  "short_name": "مواد الصف الأول",
  "description": "مواد الصف الأول للمدارس الخاصة الأربع في مكان واحد، بكود واحد للصف",
- "start_url": "./",
+ "start_url": "./?app=grade-1-private",
  "scope": "./",
  "display": "standalone",
  "background_color": "#fff8ef",
