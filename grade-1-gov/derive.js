@@ -1,5 +1,6 @@
 /* The keys of a code for each subject (PBKDF2, slow on purpose), off the page. Same derivation as the subjects' own
-   tryCode: keys = PBKDF2(code, subject salt, iter), id = HMAC(keys[32:64], 'id')[:16], family = HMAC(keys[32:64], 'family')[:32]. */
+   tryCode: keys = PBKDF2(code, subject salt, iter), id = HMAC(keys[32:64], 'id')[:16], family = HMAC(keys[32:64], 'family')[:32].
+   pk = HMAC(keys[32:64], 'parent-pin'): the key a subject's parent page hashes the parent's 4 digits with (the grade's parents' page, 2026-12-18). */
 /* RL — small, dependency-free crypto used by the bundle, identical in the browser and in Node.
    Written in plain JS (not WebCrypto) because the file must also unlock when opened from WhatsApp or a
    file manager, where the page is not always a "secure context" and crypto.subtle is missing.
@@ -87,5 +88,5 @@ const RL=(()=>{
 const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
 onmessage=e=>{try{const{code,list}=e.data;
   list.forEach((s,i)=>{const k=RL.keysFor(code,RL.unb64(s.salt),s.iter),hk=RL.hkey(k.subarray(32,64));
-    postMessage({i,k:RL.b64(k),id:hex(RL.hmac(hk,RL.utf8('id'))).slice(0,16),fam:hex(RL.hmac(hk,RL.utf8('family'))).slice(0,32)})})
+    postMessage({i,k:RL.b64(k),id:hex(RL.hmac(hk,RL.utf8('id'))).slice(0,16),fam:hex(RL.hmac(hk,RL.utf8('family'))).slice(0,32),pk:hex(RL.hmac(hk,RL.utf8('parent-pin')))})})
 }catch(err){postMessage({err:String(err&&err.message||err)})}};
