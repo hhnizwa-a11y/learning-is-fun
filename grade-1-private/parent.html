@@ -170,11 +170,18 @@ const RL=(()=>{
     w.onerror=e=>{w.terminate();no(e)};w.postMessage({code,list:list.map(s=>({salt:s.salt,iter:s.iter}))})})}
   /* the subjects the code opens, each with its family: its licence list has an entry for the code that its keys open.
      A list that cannot be fetched stops everything (never read as "this subject is not included") */
+  /* the four licence lists. They are large and the apps' host sends them slowly (2026-12-18: 3–8 s for the four), so
+     they start downloading as soon as a code is being typed and are ready when the button is pressed. A download
+     younger than two minutes is used again; one that failed is forgotten, so the next try fetches afresh. */
+  let licPre=null;
+  function licLists(){if(licPre&&Date.now()-licPre.t<120000)return licPre.p;
+    const p=Promise.all(C.subjects.map(s=>fetch(s.path+'lic.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('lic');return r.json()})));
+    const me={t:Date.now(),p};licPre=me;p.catch(()=>{if(licPre===me)licPre=null});return p}
   async function families(code){
-    /* the four lists are fetched while the keys are derived (2026-12-18); any list that fails still stops everything */
-    const lists=C.subjects.map(s=>fetch(s.path+'lic.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('lic');return r.json()}));
-    lists.forEach(p=>p.catch(()=>{}));
-    const ks=await derive(code,C.subjects),Ls=await Promise.all(lists),out=[];
+    /* the four lists are fetched while the keys are derived (2026-12-18), or were already fetched while the code was
+       being typed; any list that fails still stops everything */
+    const lists=licLists();lists.catch(()=>{});
+    const ks=await derive(code,C.subjects),Ls=await lists,out=[];
     for(let i=0;i<C.subjects.length;i++){const s=C.subjects[i],k=RL.unb64(ks[i].k),L=Ls[i],e=L[ks[i].id];
       if(e&&RL.open(k,RL.unb64(e.n),RL.unb64(e.c),RL.unb64(e.t)))out.push({s,fid:ks[i].fam,pk:ks[i].pk})}
     return out}
@@ -198,6 +205,7 @@ const RL=(()=>{
       say(t,ready?'good':'');$('code').value=''
     }finally{$('go').disabled=false;setTimeout(()=>bar(null),800)}}
   $('f').onsubmit=e=>{e.preventDefault();enter($('code').value)};
+  $('code').addEventListener('input',()=>{if($('code').value.trim())licLists().catch(()=>{})});
   draw();addEventListener('pageshow',draw);addEventListener('storage',draw);
 })();
 </script>

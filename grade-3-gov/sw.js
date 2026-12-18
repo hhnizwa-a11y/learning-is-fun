@@ -1,6 +1,6 @@
 /* The grade page's worker: keeps its own few files so the page opens with no connection. It answers only for this
    folder; everything else (the subjects' licence lists, Firestore) goes to the network untouched. */
-const C = 'g3gov-97ce2558e3', CORE = ["./","index.html","derive.js","install.js","parent.html","manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable-512.png","icon-apple.png"];
+const C = 'g3gov-41d8fd44b2', CORE = ["./","index.html","derive.js","install.js","parent.html","manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable-512.png","icon-apple.png"];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
   .then(ks => Promise.all(ks.filter(k => k.startsWith('g3gov-') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
