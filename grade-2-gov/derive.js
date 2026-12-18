@@ -86,7 +86,15 @@ const RL=(()=>{
   return{sha256,hkey,hmac,pbkdf2,aesKey,aesBlock,stream,seal,open,utf8,text,b64,unb64,norm,keysFor,cat}})();
 
 const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
-onmessage=e=>{try{const{code,list}=e.data;
-  list.forEach((s,i)=>{const k=RL.keysFor(code,RL.unb64(s.salt),s.iter),hk=RL.hkey(k.subarray(32,64));
-    postMessage({i,k:RL.b64(k),id:hex(RL.hmac(hk,RL.utf8('id'))).slice(0,16),fam:hex(RL.hmac(hk,RL.utf8('family'))).slice(0,32),pk:hex(RL.hmac(hk,RL.utf8('parent-pin')))})})
+/* 2026-12-18, speed («سرّعه محليًّا»): the browser's own PBKDF2 (WebCrypto, native and about ten times faster than RL),
+   the four subjects at once. Same bytes as RL.keysFor: PBKDF2-HMAC-SHA256(norm(code), salt, iter), 64 bytes.
+   Where crypto.subtle is missing or refuses (not a secure context, an old browser), RL does the subjects not done yet. */
+const one=(i,k)=>{const hk=RL.hkey(k.subarray(32,64));
+  postMessage({i,k:RL.b64(k),id:hex(RL.hmac(hk,RL.utf8('id'))).slice(0,16),fam:hex(RL.hmac(hk,RL.utf8('family'))).slice(0,32),pk:hex(RL.hmac(hk,RL.utf8('parent-pin')))})};
+async function fast(code,s){const sub=self.crypto&&self.crypto.subtle;if(!sub)throw new Error('no subtle');
+  const base=await sub.importKey('raw',RL.utf8(RL.norm(code)),'PBKDF2',false,['deriveBits']);
+  return new Uint8Array(await sub.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:RL.unb64(s.salt),iterations:s.iter},base,512))}
+onmessage=async e=>{try{const{code,list}=e.data,done=new Set();
+  try{await Promise.all(list.map(async(s,i)=>{const k=await fast(code,s);if(!done.has(i)){done.add(i);one(i,k)}}))}catch(err){}
+  list.forEach((s,i)=>{if(!done.has(i)){done.add(i);one(i,RL.keysFor(code,RL.unb64(s.salt),s.iter))}})
 }catch(err){postMessage({err:String(err&&err.message||err)})}};
