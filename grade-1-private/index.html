@@ -54,12 +54,36 @@ html,body{overflow-x:hidden}
 .gband h1{margin:0;font-size:clamp(26px,6.5vw,34px);line-height:1.3;color:#fff}
 .gsub{margin:0;font-size:15px;font-weight:600;line-height:1.5}
 .gbtn{flex:none;font:inherit;font-weight:800;font-size:19px;padding:9px 20px;border:3px solid var(--ink);border-radius:18px;background:var(--sun);color:var(--ink);box-shadow:0 5px 0 rgba(35,49,79,.3);cursor:pointer}
-.gbtn[hidden]{display:none}.gbtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(35,49,79,.3)}
+.gbtn[hidden]{display:none}
 .gbtn:focus-visible{outline:4px solid #fff;outline-offset:2px}
+/* the install button moves like the store's grade buttons (2026-12-19, Hamza): it rises and tilts with the mouse, a light
+   follows the pointer, a shine runs over it, it breathes a soft ring, and a wave spreads where it is pressed. The hover is
+   read from its wrapper .gwrap, which never moves, and the press moves nothing: a button that moved would lose the click at
+   its edge. Tilt, light and wave come from the script below. Mouse only; still when motion is reduced. */
+.gwrap{flex:none;display:flex;cursor:pointer}.gwrap:has(.gbtn[hidden]){display:none}
+.gbtn{--rx:0deg;--ry:0deg;--mx:50%;--my:50%;position:relative;overflow:hidden;isolation:isolate;transform-origin:50% 60%;
+  transition:transform .3s cubic-bezier(.3,1.6,.5,1),box-shadow .3s,background-color .25s;animation:gbreath 3.2s ease-in-out infinite}
+.gbtn::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .25s;pointer-events:none;
+  background:radial-gradient(80px circle at var(--mx) var(--my),rgba(255,255,255,.75),rgba(255,236,170,.3) 45%,transparent 70%)}
+.gbtn::after{content:"";position:absolute;inset-block:-20%;left:-60%;width:40%;z-index:-1;opacity:0;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.9),transparent);transform:skewX(-18deg)}
+@keyframes gbreath{0%,100%{box-shadow:0 5px 0 rgba(35,49,79,.3),0 0 0 0 rgba(255,201,60,0)}50%{box-shadow:0 5px 0 rgba(35,49,79,.3),0 0 0 6px rgba(255,201,60,.45)}}
+@media (hover:hover) and (pointer:fine){
+  .gwrap:hover>.gbtn{transform:perspective(420px) translateY(-3px) scale(1.08) rotateX(var(--rx)) rotateY(var(--ry));animation:none;
+    background-color:#ffd65c;box-shadow:0 7px 0 rgba(35,49,79,.35),0 16px 24px rgba(20,40,60,.28)}
+  .gwrap:hover>.gbtn.is-live{transition:transform .07s linear,box-shadow .3s,background-color .25s}
+  .gwrap:hover>.gbtn::before{opacity:1}
+  .gwrap:hover>.gbtn::after{opacity:1;animation:gshine .75s ease-out}
+  .gwrap:hover>.gbtn:active{box-shadow:0 2px 0 rgba(35,49,79,.35),0 4px 8px rgba(20,40,60,.2);filter:brightness(.95)}
+}
+@keyframes gshine{0%{left:-60%}100%{left:130%}}
+.gbtn__wave{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:rgba(255,255,255,.7);pointer-events:none;z-index:-1;animation:gwave .55s ease-out forwards}
+@keyframes gwave{0%{transform:scale(0);opacity:1}100%{transform:scale(24);opacity:0}}
+@media (prefers-reduced-motion:reduce){.gbtn{transition:none;animation:none}.gwrap:hover>.gbtn{transform:none}.gwrap:hover>.gbtn::after{animation:none;opacity:0}.gbtn__wave{display:none}}
 .gstripe{display:block;height:8px;border-block:4px solid var(--ink);box-sizing:content-box;background:linear-gradient(90deg,#B94B0E 0 25%,#00775F 25% 50%,#7846A4 50% 75%,#A1325F 75% 100%)}
 .gbody{padding:14px 14px 16px;background:#fffdf8}.gbody .sub{margin:0 0 12px}
 @media (max-width:560px){.gbox{border-width:3px;border-radius:24px;box-shadow:0 6px 0 rgba(35,49,79,.2)}.gband{flex-wrap:wrap;gap:10px 12px;padding:14px 12px}
-.gband img{width:58px;height:58px;border-radius:16px}.gbtn{flex:1 1 100%;font-size:18px;padding:8px 14px;border-radius:14px}
+.gband img{width:58px;height:58px;border-radius:16px}.gwrap{flex:1 1 100%}.gbtn{flex:1 1 100%;font-size:18px;padding:8px 14px;border-radius:14px}
 .gstripe{height:6px;border-block-width:3px}.gbody{padding:12px 10px 14px}}
 </style>
 </head>
@@ -70,7 +94,7 @@ html,body{overflow-x:hidden}
       <img src="icon-192.png" alt="" width="76" height="76">
       <div class="gtext"><span class="geye">تطبيق واحد · أربع مواد</span><h1 id="gT">الصف الأول</h1>
         <p class="gsub">المدارس الخاصة.<span id="gHint" hidden> ثبّتوه على شاشة الجهاز وافتحوا مواده بضغطة.</span></p></div>
-      <button type="button" class="gbtn" id="gInst" hidden>تثبيت التطبيق</button>
+      <span class="gwrap"><button type="button" class="gbtn" id="gInst" hidden>تثبيت التطبيق</button></span>
     </div>
     <span class="gstripe" aria-hidden="true"></span>
     <div class="gbody">
@@ -302,6 +326,16 @@ const RL=(()=>{
     if(ib){gb.onclick=()=>ib.click();show(!had());
       new MutationObserver(()=>{if(ib.hidden){try{localStorage.setItem(K,'1')}catch(e){}show(false)}}).observe(ib,{attributes:true,attributeFilter:['hidden']});
       addEventListener('beforeinstallprompt',()=>{try{localStorage.removeItem(K)}catch(e){}if(!ib.hidden)show(true)})}}catch(e){}
+  /* the install button's motion (2026-12-19): tilt and light follow the mouse, a wave where it is pressed */
+  /* a press on the still wrapper around the lifted button (its lower edge) counts as a press on the button */
+  try{const gb=$('gInst');gb.parentElement.addEventListener('click',e=>{if(e.target!==gb&&!gb.contains(e.target)&&!gb.hidden)gb.click()});
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    gb.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=gb.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+      gb.classList.add('is-live');gb.style.setProperty('--mx',(x*100).toFixed(1)+'%');gb.style.setProperty('--my',(y*100).toFixed(1)+'%');
+      gb.style.setProperty('--ry',((x-.5)*14).toFixed(1)+'deg');gb.style.setProperty('--rx',((.5-y)*20).toFixed(1)+'deg')});
+    gb.addEventListener('pointerleave',()=>{gb.classList.remove('is-live');gb.style.setProperty('--rx','0deg');gb.style.setProperty('--ry','0deg')});
+    gb.addEventListener('pointerdown',e=>{const r=gb.getBoundingClientRect(),w=document.createElement('span');w.className='gbtn__wave';w.setAttribute('aria-hidden','true');
+      w.style.left=(e.clientX-r.left)+'px';w.style.top=(e.clientY-r.top)+'px';gb.appendChild(w);setTimeout(()=>w.remove(),600)})}}catch(e){}
   /* the page's own installed app (Astra 10/11): its links to its other page carry its mark (?app=), so a reload there after the window's session was lost still knows the window; in a browser tab or another app's window they stay plain */
   try{if(matchMedia('(display-mode: standalone)').matches&&(new URLSearchParams(location.search).get('app')==='grade-1-private'||sessionStorage.getItem('ins-app')==='grade-1-private'))document.querySelectorAll('a[data-own]').forEach(a=>a.href=a.getAttribute('href')+'?app=grade-1-private')}catch(e){}
 })();
