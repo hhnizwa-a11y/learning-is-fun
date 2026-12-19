@@ -959,6 +959,31 @@ const INST=(()=>{
     go,sheet,close};
 })();
 
+/* NZ-COUNT — counting installs and code requests (2026-12-19, Hamza).
+   The store's panel shows how many times an app was put on a device and how many times the WhatsApp button was pressed
+   inside the apps, for each grade, from GitHub and from Stellar. This sends the store two words and nothing else: the
+   kind (install | code) and the app's folder name; where it came from is the page's own address, which the browser adds.
+   Nothing about the person or the device is sent or kept, and nothing in the app waits for the answer.
+   - install: when the browser says the app was installed (appinstalled). iPhone and iPad never say it, so there the
+     first time the installed app is opened from its icon is counted, once (its own storage remembers).
+   - code: a press on any WhatsApp link of the page.
+   Only on the two published addresses; the one-file copy and any other address send nothing. The same block is at the
+   end of every app's install.js (grade-bundle/src/count-snippet.js is the one text; tools/count-apply.mjs puts it in). */
+(()=>{try{
+  const H=location.hostname,T=H==='localhost'||H==='127.0.0.1';
+  if(H!=='hhnizwa-a11y.github.io'&&H!=='apps.nizwadeveloper-store.com'&&!T)return;
+  const U=T?(window.NZ_COUNT_URL||''):'https://nizwadeveloper-store.com/count.php';if(!U||!navigator.sendBeacon)return;
+  const seg=location.pathname.split('/').filter(Boolean);if(seg.length&&seg[seg.length-1].includes('.'))seg.pop();
+  const app=seg.pop()||'';if(!app)return;
+  const send=k=>{try{const d=new URLSearchParams({k,a:app});if(T&&window.NZ_COUNT_SRC)d.set('src',window.NZ_COUNT_SRC);navigator.sendBeacon(U,d)}catch(e){}};
+  const K='nz-count-ins',got=()=>{try{return localStorage.getItem(K)==='1'}catch(e){return true}},keep=()=>{try{localStorage.setItem(K,'1')}catch(e){}};
+  addEventListener('appinstalled',()=>{keep();send('install')});
+  const ua=navigator.userAgent||'',ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(ios&&navigator.standalone===true&&!got()){keep();send('install')}
+  addEventListener('click',e=>{const a=e.target&&e.target.closest&&e.target.closest('a[href*="wa.me/"],a[href*="api.whatsapp.com/"]');if(a)send('code')},true);
+}catch(e){}})();
+/* /NZ-COUNT */
+
 </script>
 <script>
 (function(){
