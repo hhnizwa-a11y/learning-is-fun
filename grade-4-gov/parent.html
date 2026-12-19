@@ -34,16 +34,49 @@ a.p small.st:empty{display:none}a.p small.st{opacity:1;font-weight:700;color:#ff
 .back{color:#23314f}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-weight:800;font-size:19px;min-height:48px;padding:8px 18px;border:4px solid var(--ink);border-radius:18px;background:var(--sun);color:var(--ink);cursor:pointer;text-decoration:none}
 .btn.go{background:var(--a);color:#fff}.btn.wa{background:#25D366;color:#fff}.btn.lite{background:#fff}
-#instBar:empty{display:none}#instBar .ins-bar{margin:4px 0 14px}
+#instBar{display:none!important}
+/* the grade's box, as on the grade page (2026-12-19, Hamza): a blue head with the grade's icon, the page's name and the install
+   button, the four subjects' colours under it, and the four subjects' parent pages inside. */
+.gbox{margin:6px 0 0;border:4px solid var(--ink);border-radius:30px;background:#fff;box-shadow:0 8px 0 rgba(35,49,79,.2);overflow:hidden}
+.gband{display:flex;align-items:center;gap:14px;padding:16px 18px;background:radial-gradient(circle at 12% 0%,rgba(255,255,255,.22),transparent 46%),linear-gradient(90deg,#2f8fe6,#5b6ef0);color:#fff}
+.gband img{flex:none;width:76px;height:76px;border:3px solid #fff;border-radius:20px;background:#fff;box-shadow:0 5px 0 rgba(35,49,79,.25)}
+.gtext{flex:1 1 0;min-width:0;display:grid;gap:0}
+.geye{justify-self:start;padding:0 12px;border-radius:99px;background:rgba(255,255,255,.2);font-size:14px}
+.gband h1{margin:0;font-size:clamp(23px,6vw,30px);line-height:1.3;color:#fff}
+.gsub{margin:0;font-size:15px;font-weight:600;line-height:1.5}
+.gbtn{flex:none;font:inherit;font-weight:800;font-size:19px;padding:9px 20px;border:3px solid var(--ink);border-radius:18px;background:var(--sun);color:var(--ink);box-shadow:0 5px 0 rgba(35,49,79,.3);cursor:pointer}
+.gbtn[hidden]{display:none}.gbtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(35,49,79,.3)}
+.gbtn:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.gstripe{display:block;height:8px;border-block:4px solid var(--ink);box-sizing:content-box;background:linear-gradient(90deg,#B94B0E 0 25%,#00775F 25% 50%,#7846A4 50% 75%,#A1325F 75% 100%)}
+.gbody{padding:14px 14px 16px;background:#fffdf8}.gbody .note{margin:0 0 12px}.gbody ul{margin:0}
+.gbody li a.p{border-inline-start:10px solid #B94B0E}.gbody li:nth-child(2) a.p{border-inline-start-color:#00775F}
+.gbody li:nth-child(3) a.p{border-inline-start-color:#7846A4}.gbody li:nth-child(4) a.p{border-inline-start-color:#A1325F}
+@media (max-width:560px){.gbox{border-width:3px;border-radius:24px;box-shadow:0 6px 0 rgba(35,49,79,.2)}.gband{flex-wrap:wrap;gap:10px 12px;padding:14px 12px}
+.gband img{width:58px;height:58px;border-radius:16px}.gbtn{flex:1 1 100%;font-size:18px;padding:8px 14px;border-radius:14px}
+.gstripe{height:6px;border-block-width:3px}.gbody{padding:12px 10px 14px}}
 </style>
 </head>
 <body>
 <main>
-  <h1>👨‍👩‍👧 صفحات وليّ الأمر</h1>
-  <div id="instBar"></div>
+  <section class="gbox" aria-labelledby="gT">
+    <div class="gband">
+      <img src="icon-192.png" alt="" width="76" height="76">
+      <div class="gtext"><span class="geye">متابعة المواد الأربع</span><h1 id="gT">وليّ الأمر · الصف الرابع</h1>
+        <p class="gsub">صفحة متابعة لكل مادة.<span id="gHint" hidden> ثبّتوا تطبيق الصف وافتحوها منه بضغطة.</span></p></div>
+      <button type="button" class="gbtn" id="gInst" hidden>تثبيت التطبيق</button>
+    </div>
+    <span class="gstripe" aria-hidden="true"></span>
+    <div class="gbody">
+      <div id="instBar"></div>
   <p class="note">لكل مادة صفحة متابعة خاصة بها.<br>
   • <b>كود الصف:</b> اكتبوه في الخانة أدناه مرة واحدة، ثم افتحوا صفحة كل مادة واختاروا رقمكم السري.<br>
   • <b>الكود السابق</b> للمادة التي اشتريتموها منفردة قبل الباقة: يُكتب داخل صفحة تلك المادة.</p>
+  <ul><li><a class="p" href="../english-gov-4/parent.html" data-s="english">English is Fun<small>متابعة الإنجليزي</small><small class="st"></small></a></li>
+  <li><a class="p" href="../maths-gov-4/parent.html" data-s="maths">الرياضيات الممتعة<small>متابعة الرياضيات</small><small class="st"></small></a></li>
+  <li><a class="p" href="../science-gov-4/parent.html" data-s="science">العلوم الممتعة<small>متابعة العلوم</small><small class="st"></small></a></li>
+  <li><a class="p" href="../arabic-gov-4/parent.html" data-s="arabic">أحب لغتي<small>متابعة العربي</small><small class="st"></small></a></li></ul>
+    </div>
+  </section>
   <section class="act" id="act" aria-labelledby="actT">
     <h2 id="actT">🔑 كود الصف</h2>
     <p id="actP">اكتبوا كود الصف هنا مرة واحدة لصفحات متابعة مواده كلها.</p>
@@ -55,10 +88,6 @@ a.p small.st:empty{display:none}a.p small.st{opacity:1;font-weight:700;color:#ff
     <div class="prog" id="prog" hidden><i></i></div>
     <p class="msg" id="msg" role="status" aria-live="polite"></p>
   </section>
-  <ul><li><a class="p" href="../english-gov-4/parent.html" data-s="english">English is Fun<small>متابعة الإنجليزي</small><small class="st"></small></a></li>
-  <li><a class="p" href="../maths-gov-4/parent.html" data-s="maths">الرياضيات الممتعة<small>متابعة الرياضيات</small><small class="st"></small></a></li>
-  <li><a class="p" href="../science-gov-4/parent.html" data-s="science">العلوم الممتعة<small>متابعة العلوم</small><small class="st"></small></a></li>
-  <li><a class="p" href="../arabic-gov-4/parent.html" data-s="arabic">أحب لغتي<small>متابعة العربي</small><small class="st"></small></a></li></ul>
   <p><a class="back" href="./" data-own>↩ مواد الصف الرابع</a></p>
 </main>
 <script id="cfg" type="application/json">{"subjects":[{"s":"english","ar":"الإنجليزي","path":"../english-gov-4/","salt":"joLLqAc6HPtg+/BSOKIEcA==","iter":300000,"pkey":"e4g-parent"},{"s":"maths","ar":"الرياضيات","path":"../maths-gov-4/","salt":"r5uKx6rcMX8+jK+4zOAhXw==","iter":300000,"pkey":"m4g-parent"},{"s":"science","ar":"العلوم","path":"../science-gov-4/","salt":"CZ/3dSZ4GHFhqfRS0jatHQ==","iter":300000,"pkey":"s4g-parent"},{"s":"arabic","ar":"العربي","path":"../arabic-gov-4/","salt":"dEoNuwjLPIyXIasHGePrOQ==","iter":300000,"pkey":"a4g-parent"}]}</script>
@@ -213,6 +242,14 @@ const RL=(()=>{
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   /* the same install bar as the grade page: it installs «مواد الصف الرابع», which has this page in it */
   try{INST.init({icon:'icon-192.png',mark:'grade-4-gov'});INST.bar(document.getElementById('instBar'))}catch(e){}
+  /* the box's own button, as on the grade page (2026-12-19): it presses install.js's bar, which stays out of sight; gone in the
+     installed app, gone once the browser says the app was installed (remembered under the same key as the grade page), back
+     when the browser offers to install again. */
+  try{const gb=document.getElementById('gInst'),gh=document.getElementById('gHint'),ib=document.querySelector('#instBar .ins-bar'),K='ins-done-grade-4-gov',
+      show=v=>{gb.hidden=!v;gh.hidden=!v},had=()=>{try{return localStorage.getItem(K)==='1'}catch(e){return false}};
+    if(ib){gb.onclick=()=>ib.click();show(!had());
+      new MutationObserver(()=>{if(ib.hidden){try{localStorage.setItem(K,'1')}catch(e){}show(false)}}).observe(ib,{attributes:true,attributeFilter:['hidden']});
+      addEventListener('beforeinstallprompt',()=>{try{localStorage.removeItem(K)}catch(e){}if(!ib.hidden)show(true)})}}catch(e){}
   /* the page's own installed app (Astra 10/11): its links to its other page carry its mark (?app=), so a reload there after the window's session was lost still knows the window; in a browser tab or another app's window they stay plain */
   try{if(matchMedia('(display-mode: standalone)').matches&&(new URLSearchParams(location.search).get('app')==='grade-4-gov'||sessionStorage.getItem('ins-app')==='grade-4-gov'))document.querySelectorAll('a[data-own]').forEach(a=>a.href=a.getAttribute('href')+'?app=grade-4-gov')}catch(e){}
 </script>
