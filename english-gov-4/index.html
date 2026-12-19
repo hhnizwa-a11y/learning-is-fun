@@ -1103,13 +1103,21 @@ const INST=(()=>{
      voice for it come (from the worker's store after the first time, so then at once). The note is an element of this
      page, not a page in the frame, so the frame loads nothing but the unit (named() waits for the frame's next load).
      A unit that is left before it has come is not opened. */
-  const WT=document.createElement('div');WT.id='pwait';WT.textContent='⏳ جارٍ فتح الوحدة وصوت ريحان…';
-  WT.style.cssText='flex:1;display:none;place-items:center;min-width:0;min-height:0;padding:16px;background:#fff8ef;color:#23314f;font:800 22px system-ui,sans-serif;text-align:center';
+  const WT=document.createElement('div');WT.id='pwait';
+  /* 2026-12-18: the voice of a unit can be 15–20 MB (maths of grade 2), more than a phone downloads in the half minute the
+     wait used to last, so the unit opened silent. Now the note shows how much has come, and after a few seconds offers
+     to open the unit at once without the voice; the download goes on, and when it is done a button reopens the unit with it. */
+  WT.innerHTML='<div><div>⏳ جارٍ فتح الوحدة وصوت ريحان…</div><div id="pwPct" style="font-size:18px;margin-top:12px;opacity:.85;direction:rtl"></div>'
+    +'<button id="pwSkip" type="button" hidden style="margin-top:20px;font:800 17px &quot;Baloo Bhaijaan 2&quot;,system-ui,sans-serif;padding:10px 18px;border-radius:14px;border:2px solid #23314f;background:#fff;color:#23314f;cursor:pointer">افتحوا الوحدة الآن بلا صوت ريحان</button></div>';
+  WT.style.cssText='flex:1;display:none;place-items:center;min-width:0;min-height:0;padding:16px;background:#fff8ef;color:#23314f;font:800 22px "Baloo Bhaijaan 2",system-ui,sans-serif;text-align:center';
   $('player').append(WT);
-  let openTok=0;
+  const VR=document.createElement('button');VR.type='button';VR.id='pvoiceReady';VR.hidden=true;VR.textContent='🔊 وصل صوت ريحان: اضغطوا لفتح الوحدة به';
+  VR.style.cssText='position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;font:800 16px "Baloo Bhaijaan 2",system-ui,sans-serif;padding:10px 16px;border-radius:14px;border:0;background:#ffc93c;color:#23314f;box-shadow:0 4px 14px #0003;cursor:pointer';
+  $('player').append(VR);if(getComputedStyle($('player')).position==='static')$('player').style.position='fixed';
+  let openTok=0,silentOf=0;
   async function play(u){const my=++openTok,f=$('frame');
     cur=u;$('ptitle').textContent=`Unit ${u.n} · ${u.title}`;$('pwho').textContent=lic?`نسخة مرخّصة لـ ${lic.name}${sn()?' – '+sn():''}`:sn()?`نسخة ${sn()}`:'';
-    clearInterval(poll);f.style.display='none';WT.style.display='grid';$('player').classList.add('on');document.documentElement.style.overflow='hidden';lay();
+    clearInterval(poll);VR.hidden=true;silentOf=0;f.style.display='none';WT.style.display='grid';$('player').classList.add('on');document.documentElement.style.overflow='hidden';lay();
     let h=null,pk=null,bad='';
     try{[h,pk]=await Promise.all([html(u),pack(u.n)])}catch(e){bad='تعذّر تحميل الوحدة. تأكدوا من الاتصال بالإنترنت ثم أعيدوا المحاولة.'}
     if(!bad&&!h)bad='تعذّر فتح الوحدة. الملف ناقص أو معدَّل.';
@@ -1117,7 +1125,9 @@ const INST=(()=>{
     WT.style.display='none';f.style.display='';
     if(cur!==u)return;               /* the child went back to the menu meanwhile */
     if(bad){$('back').click();return alert(bad)}
+    if(!pk&&V.voice&&V.voice[u.n]&&VLOAD[u.n])silentOf=u.n;
     named(f);f.srcdoc=light(sing(h,pk));poll=setInterval(grab,2000)}
+  VR.onclick=()=>{const u=cur;if(!u)return;grab();play(u)};
   /* The decks are a 16:9 stage that scales to its frame. Give that frame the most room each device allows:
      a phone or tablet held upright gets the whole player turned a quarter, and a short wide screen gets the strip
      at the side instead of on top. */
@@ -1131,13 +1141,27 @@ const INST=(()=>{
   /* Rayhan's recorded voice of a unit (v<n>-<hash>.json beside the app). The unit's page was made with the voice inside
      it, where the unit's own code reads it AS IT STARTS (the child's name said in her voice is set up then), so the build
      took the voice out and left a mark in its place: the pack is put back at the mark before the unit opens. It is
-     fetched with the unit the first time and kept by the worker after that. With no connection the first time (or after
-     half a minute) the unit opens with the device's voice. The one-file copy carries no packs. Only the last pack is
-     kept in memory (each is 2–3 MB); the others are in the worker's store. */
-  let VPACK={};
+     fetched with the unit the first time and kept by the worker after that. With no connection the first time the unit opens
+     with the device's voice; on a slow one the family may open it at once without the voice (see WT above). The one-file copy carries no packs. Only the last pack is
+     kept in memory (each is 2–20 MB); the others are in the worker's store. */
+  let VPACK={};const VLOAD={};
+  const MB=b=>ARD((b/1048576).toFixed(1)).replace('.','٫');
+  function pct(n,got,tot){if(!cur||cur.n!==n||WT.style.display==='none')return;
+    $('pwPct').textContent=tot?`صوت ريحان: ${ARD(Math.min(99,Math.floor(got*100/tot)))}٪ (${MB(got)} من ${MB(tot)} ميغا)`:`صوت ريحان: وصل ${MB(got)} ميغا`}
+  /* one download per pack, read as it comes so the note can count it; it goes on after the family chose to open without it */
+  function load(n,f){if(VLOAD[n])return VLOAD[n];
+    return VLOAD[n]=(async()=>{try{const r=await fetch(f);if(!r.ok)return null;let t;
+        const tot=r.headers.get('content-encoding')?0:+(r.headers.get('content-length')||0);
+        if(r.body&&r.body.getReader&&window.TextDecoder){const rd=r.body.getReader(),dec=new TextDecoder(),parts=[];let got=0;
+          for(;;){const{done,value}=await rd.read();if(done)break;got+=value.length;parts.push(dec.decode(value,{stream:true}));pct(n,got,tot)}
+          parts.push(dec.decode());t=parts.join('')}else t=await r.text();
+        if(t&&t[0]==='{'&&t[t.length-1]==='}'){VPACK={[n]:t};return t}return null}catch(e){return null}
+      finally{delete VLOAD[n]}})()
+      .then(t=>{if(t&&silentOf===n&&cur&&cur.n===n)VR.hidden=false;return t})}
   function pack(n){const f=V.voice&&V.voice[n];if(!f||!window.fetch)return Promise.resolve(null);if(VPACK[n])return Promise.resolve(VPACK[n]);
-    const got=fetch(f).then(r=>r.ok?r.text():null).then(t=>{if(t&&t[0]==='{'&&t[t.length-1]==='}'){VPACK={[n]:t};return t}return null},()=>null);
-    return Promise.race([got,new Promise(r=>setTimeout(()=>r(null),30000))])}
+    const got=load(n,f),sk=$('pwSkip');$('pwPct').textContent='';sk.hidden=true;
+    const late=setTimeout(()=>{sk.hidden=false},8000);
+    return Promise.race([got,new Promise(r=>{sk.onclick=()=>r(null)})]).finally(()=>{clearTimeout(late);sk.hidden=true})}
   const sing=(h,p)=>h.replace('/*__VA__*/',()=>p?'window.VA='+p.replace(/<\//g,'<\\/')+';':'');
   function grab(){if(!cur)return;try{const n=$('frame').contentWindow.eval('typeof stars==="number"?stars:0');if(n>(st.best[cur.n]||0)){st.best[cur.n]=n;save()}}catch(e){}
     MED.track($('frame').contentWindow,cur.n);FAM.watch($('frame').contentWindow,cur.n)}
