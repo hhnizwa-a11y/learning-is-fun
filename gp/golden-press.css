@@ -1,0 +1,111 @@
+/* «الضغطة الذهبية» — طبقة تفاعل مشتركة للمتجر وتطبيقات Learning is Fun (2026-12-21).
+   الأصل: أزرار المدرسة والصف في المتجر (store.css، كتلة 2026-12-19)، والصورة المرجعية
+   maha/parent-review/ui-golden-press/ref.png هي حالة المرور على «الثالث».
+   golden-press.js يضع الصنف .gp على الزر أو الخيار عند أول مرور أو ضغط أو تركيز، ويقرّر:
+     .gp-ps   الضوء واللمعان على ::before و::after للعنصر نفسه (إن كانا غير مستعملين)،
+              وإلا أضاف داخله <span class="gp-fx"> فارغًا لهما؛ فلا يُمسّ تصميم العنصر.
+     .gp-light خلفية فاتحة أو شفافة: تصير كريمية ذهبية عند المرور، كالحبّة البيضاء في الصورة.
+   الحالات: المرور يرفع الزر ويميله مع المؤشر ويتبعه ضوء ذهبي ويمرّ عليه لمعان، بحافة سفلية ذهبية؛
+   الضغط لا يحرّك الزر ولا يصغّره (حتى لا تضيع النقرة عند حافته) بل تقصر الحافة وتنتشر موجة؛
+   التركيز بلوحة المفاتيح كالمرور مع حلقة كحلية؛ المختار (aria-current/pressed/selected/checked)
+   حوله هالة ذهبية تتنفس. التكبير من الحافة السفلى فلا يخرج المؤشر من الزر وهو عليه.
+   للتعطيل: data-gp="off" على العنصر أو أحد آبائه. */
+
+@property --gp-w { syntax: "<length>"; inherits: false; initial-value: 0px; }
+
+.gp {
+    --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%; --wx: 50%; --wy: 50%; --gp-s: 1.09;
+    isolation: isolate; transform-origin: 50% 100%;
+    transition: transform .3s cubic-bezier(.3, 1.6, .5, 1), box-shadow .3s, border-color .2s, background-color .25s, color .2s, filter .15s;
+}
+.gp-fx { position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none; }
+
+/* الضوء الذي يتبع المؤشر */
+.gp-ps::before, .gp-fx::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+    opacity: 0; transition: opacity .25s;
+    background: radial-gradient(60px circle at var(--mx) var(--my), rgba(255, 217, 122, .34), transparent 70%);
+}
+.gp-light.gp-ps::before, .gp-light > .gp-fx::before {
+    background: radial-gradient(70px circle at var(--mx) var(--my), rgba(245, 184, 61, .6), rgba(255, 217, 122, .25) 45%, transparent 70%);
+}
+.gp-big.gp-ps::before, .gp-big > .gp-fx::before {
+    background: radial-gradient(260px circle at var(--mx) var(--my), rgba(255, 217, 122, .34), rgba(245, 184, 61, .12) 45%, transparent 70%);
+}
+/* زر داكن كبير: ضوء أخفّ حتى لا يبهت لونه */
+.gp-big:not(.gp-light).gp-ps::before, .gp-big:not(.gp-light) > .gp-fx::before {
+    background: radial-gradient(200px circle at var(--mx) var(--my), rgba(255, 217, 122, .24), rgba(245, 184, 61, .06) 50%, transparent 72%);
+}
+
+/* اللمعان عند المرور، والموجة عند الضغط: طبقة واحدة داخل حدود الزر، بلا overflow على العنصر */
+.gp-ps::after, .gp-fx::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0;
+    background: linear-gradient(100deg, transparent 38%, rgba(255, 255, 255, .85) 50%, transparent 62%) no-repeat;
+    background-size: 260% 100%; background-position: 160% 0;
+}
+:not(.gp-light).gp-ps::after, :not(.gp-light) > .gp-fx::after {
+    background-image: linear-gradient(100deg, transparent 38%, rgba(255, 217, 122, .5) 50%, transparent 62%);
+}
+
+/* المختار: هالة ذهبية تتنفس (outline لا box-shadow، فلا يضيع ظلّ العنصر) */
+:root.gp-on :is(button, a, summary, label, [role="button"], [role="tab"], [role="option"], [role="radio"], [role="checkbox"], [role="switch"], [role="menuitemradio"], .pill):is([aria-current="true"], [aria-current="page"], [aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]):not([data-gp="off"], [data-gp="off"] *, :hover, :focus-visible, a[aria-current="page"]:not(.pill, [role])),
+:root.gp-on label:has(> input:is([type="radio"], [type="checkbox"]):checked):not([data-gp="off"], [data-gp="off"] *, :hover, :focus-visible) {
+    outline: 4px solid rgba(245, 184, 61, .32); outline-offset: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .gp:not(:disabled, [aria-disabled="true"]):hover { border-color: #f5b83d; box-shadow: 0 6px 0 #e9c46a, 0 16px 24px rgba(20, 40, 60, .2); }
+    .gp:not(:disabled, [aria-disabled="true"], .gp-light):hover { box-shadow: 0 6px 0 #f5b83d, 0 16px 24px rgba(20, 40, 60, .3); }
+    .gp.gp-light:not(:disabled, [aria-disabled="true"], [aria-current="true"], [aria-current="page"], [aria-pressed="true"], [aria-selected="true"]):hover { background-color: #fffaf0; }
+    .gp:not(:disabled, [aria-disabled="true"]):hover.gp-ps::before,
+    .gp:not(:disabled, [aria-disabled="true"]):hover > .gp-fx::before { opacity: 1; }
+    /* الضغط لا يحرّك الزر ولا يصغّره: لو تحرّك لخرج المؤشر من حافته وضاعت النقرة. */
+    .gp:not(:disabled, [aria-disabled="true"]):hover:active { box-shadow: 0 2px 0 #e9c46a, 0 4px 8px rgba(20, 40, 60, .18); filter: brightness(.95); }
+}
+
+/* اللمس: لا مرور، فالضغط يُظهر الضوء الذهبي تحت الإصبع وحافة قصيرة وموجة، والزر ثابت مكانه. */
+@media (hover: none), (pointer: coarse) {
+    /* gp-tap يضعه السكربت عند اللمس (٦٠٠ م.ث): ومضة الضغط مضمونة حتى حيث لا يُفعِّل المتصفح :active (سفاري) */
+    .gp:not(:disabled, [aria-disabled="true"]):is(:active, .gp-tap) { transform: none; box-shadow: 0 2px 0 #e9c46a, 0 4px 8px rgba(20, 40, 60, .18); filter: brightness(.97); }
+    .gp.gp-light:not(:disabled, [aria-disabled="true"]):is(:active, .gp-tap) { background-color: #fffaf0; }
+    .gp:not(:disabled, [aria-disabled="true"]):is(:active, .gp-tap).gp-ps::before,
+    .gp:not(:disabled, [aria-disabled="true"]):is(:active, .gp-tap) > .gp-fx::before { opacity: 1; transition: none; }
+}
+
+/* لوحة المفاتيح: الحالة المرفوعة نفسها مع حلقة واضحة (تباين ٣:١ على الخلفيات الفاتحة) */
+.gp:focus-visible { outline: 3px solid #14283c; outline-offset: 3px; box-shadow: 0 6px 0 #e9c46a, 0 12px 20px rgba(20, 40, 60, .2); }
+.gp.gp-light:focus-visible { background-color: #fffaf0; }
+.gp:focus-visible.gp-ps::before, .gp:focus-visible > .gp-fx::before { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+    :root.gp-on :is(button, a, summary, label, [role="button"], [role="tab"], [role="option"], [role="radio"], [role="checkbox"], [role="switch"], [role="menuitemradio"], .pill):is([aria-current="true"], [aria-current="page"], [aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]):not([data-gp="off"], [data-gp="off"] *, :hover, :focus-visible, a[aria-current="page"]:not(.pill, [role])),
+    :root.gp-on label:has(> input:is([type="radio"], [type="checkbox"]):checked):not([data-gp="off"], [data-gp="off"] *, :hover, :focus-visible) {
+        animation: gp-breath 3.2s ease-in-out infinite;
+    }
+    .gp:focus-visible { transform: perspective(420px) scale(var(--gp-s)); }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    .gp:not(:disabled, [aria-disabled="true"]):hover { transform: perspective(420px) scale(var(--gp-s)) rotateX(var(--rx)) rotateY(var(--ry)); }
+    /* لا animation: none هنا: حركة التصحيح في الوحدات (اهتزاز الخطأ مثلًا) تبقى وإن كان المؤشر فوق الخيار */
+    .gp.is-live:not(:disabled, [aria-disabled="true"]):hover { transition: transform .07s linear, box-shadow .3s, border-color .2s, background-color .25s, color .2s, filter .15s; }
+    .gp:not(:disabled, [aria-disabled="true"]):hover.gp-ps::after,
+    .gp:not(:disabled, [aria-disabled="true"]):hover > .gp-fx::after { opacity: 1; animation: gp-shine .75s ease-out; }
+}
+/* الموجة بعد قواعد المرور ونوعيتها أعلى منها، فتظهر والمؤشر فوق الزر */
+.gp.gp-tap.gp-tap.gp-tap.gp-ps::after, .gp.gp-tap.gp-tap.gp-tap > .gp-fx::after {
+    opacity: 1; background: radial-gradient(circle at var(--wx) var(--wy), rgba(245, 184, 61, .55) var(--gp-w), transparent calc(var(--gp-w) + 1px));
+    animation: gp-wave .55s ease-out forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+    .gp { transition: none; }
+    /* لا رفعة ولا نزول من تصميم الصفحة نفسه عند المرور أو الضغط: حركة، وتُضيع نقرة الحافة */
+    .gp:not(:disabled, [aria-disabled="true"]):is(:hover, :active, .gp-tap) { transform: none !important; }
+    .gp.gp-tap.gp-tap.gp-tap.gp-ps::after, .gp.gp-tap.gp-tap.gp-tap > .gp-fx::after { animation: none; opacity: 0; }
+}
+
+@keyframes gp-breath { 0%, 100% { outline-color: rgba(245, 184, 61, 0); outline-width: 0; } 50% { outline-color: rgba(245, 184, 61, .32); outline-width: 5px; } }
+@keyframes gp-shine { from { background-position: 160% 0; } to { background-position: -60% 0; } }
+@keyframes gp-wave { from { --gp-w: 0px; opacity: 1; } to { --gp-w: 140px; opacity: 0; } }
+
+/* المؤشر خرج من مكان الزر الساكن (الزر المرفوع يغطي جاره): يعود فورًا فتصل النقرة إلى الجار */
+.gp.gp-out { transform: none !important; transition: none !important; }
