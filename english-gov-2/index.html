@@ -535,6 +535,351 @@ background:url(data:image/webp;base64,UklGRjIVAABXRUJQVlA4ICYVAACwpwCdASpQAZABPp
 #exv .nk{font-family:"ExNaskh","Noto Naskh Arabic","Amiri",serif;font-weight:700}
 #exv .opt .nk{font-size:clamp(36px,11vw,46px);line-height:1.5}
 </style>
+<style id="ux-css">
+/* لغة الأزرار المشتركة للصف الأول — كل الأصناف تبدأ بـ ux- فلا تمسّ بطاقات الوحدات ولا الاختبارات ولا صفحة وليّ الأمر. */
+:root{
+  --ux-ink:#23314f;--ux-ink2:#4a5878;--ux-paper:#fffdf6;--ux-ivory:#fff8ef;--ux-line:#e7dcc6;
+  --ux-sun:#ffc93c;--ux-sun-d:#d99a12;--ux-teal:#08766b;--ux-orange:#ff7a3d;--ux-ok:#2fb36b;--ux-blue:#2f8fe6;--ux-bad:#c2371f;
+  --ux-font:"Baloo Bhaijaan 2","Baloo 2",system-ui,sans-serif;
+}
+.ux-ic{width:26px;height:26px;flex:none;display:block}
+.ux-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- الزر الأساسي: مساحة اللمس ثابتة، والوجه وحده ينزل على حافته السفلية ---------- */
+.ux-b{position:relative;display:block;box-sizing:border-box;margin:0;border:0;padding:0 0 var(--ux-e,3px);background:none;
+  color:var(--ux-ink);font:800 16px/1.2 var(--ux-font);text-decoration:none;text-align:center;cursor:pointer;
+  border-radius:var(--ux-r,16px);min-width:56px;min-height:56px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.ux-b::before{content:"";position:absolute;inset:var(--ux-e,3px) 0 0;border-radius:var(--ux-r,16px);background:var(--ux-edge,#c8bda3)}
+.ux-f{position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;min-height:53px;
+  padding:6px 14px;border-radius:var(--ux-r,16px);background:var(--ux-face,#fff);border:2px solid var(--ux-bd,#c8bda3);
+  transition:transform .15s cubic-bezier(.2,.8,.3,1),background-color .15s}
+.ux-b:active .ux-f,.ux-b.is-down .ux-f{transform:translateY(var(--ux-e,3px))}
+.ux-b:focus{outline:0}
+.ux-b:focus-visible{outline:3px solid var(--ux-ring,var(--ux-blue));outline-offset:3px}
+.ux-b[disabled],.ux-b[aria-disabled="true"]{cursor:default;--ux-edge:transparent}
+.ux-b[disabled] .ux-f,.ux-b[aria-disabled="true"] .ux-f{background:#efeadd;border-color:#ddd5c2;color:#8d8a80;box-shadow:none;transform:none}
+.ux-b[disabled] .ux-ic,.ux-b[aria-disabled="true"] .ux-ic{opacity:.45}
+@media (hover:hover){.ux-b:not([disabled]):hover .ux-f{background:var(--ux-face-h,var(--ux-face,#fff))}}
+@media (prefers-reduced-motion:reduce){.ux-f{transition:none}.ux-b:active .ux-f,.ux-b.is-down .ux-f{transform:none;filter:brightness(.94)}}
+
+/* ألوان الأدوار */
+.ux-b--navy{--ux-face:#23314f;--ux-face-h:#2b3c61;--ux-bd:#23314f;--ux-edge:#101a30;color:#fff}
+.ux-b--sun{--ux-face:#ffc93c;--ux-face-h:#ffd257;--ux-bd:#d99a12;--ux-edge:#c08608}
+.ux-b--plain{--ux-face:#fff;--ux-face-h:#fffaf0;--ux-bd:#c8bda3;--ux-edge:#c8bda3}
+.ux-b--ghost{--ux-e:0px;--ux-edge:transparent;min-height:48px}
+.ux-b--small{--ux-r:14px;--ux-e:3px;min-height:48px;min-width:0;flex:none}
+.ux-b--small .ux-f{min-height:45px;gap:5px;padding:4px 12px 4px 10px}
+.ux-b--small .ux-t{font-size:14.5px;font-weight:800;white-space:nowrap}
+.ux-b--small .ux-ic{width:22px;height:22px}
+.ux-b--ghost .ux-f{min-height:48px;background:transparent;border-color:transparent;box-shadow:none}
+
+/* ---------- شريط الطفل: مقلمة هادئة فيها ثلاثة أزرار متساوية ---------- */
+.ux-kid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:8px;list-style:none;
+  background:#fff;border:2px solid var(--ux-line);border-radius:24px}
+.ux-kid[data-n="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ux-kid[data-n="1"]{grid-template-columns:minmax(0,1fr)}
+.ux-kb{--ux-r:18px;--ux-e:4px;width:100%;min-height:84px}
+.ux-kb .ux-f{flex-direction:column;gap:3px;padding:8px 4px 6px;min-height:80px}
+.ux-kb .ux-t{font-size:17px;font-weight:800;line-height:1.25;white-space:nowrap}
+.ux-kb .ux-ic{width:38px;height:38px}
+.ux-kb--books{--ux-face:#e3f4ef;--ux-face-h:#d6efe8;--ux-bd:#9fd2c6;--ux-edge:#86c2b5}
+.ux-kb--me{--ux-face:#ffeeda;--ux-face-h:#ffe6c8;--ux-bd:#f2c594;--ux-edge:#e6b079}
+.ux-kb--medal{--ux-face:#fff3c4;--ux-face-h:#ffedab;--ux-bd:#ecd06c;--ux-edge:#dcbb49}
+/* صورة الطفل الحالية وعليها قلم صغير */
+.ux-av{position:relative;width:38px;height:38px;flex:none}
+.ux-av>b{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#fff;border:2px solid var(--ux-ink);overflow:hidden;font:400 24px/1 system-ui;box-sizing:border-box}
+.ux-av>b img{width:100%;height:100%;object-fit:cover;display:block}
+.ux-av>i{position:absolute;inset-inline-end:-7px;bottom:-4px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fff;border:1.5px solid var(--ux-ink)}
+.ux-av>i .ux-ic{width:13px;height:13px}
+/* عدد الميداليات الحقيقي فوق الميدالية */
+.ux-cnt{position:absolute;top:5px;inset-inline-end:6px;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;
+  background:var(--ux-ink);color:#fff;font:800 14px/22px var(--ux-font);text-align:center}
+.ux-cnt:empty{display:none}
+
+/* ---------- مدخل «التفعيل والطلب»: لوليّ الأمر، أهدأ وأصغر من أزرار الطفل ---------- */
+.ux-key{--ux-r:14px;--ux-e:3px;--ux-face:#fff;--ux-face-h:#fffaf0;--ux-bd:#23314f;--ux-edge:#23314f;min-height:48px;min-width:0;flex:none}
+.ux-key .ux-f{min-height:45px;gap:5px;padding:4px 9px 4px 8px}
+.ux-key .ux-t{font-size:13.5px;font-weight:800;line-height:1.2;text-align:start;white-space:nowrap}
+.ux-key .ux-t small{display:block;font-size:11.5px;font-weight:700;color:var(--ux-ink2)}
+.ux-key .ux-ic{width:22px;height:22px}
+.ux-key.is-on .ux-f::after{content:"";position:absolute;top:-5px;inset-inline-start:-5px;width:14px;height:14px;border-radius:50%;background:var(--ux-ok);border:2px solid #fff}
+
+/* ---------- عدّاد النجوم: معلومة لا زر ---------- */
+.ux-stars{display:flex;align-items:center;gap:8px;margin:0;padding:0;color:var(--ux-ink);font:700 15px/1.3 var(--ux-font)}
+.ux-stars .ux-ic{width:22px;height:22px}
+.ux-stars b{font-weight:800}
+.ux-meter{flex:1;min-width:40px;height:6px;border-radius:3px;background:#eadfca;overflow:hidden}
+.ux-meter>i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--ux-sun),var(--ux-orange))}
+
+/* ---------- رأس شاشة المادة ---------- */
+.ux-head{display:flex;align-items:center;gap:9px;margin:0 0 8px}
+.ux-head .ux-logo{width:44px;height:44px;border-radius:13px;flex:none;object-fit:cover;display:block}
+.ux-head .ux-tt{flex:1;min-width:0}
+.ux-head h1{margin:0;font:800 clamp(19px,5.6vw,22px)/1.2 var(--ux-font);color:var(--ux-ink)}
+.ux-head .ux-gr{margin:1px 0 0;font:700 14px/1.3 var(--ux-font);color:var(--ux-ink2)}
+.ux-note{display:flex;align-items:center;gap:6px;margin:0 0 10px;font:700 14px/1.45 var(--ux-font);color:var(--ux-ink2)}
+.ux-note .ux-ic{width:20px;height:20px}
+
+/* ---------- داخل الوحدة: إطار بمقاس حقيقي حول المشهد، لا يصغر معه ---------- */
+.ux-play{position:relative;display:grid;background:var(--ux-ivory);color:var(--ux-ink);font-family:var(--ux-font);overflow:hidden}
+.ux-play .ux-stage{position:relative;min-width:0;min-height:0;background:#101a30}
+.ux-play .ux-stage>*{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+/* (أ) ذراعان جانبيان للشاشات العريضة القصيرة: الهاتف أفقيًّا */
+.ux-play.is-rails{grid-template-columns:88px minmax(0,1fr) 88px;grid-template-rows:minmax(0,1fr)}
+.ux-rail{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:8px 6px;box-sizing:border-box;min-height:0}
+.ux-rail .ux-sp{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+/* (ب) شريطان أعلى وأسفل للشاشات الطويلة: اللوح والحاسوب */
+.ux-play.is-bars{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+.ux-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;box-sizing:border-box;min-width:0}
+.ux-bar .ux-sp{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:10px}
+.ux-uname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 17px/1.3 var(--ux-font);color:var(--ux-ink)}
+
+/* أزرار الأدوات: أيقونة فوق كلمة مقروءة */
+.ux-tb{--ux-r:16px;--ux-e:3px;--ux-face:#fff;--ux-face-h:#fffaf0;--ux-bd:#c8bda3;--ux-edge:#c8bda3;min-height:62px;min-width:72px}
+.ux-tb .ux-f{flex-direction:column;gap:1px;padding:5px 4px 4px;min-height:59px}
+.ux-tb .ux-t{font-size:16px;font-weight:800;line-height:1.2;white-space:nowrap}
+.ux-tb[aria-current="page"]{--ux-face:#ffe08a;--ux-face-h:#ffe08a;--ux-bd:#d99a12;--ux-edge:#c08608}
+.ux-tb.is-muted,.ux-tb[aria-pressed="true"]{--ux-face:#f1ede2;--ux-face-h:#f1ede2}
+.ux-tb[aria-expanded="true"]{--ux-face:#e6f0fb;--ux-face-h:#e6f0fb;--ux-bd:#8fb8e6;--ux-edge:#8fb8e6}
+.ux-bar .ux-tb .ux-f{flex-direction:row;gap:7px;padding:5px 14px;min-height:53px}
+.ux-bar .ux-tb{min-height:56px}
+
+/* عدّادا النجوم والشرائح داخل الإطار */
+.ux-pill{display:flex;align-items:center;justify-content:center;gap:4px;font:800 16px/1.2 var(--ux-font);color:var(--ux-ink);white-space:nowrap}
+.ux-pill .ux-ic{width:22px;height:22px}
+.ux-pos{display:flex;flex-direction:column;align-items:center;gap:4px;font:800 15px/1.2 var(--ux-font);color:var(--ux-ink);white-space:nowrap}
+.ux-pos .ux-meter{flex:none;width:60px;height:6px}
+.ux-bar .ux-pos{flex:1;flex-direction:row;gap:12px}
+.ux-bar .ux-pos .ux-meter{flex:1;width:auto;height:8px}
+
+/* السابق / التالي */
+.ux-nv{--ux-r:18px;--ux-e:4px;min-height:68px;min-width:72px}
+.ux-nv .ux-f{flex-direction:column;gap:0;padding:6px 4px 5px;min-height:64px}
+.ux-nv .ux-t{font-size:17px;font-weight:800;line-height:1.15}
+.ux-nv .ux-ic{width:28px;height:28px}
+.ux-bar .ux-nv{min-height:60px;min-width:132px}
+.ux-bar .ux-nv .ux-f{flex-direction:row;gap:6px;padding:6px 18px;min-height:56px}
+/* تلميح هادئ عندما يكون «التالي» هو الخطوة المنتظرة: ثابت لا ينبض، ولا يشبه حلقة التركيز الزرقاء */
+.ux-nv.is-hint{--ux-edge:var(--ux-sun)}
+.ux-nv.is-hint .ux-ic{color:var(--ux-sun)}
+.ux-nv.is-hint .ux-f::after{content:"";position:absolute;top:-6px;inset-inline-end:-6px;width:16px;height:16px;border-radius:50%;background:var(--ux-sun);border:2px solid var(--ux-ivory)}
+
+/* قائمة «أدواتي» */
+.ux-pop{position:absolute;z-index:5;display:grid;gap:6px;width:min(236px,calc(100% - 24px));padding:8px;box-sizing:border-box;
+  background:#fff;border:2px solid var(--ux-ink);border-radius:20px;box-shadow:0 14px 34px -14px rgba(16,26,48,.6)}
+.ux-pop[hidden]{display:none}
+.ux-pop h2{margin:0 4px;font:800 14px/1.3 var(--ux-font);color:var(--ux-ink2)}
+.ux-row{--ux-r:14px;--ux-e:0px;--ux-face-h:#fffaf0;width:100%;min-height:56px}
+.ux-row .ux-f{justify-content:flex-start;gap:12px;padding:6px 12px;min-height:56px;background:var(--ux-ivory);border-color:var(--ux-line);box-shadow:none}
+.ux-row .ux-t{font-size:17px;font-weight:800;text-align:start}
+.ux-who{margin:2px 4px 0;font:500 12.5px/1.4 var(--ux-font);color:var(--ux-ink2);direction:rtl}
+
+/* ---------- لوحة «التفعيل والطلب»: ورقة سفلية في الهاتف ونافذة صغيرة في الشاشات الكبيرة ---------- */
+.ux-sheet{position:fixed;inset:auto 0 0 0;z-index:80;width:100%;max-width:560px;max-height:min(88vh,100% - 24px);max-height:min(88dvh,100% - 24px);margin:0 auto;padding:0;box-sizing:border-box;
+  border:2px solid var(--ux-ink);border-bottom:0;border-radius:26px 26px 0 0;background:var(--ux-paper);color:var(--ux-ink);font-family:var(--ux-font);overflow:hidden}
+.ux-sheet:not([open]){display:none}
+.ux-sheet::backdrop{background:rgba(16,26,48,.55)}
+.ux-sheet .ux-sh{display:flex;align-items:center;gap:10px;padding:12px 14px 10px 10px;border-bottom:2px solid var(--ux-line);background:#fff}
+.ux-sheet .ux-sh h2{flex:1;display:flex;align-items:center;gap:8px;margin:0;font:800 20px/1.25 var(--ux-font)}
+.ux-sheet .ux-sb{max-height:calc(min(88vh,100vh - 24px) - 74px);max-height:calc(min(88dvh,100dvh - 24px) - 74px);overflow:auto;overscroll-behavior:contain;padding:14px 14px calc(18px + env(safe-area-inset-bottom));box-sizing:border-box}
+.ux-x{--ux-r:14px;--ux-e:0px;--ux-face-h:#fffaf0;min-height:48px;min-width:0;flex:none}
+.ux-x .ux-f{min-height:48px;gap:4px;padding:4px 12px 4px 10px;background:var(--ux-ivory);border-color:var(--ux-line);box-shadow:none}
+.ux-x .ux-t{font-size:15px;font-weight:800}
+.ux-x .ux-ic{width:22px;height:22px}
+/* «تفعيل» بالكحلي والنص الأبيض: تباين يكفي للقراءة (البرتقالي القديم مع الأبيض أقل من ٤٫٥:١) */
+.ux-sheet #go{background:var(--ux-ink);border-color:var(--ux-ink);color:#fff}
+.ux-sec{margin:0 0 14px}
+.ux-sec>h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:800 17px/1.3 var(--ux-font);color:var(--ux-ink)}
+.ux-sec>h3 .ux-ic{width:22px;height:22px}
+@media (min-width:700px) and (min-height:560px){
+  .ux-sheet{inset:0;margin:auto;height:fit-content;border-bottom:2px solid var(--ux-ink);border-radius:26px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .ux-sheet[open]{animation:ux-up .2s cubic-bezier(.2,.8,.3,1)}
+  @keyframes ux-up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+}
+/* دليل وليّ الأمر المطوي */
+.ux-guide{margin:14px 0 0;border:2px solid var(--ux-line);border-radius:18px;background:#fff;overflow:hidden}
+.ux-guide>summary{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 14px;box-sizing:border-box;cursor:pointer;list-style:none;font:800 16px/1.3 var(--ux-font);color:var(--ux-ink)}
+.ux-guide>summary::-webkit-details-marker{display:none}
+.ux-guide>summary .ux-ic:last-child{margin-inline-start:auto;transition:transform .15s}
+.ux-guide[open]>summary .ux-ic:last-child{transform:rotate(180deg)}
+.ux-guide>summary:focus-visible{outline:3px solid var(--ux-blue);outline-offset:-3px}
+.ux-guide>div{padding:0 14px 12px;font:500 14.5px/1.7 var(--ux-font);color:var(--ux-ink2)}
+
+/* ---------- شاشة الصف: بطاقة المادة رابط واحد ---------- */
+.ux-card{position:relative;display:block;padding:0 0 4px;border-radius:22px;color:var(--ux-ink);text-decoration:none;font-family:var(--ux-font);
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ux-card::before{content:"";position:absolute;inset:4px 0 0;border-radius:22px;background:var(--ux-edge,#d8ccb2)}
+.ux-card>.ux-cf{position:relative;display:block;border:2px solid #d8ccb2;border-radius:22px;background:#fff;overflow:hidden;transition:transform .15s cubic-bezier(.2,.8,.3,1)}
+.ux-card:active>.ux-cf{transform:translateY(4px)}
+.ux-card:focus{outline:0}
+.ux-card:focus-visible{outline:3px solid var(--ux-ring,var(--ux-blue));outline-offset:3px}
+.ux-card img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.ux-tab{position:absolute;top:0;inset-inline-start:16px;display:grid;place-items:center;width:46px;height:54px;padding-bottom:8px;box-sizing:border-box;
+  background:var(--ux-tabc,var(--ux-orange));color:#fff;font:800 17px/1 "Baloo 2","Baloo Bhaijaan 2",sans-serif;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
+.ux-tab .ux-ic{width:26px;height:26px}
+.ux-cb{display:flex;align-items:center;gap:10px;padding:10px 14px 11px;background:var(--ux-ivory)}
+.ux-cb .ux-ct{flex:1;min-width:0}
+.ux-cb h2{margin:0;font:800 20px/1.25 var(--ux-font);color:var(--ux-ink)}
+.ux-cb .ux-go{margin:1px 0 0;font:700 15.5px/1.3 var(--ux-font);color:var(--ux-teal)}
+.ux-cb .ux-ar{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;background:var(--ux-ink);color:#fff}
+.ux-cb .ux-ar .ux-ic{width:24px;height:24px}
+.ux-chip{display:inline-flex;align-items:center;gap:4px;margin:3px 0 0;padding:1px 9px;border-radius:10px;background:#e7f6ee;color:#0d6b3d;font:700 13px/1.5 var(--ux-font)}
+@media (prefers-reduced-motion:reduce){.ux-card>.ux-cf{transition:none}.ux-card:active>.ux-cf{transform:none;filter:brightness(.95)}}
+
+/* ---------- «الضغطة الذهبية» على الأزرار الجديدة ----------
+   الطبقة المشتركة (gp/golden-press.js) هي التي تقود: تضع .gp على الزر عند أول مرور أو ضغط أو تركيز، وترفعه وتميله مع المؤشر،
+   وتعطي موضع المؤشر (--mx --my) وموضع الضغطة (--wx --wy) وصنف الومضة gp-tap. القواعد هنا ترسم حالاتها على بنية زرّنا
+   (حافة ::before ووجه .ux-f): إطار وحافة ذهبيان عند المرور، والضوء واللمعان والموجة داخل الوجه، والضغط لا يحرّك الوجه
+   (تقصر الحافة فقط) فلا تضيع نقرة عند حافته. بلا الطبقة يبقى الزر على ضغطته الأصلية أعلاه. */
+@property --ux-w{syntax:"<length>";inherits:false;initial-value:0px}
+.ux-f{isolation:isolate}
+.ux-fx{position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;pointer-events:none}
+.ux-card .ux-fx{z-index:1}
+.ux-fx::before,.ux-fx::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0}
+.ux-fx::before{transition:opacity .25s;background:radial-gradient(60px circle at var(--mx,50%) var(--my,50%),rgba(255,217,122,.34),transparent 70%)}
+.gp-light .ux-fx::before{background:radial-gradient(70px circle at var(--mx,50%) var(--my,50%),rgba(245,184,61,.6),rgba(255,217,122,.25) 45%,transparent 70%)}
+.gp-big .ux-fx::before{background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(255,217,122,.34),rgba(245,184,61,.12) 45%,transparent 70%)}
+.ux-fx::after{background:linear-gradient(100deg,transparent 38%,rgba(255,217,122,.5) 50%,transparent 62%) no-repeat;background-size:260% 100%;background-position:160% 0}
+.gp-light:not(.ux-card) .ux-fx::after{background-image:linear-gradient(100deg,transparent 38%,rgba(255,255,255,.85) 50%,transparent 62%)}
+/* ظلّ الطبقة وخلفيتها الكريمية يقعان على صندوق الزر الشفاف؛ نرسمهما على الوجه بدل ذلك، وضوؤها العام (.gp-fx) يقع خلف الوجه */
+:root.gp-on :is(.ux-b,.ux-card).gp{background-color:transparent!important;box-shadow:none!important}
+:root.gp-on :is(.ux-b,.ux-card)>.gp-fx{display:none}
+:root.gp-on .ux-b.gp .ux-f{transition:transform .15s cubic-bezier(.2,.8,.3,1),background-color .25s,border-color .2s,box-shadow .3s}
+:root.gp-on .ux-card.gp>.ux-cf{transition:border-color .2s,box-shadow .3s}
+:root.gp-on .ux-b.gp:active .ux-f,:root.gp-on .ux-b.gp.is-down .ux-f,:root.gp-on .ux-card.gp:active>.ux-cf{transform:none}
+@media (hover:hover) and (pointer:fine){
+  :root.gp-on :is(.ux-b,.ux-card).gp:not(:disabled,[aria-disabled="true"]):hover{--ux-edge:#e9c46a}
+  :root.gp-on .ux-b.gp:not(:disabled,[aria-disabled="true"]):hover .ux-f,
+  :root.gp-on .ux-card.gp:hover>.ux-cf{border-color:#f5b83d;box-shadow:0 6px 0 #e9c46a,0 16px 24px rgba(20,40,60,.2)}
+  :root.gp-on .ux-b.gp:not(.gp-light,:disabled,[aria-disabled="true"]):hover{--ux-edge:#f5b83d}
+  :root.gp-on .ux-b.gp:not(.gp-light,:disabled,[aria-disabled="true"]):hover .ux-f{box-shadow:0 6px 0 #f5b83d,0 16px 24px rgba(20,40,60,.3)}
+  :root.gp-on :is(.ux-b,.ux-card).gp:not(:disabled,[aria-disabled="true"]):hover .ux-fx::before{opacity:1}
+  :root.gp-on :is(.ux-b,.ux-card).gp:not(:disabled,[aria-disabled="true"]):hover:active{--ux-edge:transparent}
+  :root.gp-on .ux-b.gp:not(:disabled,[aria-disabled="true"]):hover:active .ux-f,
+  :root.gp-on .ux-card.gp:hover:active>.ux-cf{box-shadow:0 2px 0 #e9c46a,0 4px 8px rgba(20,40,60,.18)}
+}
+/* اللمس: لا مرور؛ الضغطة تُظهر الضوء الذهبي تحت الإصبع وحافة قصيرة وموجة، والزر ثابت مكانه */
+@media (hover:none),(pointer:coarse){
+  :root.gp-on :is(.ux-b,.ux-card).gp:not(:disabled,[aria-disabled="true"]):is(:active,.gp-tap){--ux-edge:transparent}
+  :root.gp-on .ux-b.gp:not(:disabled,[aria-disabled="true"]):is(:active,.gp-tap) .ux-f,
+  :root.gp-on .ux-card.gp:is(:active,.gp-tap)>.ux-cf{border-color:#f5b83d;box-shadow:0 2px 0 #e9c46a,0 4px 8px rgba(20,40,60,.18)}
+  :root.gp-on .ux-b.gp.gp-light:not(:disabled,[aria-disabled="true"]):is(:active,.gp-tap) .ux-f{background:var(--ux-face-h,var(--ux-face,#fff))}
+  :root.gp-on :is(.ux-b,.ux-card).gp:not(:disabled,[aria-disabled="true"]):is(:active,.gp-tap) .ux-fx::before{opacity:1;transition:none}
+}
+/* لوحة المفاتيح: الحالة المرفوعة نفسها مع حلقة التركيز */
+:root.gp-on :is(.ux-b,.ux-card).gp:focus-visible{--ux-edge:#e9c46a;outline:3px solid var(--ux-ring,var(--ux-blue));outline-offset:3px}
+:root.gp-on .ux-b.gp:focus-visible .ux-f,:root.gp-on .ux-card.gp:focus-visible>.ux-cf{border-color:#f5b83d;box-shadow:0 6px 0 #e9c46a,0 12px 20px rgba(20,40,60,.2)}
+:root.gp-on :is(.ux-b,.ux-card).gp:focus-visible .ux-fx::before{opacity:1}
+@media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
+  :root.gp-on :is(.ux-b,.ux-card).gp:not(:disabled,[aria-disabled="true"]):hover .ux-fx::after{opacity:1;animation:ux-shine .75s ease-out}
+}
+/* الموجة بعد قاعدة اللمعان ونوعيتها أعلى منها، فتظهر والمؤشر فوق الزر */
+:root.gp-on :is(.ux-b,.ux-card).gp.gp-tap.gp-tap.gp-tap .ux-fx::after{opacity:1;
+  background:radial-gradient(circle at var(--wx,50%) var(--wy,50%),rgba(245,184,61,.55) var(--ux-w),transparent calc(var(--ux-w) + 1px));animation:ux-wave .55s ease-out forwards}
+@media (prefers-reduced-motion:reduce){:root.gp-on :is(.ux-b,.ux-card).gp .ux-fx::after{animation:none!important;opacity:0!important}}
+@keyframes ux-shine{from{background-position:160% 0}to{background-position:-60% 0}}
+@keyframes ux-wave{from{--ux-w:0px;opacity:1}to{--ux-w:140px;opacity:0}}
+/* دليل وليّ الأمر: الطبقة تعمل على الملخّص نفسه (ضوء ولمعان وموجة)، والإطار والحافة الذهبيان على الصندوق كله لأنه يقصّ ما يخرج منه */
+.ux-guide{transition:border-color .2s,box-shadow .3s}
+:root.gp-on .ux-guide>summary.gp{transform:none!important;box-shadow:none!important}
+@media (hover:hover) and (pointer:fine){:root.gp-on .ux-guide:has(>summary.gp:hover){border-color:#f5b83d;box-shadow:0 6px 0 #e9c46a,0 16px 24px rgba(20,40,60,.2)}}
+@media (hover:none),(pointer:coarse){:root.gp-on .ux-guide:has(>summary.gp:is(:active,.gp-tap)){border-color:#f5b83d;box-shadow:0 2px 0 #e9c46a,0 4px 8px rgba(20,40,60,.18)}}
+:root.gp-on .ux-guide:has(>summary.gp:focus-visible){border-color:#f5b83d;box-shadow:0 6px 0 #e9c46a,0 12px 20px rgba(20,40,60,.2)}
+/* شاشة المادة وإطار الدرس — كل القواعد تحت html.ux-on: إن لم تعمل الطبقة بقيت الصفحة كما كانت تمامًا. */
+
+/* ---------- رأس شاشة المادة ---------- */
+html.ux-on main>header{align-items:center;gap:9px;margin:0 0 8px}
+html.ux-on main>header img{width:48px;height:48px;border-radius:13px;box-shadow:none}   /* زر الشعار هدف لمس: لا ينزل عن 48 */
+html.ux-on main>header .logo{border-radius:13px;animation:none}
+/* بلا حركة التنبيه الأصلية يعمل انكماش الضغط الأصلي (scale .94) فيضيّع حافة الزر السفلى؛ يُلغى هنا. مع «الضغطة الذهبية» تتولى هي الضغط. */
+html.ux-on:not(.gp-on) main>header .logo:active{transform:none}
+html.ux-on main>header h1{flex:1;min-width:0;font:800 clamp(19px,5.6vw,30px)/1.2 var(--ux-font)}
+html.ux-on main>header h1 .ux-gr{display:block;font:700 14px/1.3 var(--ux-font);color:var(--ux-ink2)}
+html.ux-on .ux-note{margin:0 0 8px}
+html.ux-on .ux-note[hidden]{display:none}
+html.ux-on .ux-stars{margin:0 0 10px}
+html.ux-on .ux-kid{margin:0 0 2px}
+html.ux-on .ux-kid>li{display:block;min-width:0}
+html.ux-on .ux-kid>li[hidden]{display:none}
+/* الأصل يبقى في الصفحة ويعمل، والزر الجديد ينوب عنه: لا زرّان لوظيفة واحدة */
+html.ux-on .prog,html.ux-on #profC,html.ux-on #musB,html.ux-on a.ux-hide{display:none!important}
+@media (min-width:600px){
+  html.ux-on main>header img{width:56px;height:56px;border-radius:16px}
+  html.ux-on main>header h1 .ux-gr{font-size:16px}
+  html.ux-on .ux-kid{max-width:520px}
+  html.ux-on .ux-key .ux-t{font-size:15px}
+}
+
+/* ---------- داخل لوحة «التفعيل والطلب»: المحتوى الأصلي نفسه بإطار أهدأ ---------- */
+.ux-sheet .box{margin:0 0 12px;border:2px solid var(--ux-line);border-radius:18px;padding:12px 14px;box-shadow:none;background:#fff}
+.ux-sheet .box h2{font-size:19px}
+.ux-sheet .box p{font-size:15.5px}
+.ux-sheet .lic{margin:0 0 12px;border-width:2px;border-radius:16px;font-size:15px;padding:8px 12px}
+.ux-sheet .btn{min-height:52px;font-size:18px;border-width:2px;border-radius:14px;box-shadow:0 3px 0 rgba(35,49,79,.2)}
+.ux-sheet .btn:active{transform:none;box-shadow:0 3px 0 rgba(35,49,79,.2);filter:brightness(.94)}
+.ux-sheet input{min-height:56px;font-size:22px;border-width:2px;border-radius:14px}
+.ux-sheet .price{margin:0;border-width:2px;border-radius:14px}
+.ux-sheet .price a{display:inline-block;padding-block:9px}   /* رابط باقة الصف: مساحة لمس 44 بلا تغيير نصه */
+.ux-sheet .ux-sec>p{margin:0;font-size:16px;color:var(--ux-ink)}
+.ux-sheet .ux-sec[hidden]{display:none}
+.ux-lab{display:block;margin:10px 0 -6px;font:800 16px/1.3 var(--ux-font);color:var(--ux-ink)}
+
+/* ---------- داخل الوحدة: إطار بمقاس حقيقي حول المشهد ---------- */
+html.ux-on #player.on{display:grid;background:var(--ux-ivory);direction:rtl;font-family:var(--ux-font);color:var(--ux-ink);box-sizing:border-box}
+html.ux-on #player>#strip{display:none}
+html.ux-on #player>#frame,html.ux-on #player>#pwait{grid-area:st;width:100%;height:100%;min-width:0;min-height:0}
+html.ux-on #player>#frame{background:var(--ux-ivory)}
+html.ux-on #player>.ux-g{display:flex;gap:8px;min-width:0}
+html.ux-on #player>.ux-g1{grid-area:g1}
+html.ux-on #player>.ux-g2{grid-area:g2}
+html.ux-on #player>.ux-s{display:flex;align-items:center;justify-content:center;min-width:0}
+html.ux-on #player>.ux-s1{grid-area:s1}
+html.ux-on #player>.ux-s2{grid-area:s2}
+html.ux-on #player>.ux-n1{grid-area:n1}
+html.ux-on #player>.ux-n2{grid-area:n2}
+html.ux-on #player>.ux-uname{grid-area:nm;align-self:center}
+html.ux-on #player .ux-tb[hidden],html.ux-on #player .ux-row[hidden]{display:none}
+html.ux-on #player>.ux-scrim{grid-area:st;z-index:5;background:rgba(16,26,48,.12)}
+html.ux-on #player>.ux-scrim[hidden]{display:none}
+html.ux-on #player>.ux-pop{z-index:6}
+/* (أ) ذراعان جانبيان: الهاتف أفقيًّا والشاشات العريضة القصيرة */
+/* عرض الذراع يُحسب من المساحة التي يتركها المشهد (16:9) على جانبيه: على هاتف 20:9 يبقى المشهد بمقاسه الكامل */
+html.ux-on #player.is-rails{grid-template-columns:var(--ux-rail,88px) minmax(0,1fr) var(--ux-rail,88px);grid-template-rows:auto minmax(0,1fr) auto;
+  grid-template-areas:"g1 st g2" "s1 st s2" "n1 st n2";padding:0;row-gap:6px}
+html.ux-on #player.is-rails>.ux-g{flex-direction:column;padding:8px var(--ux-rp,8px) 0}
+html.ux-on #player.is-rails>.ux-nv{margin:0 var(--ux-rp,8px) 8px}
+html.ux-on #player.is-rails .ux-tb,html.ux-on #player.is-rails .ux-nv{min-width:0}
+html.ux-on #player.is-slim .ux-tb .ux-t{font-size:15px}
+html.ux-on #player.is-slim .ux-tb .ux-f,html.ux-on #player.is-slim .ux-nv .ux-f{padding-inline:1px}
+html.ux-on #player.is-slim .ux-nv .ux-t{font-size:16px}
+html.ux-on #player.is-slim .ux-pos{font-size:14px}
+html.ux-on #player.is-rails>.ux-uname{display:none}
+html.ux-on #player.is-rails>.ux-pop{inset-inline-end:calc(var(--ux-rail,88px) + 6px);top:70px}
+/* (ب) شريطان أعلى وأسفل: اللوح والحاسوب */
+html.ux-on #player.is-bars{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-rows:auto minmax(0,1fr) auto;
+  grid-template-areas:"g1 nm s1 g2" "st st st st" "n1 s2 s2 n2";column-gap:12px}
+html.ux-on #player.is-bars>.ux-g{padding:8px 0;align-items:center}
+html.ux-on #player.is-bars>.ux-g1{padding-inline-start:12px}
+html.ux-on #player.is-bars>.ux-g2{padding-inline-end:12px}
+html.ux-on #player.is-bars>.ux-nv{margin:8px 12px;align-self:center;min-height:60px;min-width:132px}
+html.ux-on #player.is-bars>.ux-nv .ux-f{flex-direction:row;gap:6px;padding:6px 18px;min-height:56px}
+html.ux-on #player.is-bars .ux-tb{min-height:56px}
+html.ux-on #player.is-bars .ux-tb .ux-f{flex-direction:row;gap:7px;padding:5px 14px;min-height:53px}
+html.ux-on #player.is-bars .ux-pos{flex:1;flex-direction:row;gap:12px}
+html.ux-on #player.is-bars .ux-pos .ux-meter{flex:1;width:auto;height:8px}
+html.ux-on #player.is-bars>.ux-pop{inset-inline-end:12px;top:72px}
+/* عرض ضيق: الأزرار تعود أيقونة فوق كلمة قبل أن يصغر هدف اللمس، ثم تنتقل «الخريطة» إلى «المزيد» */
+html.ux-on #player.is-bars.is-tight{column-gap:6px}
+html.ux-on #player.is-bars.is-tight>.ux-uname{visibility:hidden}
+html.ux-on #player.is-bars.is-tight .ux-tb{min-height:62px;min-width:64px}
+html.ux-on #player.is-bars.is-tight .ux-tb .ux-f{flex-direction:column;gap:1px;padding:5px 4px 4px;min-height:59px}
+html.ux-on #player.is-bars.is-tight>.ux-nv{min-width:100px;margin:8px}
+html.ux-on #player.is-bars.is-tight>.ux-g1{padding-inline-start:8px}
+html.ux-on #player.is-bars.is-tight>.ux-g2{padding-inline-end:8px}
+</style>
 <!--gp--><link rel="stylesheet" href="../gp/golden-press.css?v=944018f7"><script src="../gp/golden-press.js?v=944018f7" data-skip="#gInst, .gwrap" defer></script><!--/gp-->
 </head>
 <body>
@@ -1904,6 +2249,207 @@ const INST=(()=>{
       });
     })
     .catch(function () { clearTimeout(timer); });
+})();
+</script>
+<script id="ux-js">
+/* طبقة الواجهة لشاشة المادة وداخل الوحدة. إضافة خالصة: لا تغيّر شيفرة التطبيق، بل تنقر أزراره القائمة وتقرأ حالته.
+   العناصر الأصلية تبقى في الصفحة (مخفية أو منقولة كما هي) فتبقى مفاتيح التخزين والتفعيل والصوت كما كانت.
+   أي خطأ هنا يعيد الصفحة إلى شكلها الأصلي (تُزال ux-on). */
+(() => { 'use strict';
+const H = document.documentElement, I = {"key":"\u003csvg class=\"ux-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003ccircle cx=\"8\" cy=\"12\" r=\"4.6\" fill=\"#ffc93c\"/>\u003ccircle cx=\"8\" cy=\"12\" r=\"1.1\" fill=\"#fff\" stroke-width=\"1.5\"/>\u003cpath d=\"M12.6 12H21M17.3 12v3.3M20.6 12v2.3\"/>\u003c/svg>","gift":"\u003csvg class=\"ux-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003crect x=\"3.6\" y=\"9\" width=\"16.8\" height=\"4\" rx=\"1.2\" fill=\"#ffd866\"/>\u003cpath d=\"M5.2 13v6.2a1.2 1.2 0 0 0 1.2 1.2h11.2a1.2 1.2 0 0 0 1.2-1.2V13\" fill=\"#ffe9c4\"/>\u003cpath d=\"M12 9v11.4M12 9c-1.2-3.6-5.3-3.9-5.3-1.7C6.7 9 12 9 12 9zm0 0c1.2-3.6 5.3-3.9 5.3-1.7C17.3 9 12 9 12 9z\" stroke-width=\"1.6\"/>\u003c/svg>","star":"\u003csvg class=\"ux-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M12 3.1l2.65 5.45 5.95.82-4.33 4.16 1.07 5.93L12 16.62l-5.34 2.84 1.07-5.93L3.4 9.37l5.95-.82z\" fill=\"#ffc93c\"/>\u003c/svg>","books":"\u003csvg class=\"ux-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cg stroke-width=\"1.5\">\u003crect x=\"2.4\" y=\"7.2\" width=\"4.3\" height=\"12.8\" rx=\"1.2\" fill=\"#ff7a3d\"/>\u003crect x=\"7.3\" y=\"4\" width=\"4.3\" height=\"16\" rx=\"1.2\" fill=\"#2f8fe6\"/>\u003crect x=\"12.2\" y=\"8.6\" width=\"4.3\" height=\"11.4\" rx=\"1.2\" fill=\"#2fb36b\"/>\u003crect x=\"16.6\" y=\"5.6\" width=\"4.3\" height=\"14.4\" rx=\"1.2\" fill=\"#ffc93c\" transform=\"rotate(7 18.7 20)\"/>\u003cpath d=\"M3.7 10.2h1.7M8.6 7h1.7M13.5 11.6h1.7\"/>\u003c/g>\u003cpath d=\"M1.8 21h20.4\"/>\u003c/svg>","pencil":"\u003csvg class=\"ux-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 20l1-4.3L15.5 5.2a2 2 0 0 1 2.8 0l.5.5a2 2 0 0 1 0 2.8L8.3 19z\" fill=\"#ffc93c\"/>\u003cpath d=\"M13.9 6.8l3.3 3.3\" stroke-width=\"1.6\"/>\u003c/svg>","medal":"\u003csvg class=\"ux-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cg stroke-width=\"1.5\">\u003cpath d=\"M6.3 2.4h4.1l2.4 5.6-3.6 1.7z\" fill=\"#ffc93c\"/>\u003cpath d=\"M17.7 2.4h-4.1l-2.4 5.6 3.6 1.7z\" fill=\"#ffab1f\"/>\u003c/g>\u003ccircle cx=\"12\" cy=\"15\" r=\"6.3\" fill=\"#ffd866\"/>\u003cpath d=\"M12 11.5l1.08 2.2 2.42.34-1.75 1.7.42 2.4L12 17l-2.17 1.14.42-2.4-1.75-1.7 2.42-.34z\" fill=\"#fff\" stroke-width=\"1.2\"/>\u003c/svg>","close":"\u003csvg class=\"ux-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M6.2 6.2l11.6 11.6M17.8 6.2L6.2 17.8\" stroke-width=\"2.6\"/>\u003c/svg>","info":"\u003csvg class=\"ux-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003ccircle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#cfe6fb\"/>\u003cpath d=\"M12 11v5.6\"/>\u003ccircle cx=\"12\" cy=\"7.5\" r=\".7\" fill=\"currentColor\"/>\u003c/svg>","chevDown":"\u003csvg class=\"ux-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M6 9.5l6 6 6-6\" stroke-width=\"2.6\"/>\u003c/svg>","grid":"\u003csvg class=\"ux-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003crect x=\"3.4\" y=\"3.4\" width=\"7.2\" height=\"7.2\" rx=\"2.2\" fill=\"#ff7a3d\"/>\u003crect x=\"13.4\" y=\"3.4\" width=\"7.2\" height=\"7.2\" rx=\"2.2\" fill=\"#2f8fe6\"/>\u003crect x=\"3.4\" y=\"13.4\" width=\"7.2\" height=\"7.2\" rx=\"2.2\" fill=\"#2fb36b\"/>\u003crect x=\"13.4\" y=\"13.4\" width=\"7.2\" height=\"7.2\" rx=\"2.2\" fill=\"#ffc93c\"/>\u003c/svg>","map":"\u003csvg class=\"ux-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M3 6.6l6-2.2 6 2.2 6-2.2v13.1l-6 2.2-6-2.2-6 2.2z\" fill=\"#d6f1e1\"/>\u003cpath d=\"M9 4.4v13.1M15 6.6v13.1\" stroke-width=\"1.5\"/>\u003cpath d=\"M12 14.3s2.7-2.6 2.7-4.7a2.7 2.7 0 0 0-5.4 0c0 2.1 2.7 4.7 2.7 4.7z\" fill=\"#ff7a3d\" stroke-width=\"1.5\"/>\u003c/svg>","soundOn":"\u003csvg class=\"ux-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4.2 9.4h3L12 5.4v13.2l-4.8-4h-3a1 1 0 0 1-1-1v-3.2a1 1 0 0 1 1-1z\" fill=\"#cfe6fb\"/>\u003cpath d=\"M15.4 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8\"/>\u003c/svg>","soundOff":"\u003csvg class=\"ux-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4.2 9.4h3L12 5.4v13.2l-4.8-4h-3a1 1 0 0 1-1-1v-3.2a1 1 0 0 1 1-1z\" fill=\"#e9e4d8\"/>\u003cpath d=\"M16 9.4l5.2 5.2M21.2 9.4L16 14.6\" stroke=\"#d2452f\"/>\u003c/svg>","gear":"\u003csvg class=\"ux-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003ccircle cx=\"12\" cy=\"12\" r=\"7.4\" stroke-width=\"4\" stroke-linecap=\"butt\" stroke-dasharray=\"3.1 2.71\"/>\u003ccircle cx=\"12\" cy=\"12\" r=\"6\" fill=\"#cfe6fb\"/>\u003ccircle cx=\"12\" cy=\"12\" r=\"2.3\" fill=\"#fff\"/>\u003c/svg>","full":"\u003csvg class=\"ux-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M4 9V5.6A1.6 1.6 0 0 1 5.6 4H9M15 4h3.4A1.6 1.6 0 0 1 20 5.6V9M20 15v3.4a1.6 1.6 0 0 1-1.6 1.6H15M9 20H5.6A1.6 1.6 0 0 1 4 18.4V15\" stroke-width=\"2.4\"/>\u003c/svg>","fullExit":"\u003csvg class=\"ux-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M9 4v3.4A1.6 1.6 0 0 1 7.4 9H4M20 9h-3.4A1.6 1.6 0 0 1 15 7.4V4M15 20v-3.4a1.6 1.6 0 0 1 1.6-1.6H20M4 15h3.4A1.6 1.6 0 0 1 9 16.6V20\" stroke-width=\"2.4\"/>\u003c/svg>","left":"\u003csvg class=\"ux-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M14.6 5.4L8 12l6.6 6.6\" stroke-width=\"3.2\"/>\u003c/svg>","right":"\u003csvg class=\"ux-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M9.4 5.4L16 12l-6.6 6.6\" stroke-width=\"3.2\"/>\u003c/svg>"}, C = {"grade":"الصف الثاني","codeLabel":"رمز المادة","more":"المزيد"};
+const $ = id => document.getElementById(id);
+const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const T = t => `<span class="ux-t">${t}</span>`;
+// الوجه يحمل طبقة ضوء فارغة (.ux-fx) ترسم عليها «الضغطة الذهبية» ضوءها ولمعانها وموجتها؛ الزر غير مستثنى منها
+const btn = (cls, inner, attrs) => { const b = el('button', 'ux-b ' + cls, `<span class="ux-f"><i class="ux-fx" aria-hidden="true"></i>${inner}</span>`); b.type = 'button';
+  for (const k in attrs || {}) b.setAttribute(k, attrs[k]); return b; };
+const ARD = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const num = s => { const m = /[\d٠-٩]+/.exec(s || ''); return m ? +m[0].replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)) : 0; };
+const set = (e, k, v) => { if (e[k] !== v) e[k] = v; };
+const attr = (e, k, v) => { if (v == null) { if (e.hasAttribute(k)) e.removeAttribute(k); } else if (e.getAttribute(k) !== String(v)) e.setAttribute(k, v); };
+H.classList.add('ux-on');
+try {
+// كل ما تحتاجه الطبقة يُفحص قبل أي تغيير في الصفحة: إن نقص شيء بقيت الصفحة على أصلها
+for (const id of ['act', 'lic', 'grid', 'ph', 'note', 'code', 'go', 'instBar', 'progT', 'progB', 'musB', 'profC', 'player', 'frame', 'back', 'ptitle', 'pwho']) if (!$(id)) throw new Error('missing #' + id);
+if (typeof HTMLDialogElement !== 'function' || !HTMLDialogElement.prototype.showModal || typeof MutationObserver !== 'function') throw new Error('old browser');
+/* ================= شاشة المادة ================= */
+const main = document.querySelector('main'), head = main.querySelector('header'), h1 = head.querySelector('h1');
+const act = $('act'), lic = $('lic'), grid = $('grid'), contact = $('ph').closest('.box'), noteBox = $('note').closest('.box'), codeRow = $('code').closest('.row');
+if (!head || !h1 || !contact || !noteBox || !codeRow) throw new Error('unexpected page');
+
+// الرأس: اسم المادة والصف، ومدخل وليّ الأمر
+const small = h1.querySelector('small'); h1.append(el('span', 'ux-gr', C.grade));
+const key = btn('ux-key', I.key + T('<small>لوليّ الأمر</small>التفعيل والطلب'), { 'aria-haspopup': 'dialog', id: 'uxKey' }); head.append(key);
+// سطر التجربة القصير، ثم النجوم معلومةً لا زرًّا
+const note = el('p', 'ux-note', `${I.gift}<span>الوحدة الأولى مفتوحة للتجربة.</span>`);
+const stars = el('p', 'ux-stars', `${I.star}<span id="uxStT"></span><span class="ux-meter" aria-hidden="true"><i id="uxStB"></i></span>`);
+// شريط الطفل
+const kid = el('ul', 'ux-kid'); kid.setAttribute('aria-label', 'أزراري');
+const li = b => { const x = el('li'); x.append(b); kid.append(x); return x; };
+const bBooks = btn('ux-kb ux-kb--books', I.books + T('موادي'), { 'aria-label': 'موادي: كل مواد الصف' });
+const bMe = btn('ux-kb ux-kb--me', `<span class="ux-av"><b id="uxAv"></b><i>${I.pencil}</i></span>` + T('ملفي'), { 'aria-label': 'ملفي: اسمي وصورتي' });
+const bMed = btn('ux-kb ux-kb--medal', I.medal + T('إنجازاتي') + '<span class="ux-cnt" id="uxMc"></span>', { 'aria-label': 'متحف إنجازاتي' });
+const liBooks = li(bBooks), liMe = li(bMe), liMed = li(bMed);
+head.after(note, stars, kid);
+
+// «موادي» تنوب عن رابط «مواد صفي» الطويل: الرابط نفسه يبقى ويُنقر
+const gradeA = () => [...main.querySelectorAll('a.parl')].find(a => a.id !== 'parL' && /grade-/.test(a.getAttribute('href') || ''));
+bBooks.onclick = () => { const a = gradeA(); if (a) a.click(); };
+// «ملفي» و«إنجازاتي» تفتحان النافذتين القائمتين، ويعود التركيز إلى الزر بعد إغلاقهما
+let opener = null;
+bMe.onclick = () => { const b = $('profB'); if (b) { opener = bMe; b.click(); } };
+bMed.onclick = () => { opener = bMed; $('musB').click(); };
+// وإن أظهر التطبيق نافذة من عنده (نافذة التثبيت بعد التفعيل مثلًا) واللوحة مفتوحة، تُغلق اللوحة كي لا تحجبها
+new MutationObserver(ms => { for (const m of ms) {
+  for (const n of m.addedNodes) if (n.nodeType === 1 && n !== sheet && sheet.open && (n.getAttribute('role') === 'dialog' || /(^|\s)ins-/.test(n.className))) closeSheet();
+  if (opener) for (const n of m.removedNodes) if (n.id === 'profD' || n.id === 'mus') { const o = opener; opener = null; o.focus(); return; } } })
+  .observe(document.body, { childList: true });
+
+// لوحة «التفعيل والطلب»: العقد الأصلية نفسها تُنقل إليها (لا نسخ)، فيبقى التحقق والحفظ كما هما
+const sheet = el('dialog', 'ux-sheet'); sheet.id = 'uxSheet'; sheet.setAttribute('aria-labelledby', 'uxShT');
+const sh = el('div', 'ux-sh', `<h2 id="uxShT">${I.key}التفعيل والطلب</h2>`), xb = btn('ux-x', I.close + T('إغلاق')), sb = el('div', 'ux-sb');
+sh.append(xb); sheet.append(sh, sb); document.body.append(sheet);
+const sec = (title, ...nodes) => { const s = el('section', 'ux-sec', `<h3>${title}</h3>`); s.append(...nodes.filter(Boolean)); return s; };
+const lab = el('label', 'ux-lab', C.codeLabel); lab.htmlFor = 'code'; codeRow.before(lab);
+const price = contact.querySelector('.price'), xfer = (contact.querySelector('.xferCopy') || {}).parentNode;
+const sOrder = price ? sec('طلب الباقة', price) : null, sXfer = xfer && xfer !== contact ? sec('رقم التحويل', xfer) : null;
+const sInst = sec('تثبيت التطبيق', $('instBar'));
+sb.append(...[lic, act, sOrder, sXfer, contact, sInst].filter(Boolean));
+let from = null;
+const openSheet = (focusCode) => { if (sheet.open) return; from = document.activeElement; sheet.showModal(); sb.scrollTop = 0;
+  if (focusCode && act.style.display !== 'none') $('code').focus(); else xb.focus(); };
+const closeSheet = () => { if (sheet.open) sheet.close(); };
+sheet.addEventListener('close', () => { const f = from; from = null; if (f && f.isConnected && f.focus) f.focus(); });
+sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
+xb.onclick = closeSheet; key.onclick = () => openSheet(true);
+// وحدة مقفلة: رسالة التطبيق نفسها تظهر داخل اللوحة بجوار حقل الرمز
+grid.addEventListener('click', e => { if (e.target.closest && e.target.closest('.unit.locked')) openSheet(true); });
+const hash = () => { if (location.hash === '#act') openSheet(true); }; addEventListener('hashchange', hash);
+// رسائل التفعيل التي يكتبها التطبيق من تلقاء نفسه (الرمز مفعَّل على جهاز آخر مثلًا) تُعرض ولا تبقى مخفية؛ وأثناء الدرس تنتظر حتى نهايته
+const msgEl = $('msg'); let pend = false;
+const onMsg = () => { if (!msgEl || !/(^|\s)bad(\s|$)/.test(msgEl.className) || !msgEl.textContent.trim() || sheet.open) return; if ($('player').classList.contains('on')) pend = true; else openSheet(true); };
+if (msgEl) new MutationObserver(onMsg).observe(msgEl, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+// على Stellar يقود زر بطاقة الشعار إلى شريط اختيار المدرسة داخل قسم التثبيت: نفتح اللوحة عنده
+const cApp = $('cApp'); if (cApp) cApp.addEventListener('click', () => { try { if (typeof GRADEAPP !== 'undefined' && !GRADEAPP.alone && $('instBar').querySelector('.gr-two')) { openSheet(false); sInst.scrollIntoView({ block: 'center' }); } } catch (e) {} });
+// «تفعيل» ← «جارٍ التحقق…» ما دام التحقق جاريًا (التطبيق نفسه يعطّل الزر فلا إرسال مزدوج)
+const go = $('go'), goText = go.textContent;
+new MutationObserver(() => set(go, 'textContent', go.disabled ? 'جارٍ التحقق…' : goText)).observe(go, { attributes: true, attributeFilter: ['disabled'] });
+
+// دليل وليّ الأمر المطوي: الوصف الطويل ونص «لوليّ الأمر» كما هما
+const guide = el('details', 'ux-guide', `<summary>${I.info}<span>دليل وليّ الأمر</span>${I.chevDown}</summary><div></div>`);
+if (small) { const p = el('p'); p.append(...small.childNodes); small.remove(); guide.lastChild.append(p); }
+guide.lastChild.append($('note')); noteBox.replaceWith(guide);
+
+// مطابقة الحالة الحقيقية بعد كل رسم يجريه التطبيق
+function sync() {
+  const pt = ($('progT').textContent || '').replace(/^[^\p{L}\d٠-٩]+/u, ''); set($('uxStT'), 'textContent', pt);
+  const w = $('progB').style.width || '0%'; if ($('uxStB').style.width !== w) $('uxStB').style.width = w;
+  const on = act.style.display === 'none'; set(note, 'hidden', on); key.classList.toggle('is-on', on);
+  const a = gradeA(); if (a) a.classList.add('ux-hide'); set(liBooks, 'hidden', !a);
+  const pb = $('profB'), pav = pb && pb.querySelector('.pav'); set(liMe, 'hidden', !pb || $('profC').hidden);
+  if (pav && $('uxAv').innerHTML !== pav.innerHTML) $('uxAv').innerHTML = pav.innerHTML;
+  let got = 0; try { got = typeof MED !== 'undefined' && MED.count ? MED.count() : num(($('musB').querySelector('small:last-child') || {}).textContent); } catch (e) {}
+  set($('uxMc'), 'textContent', got ? ARD(got) : ''); attr(bMed, 'aria-label', 'متحف إنجازاتي: ' + ARD(got) + ' من ٣ ميداليات');
+  attr(kid, 'data-n', 3 - liBooks.hidden - liMe.hidden);
+  set(sInst, 'hidden', ![...$('instBar').children].some(c => !c.hidden));
+}
+let due = 0; const later = () => { if (!due) due = requestAnimationFrame(() => { due = 0; try { sync(); } catch (e) {} }); };
+for (const n of [main, sb]) new MutationObserver(later).observe(n, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['style', 'hidden', 'href'] });
+sync(); hash();
+
+/* ================= داخل الوحدة ================= */
+const P = $('player'), F = $('frame'), back = $('back');
+const tb = (icon, label, attrs) => btn('ux-tb', icon + T(label), attrs);
+const g1 = el('div', 'ux-g ux-g1'), g2 = el('div', 'ux-g ux-g2');
+const bUnits = tb(I.grid, 'الوحدات', { 'aria-label': 'الوحدات: العودة إلى وحدات المادة' }), bMap = tb(I.map, 'الخريطة');
+// الصوت: اسمه لقارئ الشاشة يتبدّل («كتم الصوت»/«تشغيل الصوت») فلا يحمل aria-pressed معه كي لا تُقرأ الحالة مرتين متعاكستين.
+// المزيد: زر كشف (aria-expanded + aria-controls) لمجموعة أزرار، لا قائمة menu.
+const bSnd = tb(I.soundOn, 'الصوت', { 'aria-label': 'كتم الصوت' }), bMore = tb(I.gear, C.more, { 'aria-expanded': 'false', 'aria-controls': 'uxPop' });
+g1.append(bUnits, bMap); g2.append(bSnd, bMore);
+const uname = el('span', 'ux-uname');
+const s1 = el('div', 'ux-s ux-s1', `<span class="ux-pill" role="status" aria-label="نجومي">${I.star}<span id="uxPs">٠</span></span>`);
+const s2 = el('div', 'ux-s ux-s2', `<span class="ux-pos"><bdi id="uxPt"></bdi><span class="ux-meter" aria-hidden="true"><i id="uxPb"></i></span></span>`);
+// السهمان ثابتان على جهتيهما (يمين/يسار)، والدور يتبع اتجاه الدرس الحقيقي: العربي يتقدم يسارًا والإنجليزي يمينًا
+const n1 = btn('ux-nv ux-n1 ux-b--plain', I.right + T('السابق')), n2 = btn('ux-nv ux-n2 ux-b--navy', I.left + T('التالي'));
+const pop = el('div', 'ux-pop'); pop.id = 'uxPop'; pop.hidden = true; pop.setAttribute('role', 'group'); pop.setAttribute('aria-label', C.more);
+const rMap = btn('ux-row', I.map + T('الخريطة')), rInfo = btn('ux-row', I.info + T('عن الوحدة')), rFs = btn('ux-row', I.full + T('ملء الشاشة')), who = el('p', 'ux-who');
+pop.append(el('h2', '', C.more), rMap, rInfo, rFs, who);
+// ستار شفاف فوق المشهد ما دامت القائمة مفتوحة: اللمسة الأولى تغلقها فقط ولا تصل إلى الدرس
+const scrim = el('div', 'ux-scrim'); scrim.hidden = true;
+P.insertBefore(g1, F); P.insertBefore(g2, F); P.insertBefore(scrim, F); P.insertBefore(pop, F); P.insertBefore(uname, F); P.append(s1, s2, n1, n2);
+
+let E = null, obs = null, rtl = true;
+const ev = x => { try { return F.contentWindow.eval(x); } catch (e) { return undefined; } };
+const FCSS = '#bar>.ib,#bar>#stars,#nav,#top #binfo,#top #bmap,#top #bmute,#top #bfs,#top #stars{visibility:hidden!important;pointer-events:none!important}' +
+  'html.ux-nopill #bar>.unit,html.ux-nopill #top #pill{visibility:hidden!important}html,body{background:#fff8ef!important}';
+const deckBtns = [bMap, bSnd, bMore, n1, n2, rMap, rInfo];
+function unhook() { if (obs) obs.disconnect(); obs = null; E = null; for (const b of deckBtns) b.disabled = true; closePop(); }
+function hook() { unhook(); let d = null; try { d = F.contentDocument; } catch (e) {}
+  if (!d || !d.body || !d.querySelector('#nav')) return;
+  const q = s => d.querySelector(s);
+  E = { d, map: q('#mapB,#bmap'), mute: q('#muteB,#bmute'), info: q('#infoB,#binfo'), prev: q('#prev,#bprev'), next: q('#next,#bnext'), pos: q('#pnum,#pos'), fill: q('#pfill,#trk'), stars: q('#stars') };
+  if (!E.prev || !E.next) { E = null; return; }
+  rtl = d.documentElement.dir === 'rtl';
+  const s = d.createElement('style'); s.id = 'ux-in'; s.textContent = FCSS; d.head.append(s);
+  d.addEventListener('pointerdown', closePop, true);
+  d.addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
+  obs = new MutationObserver(laterP);
+  for (const n of [E.prev, E.next]) obs.observe(n, { attributes: true, attributeFilter: ['disabled', 'class'] });
+  for (const n of [E.pos, E.stars, E.mute]) if (n) obs.observe(n, { childList: true, characterData: true, subtree: true });
+  if (E.fill) obs.observe(E.fill, { attributes: true, attributeFilter: ['style'] });
+  for (const b of deckBtns) b.disabled = false;
+  set(bMap, 'hidden', false); syncP(); mode(); }
+const role = () => rtl ? { prev: n1, next: n2 } : { prev: n2, next: n1 };
+function syncP() { if (!E) return;
+  const r = role(), cur = ev('typeof cur==="number"?cur:-1'), st = ev('typeof stars==="number"?stars:0') || 0, mute = !!ev('typeof MUTE!=="undefined"&&!!MUTE');
+  for (const [b, word, e, primary] of [[r.prev, 'السابق', E.prev, false], [r.next, 'التالي', E.next, true]]) {
+    set(b.querySelector('.ux-t'), 'textContent', word); b.classList.toggle('ux-b--navy', primary); b.classList.toggle('ux-b--plain', !primary);
+    set(b, 'disabled', !!e.disabled); b.classList.toggle('is-hint', primary && !e.disabled && e.classList.contains('hint')); }
+  attr(bMap, 'aria-current', cur === 1 ? 'page' : null); attr(rMap, 'aria-current', cur === 1 ? 'page' : null);
+  if (bSnd.classList.contains('is-muted') !== mute) { bSnd.classList.toggle('is-muted', mute); bSnd.setAttribute('aria-label', mute ? 'تشغيل الصوت' : 'كتم الصوت');
+    bSnd.querySelector('.ux-ic').outerHTML = mute ? I.soundOff : I.soundOn; }
+  set($('uxPs'), 'textContent', rtl ? ARD(st) : String(st));
+  const m = /([\d٠-٩]+)\s*\/\s*([\d٠-٩]+)/.exec(E.pos ? E.pos.textContent : ''), pt = $('uxPt');
+  if (m) { set(pt, 'textContent', rtl ? `${m[1]} من ${m[2]}` : `${m[1]} / ${m[2]}`); attr(pt, 'dir', rtl ? 'rtl' : 'ltr'); attr(pt.parentNode, 'dir', rtl ? 'rtl' : 'ltr'); }
+  const w = E.fill ? E.fill.style.width || '0%' : '0%'; if ($('uxPb').style.width !== w) $('uxPb').style.width = w; }
+let dueP = 0; function laterP() { if (!dueP) dueP = requestAnimationFrame(() => { dueP = 0; syncP(); }); }
+F.addEventListener('load', hook);
+
+const click = e => { if (e) e.click(); laterP(); };
+n1.onclick = () => E && click(rtl ? E.prev : E.next); n2.onclick = () => E && click(rtl ? E.next : E.prev);
+bMap.onclick = rMap.onclick = () => { closePop(); E && click(E.map); };
+bSnd.onclick = () => { if (E && E.mute) { E.mute.click(); syncP(); } };
+bUnits.onclick = () => { closePop(); back.click(); };
+rInfo.onclick = () => { closePop(); E && click(E.info); };
+// ملء الشاشة للتطبيق كله (لا للمشهد وحده) كي تبقى الأزرار ظاهرة
+const fsOn = () => !!document.fullscreenElement;
+rFs.onclick = () => { closePop(); try { fsOn() ? document.exitFullscreen() : H.requestFullscreen().catch(() => {}); } catch (e) {} };
+const fsLabel = () => { rFs.querySelector('.ux-ic').outerHTML = fsOn() ? I.fullExit : I.full; rFs.querySelector('.ux-t').textContent = fsOn() ? 'خروج من ملء الشاشة' : 'ملء الشاشة'; };
+document.addEventListener('fullscreenchange', fsLabel); rFs.hidden = !document.fullscreenEnabled;
+function closePop() { if (pop.hidden) return; pop.hidden = true; scrim.hidden = true; bMore.setAttribute('aria-expanded', 'false'); }
+scrim.onclick = closePop;
+bMore.onclick = () => { if (!pop.hidden) return closePop(); who.textContent = $('pwho').textContent; who.hidden = !who.textContent; pop.hidden = false; scrim.hidden = false; bMore.setAttribute('aria-expanded', 'true');
+  (pop.querySelector('.ux-row:not([hidden])') || bMore).focus(); };
+P.addEventListener('pointerdown', e => { if (!pop.hidden && e.target !== scrim && !pop.contains(e.target) && !bMore.contains(e.target)) closePop(); });
+P.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { closePop(); bMore.focus(); return; }
+  if (!E || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;      // الأسهم تعمل والتركيز على الأزرار الخارجية كما تعمل داخل المشهد
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const fwd = (e.key === 'ArrowLeft') === rtl; click(fwd ? E.next : E.prev); e.preventDefault(); } });
+
+// أيّ الترتيبين يعطي المشهد مساحة أكبر؟ يُحسب بمقاس الشاشة كما يحسبه التطبيق (مع تدوير الهاتف القائم)
+function mode() { if (!P.classList.contains('on')) return;
+  const w = innerWidth, h = innerHeight, rot = h > w && matchMedia('(pointer:coarse)').matches, W = rot ? h : w, Hh = rot ? w : h;
+  // عرض الذراع: ما يتركه المشهد 16:9 على جانبيه، بين حدّين (٧٢ على الهاتف و٨٨ على الشاشات الكبيرة حدًّا أدنى، و٩٦ حدًّا أعلى)
+  const rail = Math.max(Hh >= 600 ? 88 : 72, Math.min(96, Math.floor((W - Hh * 16 / 9) / 2)));
+  const rails = Math.min((W - 2 * rail) / 16, Hh / 9) >= Math.min(W / 16, (Hh - 148) / 9), tight = !rails && W < 760, xs = !rails && W < 440;
+  P.style.setProperty('--ux-rail', rail + 'px'); P.style.setProperty('--ux-rp', (rail >= 80 ? 8 : 4) + 'px');
+  P.classList.toggle('is-rails', rails); P.classList.toggle('is-bars', !rails); P.classList.toggle('is-tight', tight); P.classList.toggle('is-slim', rails && rail < 80);
+  set(bMap, 'hidden', xs); set(rMap, 'hidden', !xs);
+  set(uname, 'textContent', $('ptitle').textContent);
+  try { if (E) E.d.documentElement.classList.toggle('ux-nopill', !rails && !tight); } catch (e) {} }
+addEventListener('resize', mode); addEventListener('orientationchange', () => setTimeout(mode, 300));
+new MutationObserver(() => { if (P.classList.contains('on')) mode(); else { unhook(); if (pend) { pend = false; onMsg(); } } }).observe(P, { attributes: true, attributeFilter: ['class'] });
+unhook();
+} catch (e) { H.classList.remove('ux-on'); try { console.error('g1-ui', e); } catch (x) {} }
 })();
 </script>
 </body>

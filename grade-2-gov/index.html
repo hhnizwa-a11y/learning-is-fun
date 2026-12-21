@@ -86,6 +86,306 @@ html,body{overflow-x:hidden}
 .gband img{width:58px;height:58px;border-radius:16px}.gwrap{flex:1 1 100%}.gbtn{flex:1 1 100%;font-size:18px;padding:8px 14px;border-radius:14px}
 .gstripe{height:6px;border-block-width:3px}.gbody{padding:12px 10px 14px}}
 </style>
+<style id="ux-css">
+/* لغة الأزرار المشتركة للصف الأول — كل الأصناف تبدأ بـ ux- فلا تمسّ بطاقات الوحدات ولا الاختبارات ولا صفحة وليّ الأمر. */
+:root{
+  --ux-ink:#23314f;--ux-ink2:#4a5878;--ux-paper:#fffdf6;--ux-ivory:#fff8ef;--ux-line:#e7dcc6;
+  --ux-sun:#ffc93c;--ux-sun-d:#d99a12;--ux-teal:#08766b;--ux-orange:#ff7a3d;--ux-ok:#2fb36b;--ux-blue:#2f8fe6;--ux-bad:#c2371f;
+  --ux-font:"Baloo Bhaijaan 2","Baloo 2",system-ui,sans-serif;
+}
+.ux-ic{width:26px;height:26px;flex:none;display:block}
+.ux-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- الزر الأساسي: مساحة اللمس ثابتة، والوجه وحده ينزل على حافته السفلية ---------- */
+.ux-b{position:relative;display:block;box-sizing:border-box;margin:0;border:0;padding:0 0 var(--ux-e,3px);background:none;
+  color:var(--ux-ink);font:800 16px/1.2 var(--ux-font);text-decoration:none;text-align:center;cursor:pointer;
+  border-radius:var(--ux-r,16px);min-width:56px;min-height:56px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.ux-b::before{content:"";position:absolute;inset:var(--ux-e,3px) 0 0;border-radius:var(--ux-r,16px);background:var(--ux-edge,#c8bda3)}
+.ux-f{position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;min-height:53px;
+  padding:6px 14px;border-radius:var(--ux-r,16px);background:var(--ux-face,#fff);border:2px solid var(--ux-bd,#c8bda3);
+  transition:transform .15s cubic-bezier(.2,.8,.3,1),background-color .15s}
+.ux-b:active .ux-f,.ux-b.is-down .ux-f{transform:translateY(var(--ux-e,3px))}
+.ux-b:focus{outline:0}
+.ux-b:focus-visible{outline:3px solid var(--ux-ring,var(--ux-blue));outline-offset:3px}
+.ux-b[disabled],.ux-b[aria-disabled="true"]{cursor:default;--ux-edge:transparent}
+.ux-b[disabled] .ux-f,.ux-b[aria-disabled="true"] .ux-f{background:#efeadd;border-color:#ddd5c2;color:#8d8a80;box-shadow:none;transform:none}
+.ux-b[disabled] .ux-ic,.ux-b[aria-disabled="true"] .ux-ic{opacity:.45}
+@media (hover:hover){.ux-b:not([disabled]):hover .ux-f{background:var(--ux-face-h,var(--ux-face,#fff))}}
+@media (prefers-reduced-motion:reduce){.ux-f{transition:none}.ux-b:active .ux-f,.ux-b.is-down .ux-f{transform:none;filter:brightness(.94)}}
+
+/* ألوان الأدوار */
+.ux-b--navy{--ux-face:#23314f;--ux-face-h:#2b3c61;--ux-bd:#23314f;--ux-edge:#101a30;color:#fff}
+.ux-b--sun{--ux-face:#ffc93c;--ux-face-h:#ffd257;--ux-bd:#d99a12;--ux-edge:#c08608}
+.ux-b--plain{--ux-face:#fff;--ux-face-h:#fffaf0;--ux-bd:#c8bda3;--ux-edge:#c8bda3}
+.ux-b--ghost{--ux-e:0px;--ux-edge:transparent;min-height:48px}
+.ux-b--small{--ux-r:14px;--ux-e:3px;min-height:48px;min-width:0;flex:none}
+.ux-b--small .ux-f{min-height:45px;gap:5px;padding:4px 12px 4px 10px}
+.ux-b--small .ux-t{font-size:14.5px;font-weight:800;white-space:nowrap}
+.ux-b--small .ux-ic{width:22px;height:22px}
+.ux-b--ghost .ux-f{min-height:48px;background:transparent;border-color:transparent;box-shadow:none}
+
+/* ---------- شريط الطفل: مقلمة هادئة فيها ثلاثة أزرار متساوية ---------- */
+.ux-kid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:8px;list-style:none;
+  background:#fff;border:2px solid var(--ux-line);border-radius:24px}
+.ux-kid[data-n="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ux-kid[data-n="1"]{grid-template-columns:minmax(0,1fr)}
+.ux-kb{--ux-r:18px;--ux-e:4px;width:100%;min-height:84px}
+.ux-kb .ux-f{flex-direction:column;gap:3px;padding:8px 4px 6px;min-height:80px}
+.ux-kb .ux-t{font-size:17px;font-weight:800;line-height:1.25;white-space:nowrap}
+.ux-kb .ux-ic{width:38px;height:38px}
+.ux-kb--books{--ux-face:#e3f4ef;--ux-face-h:#d6efe8;--ux-bd:#9fd2c6;--ux-edge:#86c2b5}
+.ux-kb--me{--ux-face:#ffeeda;--ux-face-h:#ffe6c8;--ux-bd:#f2c594;--ux-edge:#e6b079}
+.ux-kb--medal{--ux-face:#fff3c4;--ux-face-h:#ffedab;--ux-bd:#ecd06c;--ux-edge:#dcbb49}
+/* صورة الطفل الحالية وعليها قلم صغير */
+.ux-av{position:relative;width:38px;height:38px;flex:none}
+.ux-av>b{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#fff;border:2px solid var(--ux-ink);overflow:hidden;font:400 24px/1 system-ui;box-sizing:border-box}
+.ux-av>b img{width:100%;height:100%;object-fit:cover;display:block}
+.ux-av>i{position:absolute;inset-inline-end:-7px;bottom:-4px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fff;border:1.5px solid var(--ux-ink)}
+.ux-av>i .ux-ic{width:13px;height:13px}
+/* عدد الميداليات الحقيقي فوق الميدالية */
+.ux-cnt{position:absolute;top:5px;inset-inline-end:6px;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;
+  background:var(--ux-ink);color:#fff;font:800 14px/22px var(--ux-font);text-align:center}
+.ux-cnt:empty{display:none}
+
+/* ---------- مدخل «التفعيل والطلب»: لوليّ الأمر، أهدأ وأصغر من أزرار الطفل ---------- */
+.ux-key{--ux-r:14px;--ux-e:3px;--ux-face:#fff;--ux-face-h:#fffaf0;--ux-bd:#23314f;--ux-edge:#23314f;min-height:48px;min-width:0;flex:none}
+.ux-key .ux-f{min-height:45px;gap:5px;padding:4px 9px 4px 8px}
+.ux-key .ux-t{font-size:13.5px;font-weight:800;line-height:1.2;text-align:start;white-space:nowrap}
+.ux-key .ux-t small{display:block;font-size:11.5px;font-weight:700;color:var(--ux-ink2)}
+.ux-key .ux-ic{width:22px;height:22px}
+.ux-key.is-on .ux-f::after{content:"";position:absolute;top:-5px;inset-inline-start:-5px;width:14px;height:14px;border-radius:50%;background:var(--ux-ok);border:2px solid #fff}
+
+/* ---------- عدّاد النجوم: معلومة لا زر ---------- */
+.ux-stars{display:flex;align-items:center;gap:8px;margin:0;padding:0;color:var(--ux-ink);font:700 15px/1.3 var(--ux-font)}
+.ux-stars .ux-ic{width:22px;height:22px}
+.ux-stars b{font-weight:800}
+.ux-meter{flex:1;min-width:40px;height:6px;border-radius:3px;background:#eadfca;overflow:hidden}
+.ux-meter>i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--ux-sun),var(--ux-orange))}
+
+/* ---------- رأس شاشة المادة ---------- */
+.ux-head{display:flex;align-items:center;gap:9px;margin:0 0 8px}
+.ux-head .ux-logo{width:44px;height:44px;border-radius:13px;flex:none;object-fit:cover;display:block}
+.ux-head .ux-tt{flex:1;min-width:0}
+.ux-head h1{margin:0;font:800 clamp(19px,5.6vw,22px)/1.2 var(--ux-font);color:var(--ux-ink)}
+.ux-head .ux-gr{margin:1px 0 0;font:700 14px/1.3 var(--ux-font);color:var(--ux-ink2)}
+.ux-note{display:flex;align-items:center;gap:6px;margin:0 0 10px;font:700 14px/1.45 var(--ux-font);color:var(--ux-ink2)}
+.ux-note .ux-ic{width:20px;height:20px}
+
+/* ---------- داخل الوحدة: إطار بمقاس حقيقي حول المشهد، لا يصغر معه ---------- */
+.ux-play{position:relative;display:grid;background:var(--ux-ivory);color:var(--ux-ink);font-family:var(--ux-font);overflow:hidden}
+.ux-play .ux-stage{position:relative;min-width:0;min-height:0;background:#101a30}
+.ux-play .ux-stage>*{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+/* (أ) ذراعان جانبيان للشاشات العريضة القصيرة: الهاتف أفقيًّا */
+.ux-play.is-rails{grid-template-columns:88px minmax(0,1fr) 88px;grid-template-rows:minmax(0,1fr)}
+.ux-rail{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:8px 6px;box-sizing:border-box;min-height:0}
+.ux-rail .ux-sp{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+/* (ب) شريطان أعلى وأسفل للشاشات الطويلة: اللوح والحاسوب */
+.ux-play.is-bars{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+.ux-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;box-sizing:border-box;min-width:0}
+.ux-bar .ux-sp{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:10px}
+.ux-uname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 17px/1.3 var(--ux-font);color:var(--ux-ink)}
+
+/* أزرار الأدوات: أيقونة فوق كلمة مقروءة */
+.ux-tb{--ux-r:16px;--ux-e:3px;--ux-face:#fff;--ux-face-h:#fffaf0;--ux-bd:#c8bda3;--ux-edge:#c8bda3;min-height:62px;min-width:72px}
+.ux-tb .ux-f{flex-direction:column;gap:1px;padding:5px 4px 4px;min-height:59px}
+.ux-tb .ux-t{font-size:16px;font-weight:800;line-height:1.2;white-space:nowrap}
+.ux-tb[aria-current="page"]{--ux-face:#ffe08a;--ux-face-h:#ffe08a;--ux-bd:#d99a12;--ux-edge:#c08608}
+.ux-tb.is-muted,.ux-tb[aria-pressed="true"]{--ux-face:#f1ede2;--ux-face-h:#f1ede2}
+.ux-tb[aria-expanded="true"]{--ux-face:#e6f0fb;--ux-face-h:#e6f0fb;--ux-bd:#8fb8e6;--ux-edge:#8fb8e6}
+.ux-bar .ux-tb .ux-f{flex-direction:row;gap:7px;padding:5px 14px;min-height:53px}
+.ux-bar .ux-tb{min-height:56px}
+
+/* عدّادا النجوم والشرائح داخل الإطار */
+.ux-pill{display:flex;align-items:center;justify-content:center;gap:4px;font:800 16px/1.2 var(--ux-font);color:var(--ux-ink);white-space:nowrap}
+.ux-pill .ux-ic{width:22px;height:22px}
+.ux-pos{display:flex;flex-direction:column;align-items:center;gap:4px;font:800 15px/1.2 var(--ux-font);color:var(--ux-ink);white-space:nowrap}
+.ux-pos .ux-meter{flex:none;width:60px;height:6px}
+.ux-bar .ux-pos{flex:1;flex-direction:row;gap:12px}
+.ux-bar .ux-pos .ux-meter{flex:1;width:auto;height:8px}
+
+/* السابق / التالي */
+.ux-nv{--ux-r:18px;--ux-e:4px;min-height:68px;min-width:72px}
+.ux-nv .ux-f{flex-direction:column;gap:0;padding:6px 4px 5px;min-height:64px}
+.ux-nv .ux-t{font-size:17px;font-weight:800;line-height:1.15}
+.ux-nv .ux-ic{width:28px;height:28px}
+.ux-bar .ux-nv{min-height:60px;min-width:132px}
+.ux-bar .ux-nv .ux-f{flex-direction:row;gap:6px;padding:6px 18px;min-height:56px}
+/* تلميح هادئ عندما يكون «التالي» هو الخطوة المنتظرة: ثابت لا ينبض، ولا يشبه حلقة التركيز الزرقاء */
+.ux-nv.is-hint{--ux-edge:var(--ux-sun)}
+.ux-nv.is-hint .ux-ic{color:var(--ux-sun)}
+.ux-nv.is-hint .ux-f::after{content:"";position:absolute;top:-6px;inset-inline-end:-6px;width:16px;height:16px;border-radius:50%;background:var(--ux-sun);border:2px solid var(--ux-ivory)}
+
+/* قائمة «أدواتي» */
+.ux-pop{position:absolute;z-index:5;display:grid;gap:6px;width:min(236px,calc(100% - 24px));padding:8px;box-sizing:border-box;
+  background:#fff;border:2px solid var(--ux-ink);border-radius:20px;box-shadow:0 14px 34px -14px rgba(16,26,48,.6)}
+.ux-pop[hidden]{display:none}
+.ux-pop h2{margin:0 4px;font:800 14px/1.3 var(--ux-font);color:var(--ux-ink2)}
+.ux-row{--ux-r:14px;--ux-e:0px;--ux-face-h:#fffaf0;width:100%;min-height:56px}
+.ux-row .ux-f{justify-content:flex-start;gap:12px;padding:6px 12px;min-height:56px;background:var(--ux-ivory);border-color:var(--ux-line);box-shadow:none}
+.ux-row .ux-t{font-size:17px;font-weight:800;text-align:start}
+.ux-who{margin:2px 4px 0;font:500 12.5px/1.4 var(--ux-font);color:var(--ux-ink2);direction:rtl}
+
+/* ---------- لوحة «التفعيل والطلب»: ورقة سفلية في الهاتف ونافذة صغيرة في الشاشات الكبيرة ---------- */
+.ux-sheet{position:fixed;inset:auto 0 0 0;z-index:80;width:100%;max-width:560px;max-height:min(88vh,100% - 24px);max-height:min(88dvh,100% - 24px);margin:0 auto;padding:0;box-sizing:border-box;
+  border:2px solid var(--ux-ink);border-bottom:0;border-radius:26px 26px 0 0;background:var(--ux-paper);color:var(--ux-ink);font-family:var(--ux-font);overflow:hidden}
+.ux-sheet:not([open]){display:none}
+.ux-sheet::backdrop{background:rgba(16,26,48,.55)}
+.ux-sheet .ux-sh{display:flex;align-items:center;gap:10px;padding:12px 14px 10px 10px;border-bottom:2px solid var(--ux-line);background:#fff}
+.ux-sheet .ux-sh h2{flex:1;display:flex;align-items:center;gap:8px;margin:0;font:800 20px/1.25 var(--ux-font)}
+.ux-sheet .ux-sb{max-height:calc(min(88vh,100vh - 24px) - 74px);max-height:calc(min(88dvh,100dvh - 24px) - 74px);overflow:auto;overscroll-behavior:contain;padding:14px 14px calc(18px + env(safe-area-inset-bottom));box-sizing:border-box}
+.ux-x{--ux-r:14px;--ux-e:0px;--ux-face-h:#fffaf0;min-height:48px;min-width:0;flex:none}
+.ux-x .ux-f{min-height:48px;gap:4px;padding:4px 12px 4px 10px;background:var(--ux-ivory);border-color:var(--ux-line);box-shadow:none}
+.ux-x .ux-t{font-size:15px;font-weight:800}
+.ux-x .ux-ic{width:22px;height:22px}
+/* «تفعيل» بالكحلي والنص الأبيض: تباين يكفي للقراءة (البرتقالي القديم مع الأبيض أقل من ٤٫٥:١) */
+.ux-sheet #go{background:var(--ux-ink);border-color:var(--ux-ink);color:#fff}
+.ux-sec{margin:0 0 14px}
+.ux-sec>h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:800 17px/1.3 var(--ux-font);color:var(--ux-ink)}
+.ux-sec>h3 .ux-ic{width:22px;height:22px}
+@media (min-width:700px) and (min-height:560px){
+  .ux-sheet{inset:0;margin:auto;height:fit-content;border-bottom:2px solid var(--ux-ink);border-radius:26px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .ux-sheet[open]{animation:ux-up .2s cubic-bezier(.2,.8,.3,1)}
+  @keyframes ux-up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+}
+/* دليل وليّ الأمر المطوي */
+.ux-guide{margin:14px 0 0;border:2px solid var(--ux-line);border-radius:18px;background:#fff;overflow:hidden}
+.ux-guide>summary{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 14px;box-sizing:border-box;cursor:pointer;list-style:none;font:800 16px/1.3 var(--ux-font);color:var(--ux-ink)}
+.ux-guide>summary::-webkit-details-marker{display:none}
+.ux-guide>summary .ux-ic:last-child{margin-inline-start:auto;transition:transform .15s}
+.ux-guide[open]>summary .ux-ic:last-child{transform:rotate(180deg)}
+.ux-guide>summary:focus-visible{outline:3px solid var(--ux-blue);outline-offset:-3px}
+.ux-guide>div{padding:0 14px 12px;font:500 14.5px/1.7 var(--ux-font);color:var(--ux-ink2)}
+
+/* ---------- شاشة الصف: بطاقة المادة رابط واحد ---------- */
+.ux-card{position:relative;display:block;padding:0 0 4px;border-radius:22px;color:var(--ux-ink);text-decoration:none;font-family:var(--ux-font);
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ux-card::before{content:"";position:absolute;inset:4px 0 0;border-radius:22px;background:var(--ux-edge,#d8ccb2)}
+.ux-card>.ux-cf{position:relative;display:block;border:2px solid #d8ccb2;border-radius:22px;background:#fff;overflow:hidden;transition:transform .15s cubic-bezier(.2,.8,.3,1)}
+.ux-card:active>.ux-cf{transform:translateY(4px)}
+.ux-card:focus{outline:0}
+.ux-card:focus-visible{outline:3px solid var(--ux-ring,var(--ux-blue));outline-offset:3px}
+.ux-card img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.ux-tab{position:absolute;top:0;inset-inline-start:16px;display:grid;place-items:center;width:46px;height:54px;padding-bottom:8px;box-sizing:border-box;
+  background:var(--ux-tabc,var(--ux-orange));color:#fff;font:800 17px/1 "Baloo 2","Baloo Bhaijaan 2",sans-serif;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
+.ux-tab .ux-ic{width:26px;height:26px}
+.ux-cb{display:flex;align-items:center;gap:10px;padding:10px 14px 11px;background:var(--ux-ivory)}
+.ux-cb .ux-ct{flex:1;min-width:0}
+.ux-cb h2{margin:0;font:800 20px/1.25 var(--ux-font);color:var(--ux-ink)}
+.ux-cb .ux-go{margin:1px 0 0;font:700 15.5px/1.3 var(--ux-font);color:var(--ux-teal)}
+.ux-cb .ux-ar{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;background:var(--ux-ink);color:#fff}
+.ux-cb .ux-ar .ux-ic{width:24px;height:24px}
+.ux-chip{display:inline-flex;align-items:center;gap:4px;margin:3px 0 0;padding:1px 9px;border-radius:10px;background:#e7f6ee;color:#0d6b3d;font:700 13px/1.5 var(--ux-font)}
+@media (prefers-reduced-motion:reduce){.ux-card>.ux-cf{transition:none}.ux-card:active>.ux-cf{transform:none;filter:brightness(.95)}}
+
+/* ---------- «الضغطة الذهبية» على الأزرار الجديدة ----------
+   الطبقة المشتركة (gp/golden-press.js) هي التي تقود: تضع .gp على الزر عند أول مرور أو ضغط أو تركيز، وترفعه وتميله مع المؤشر،
+   وتعطي موضع المؤشر (--mx --my) وموضع الضغطة (--wx --wy) وصنف الومضة gp-tap. القواعد هنا ترسم حالاتها على بنية زرّنا
+   (حافة ::before ووجه .ux-f): إطار وحافة ذهبيان عند المرور، والضوء واللمعان والموجة داخل الوجه، والضغط لا يحرّك الوجه
+   (تقصر الحافة فقط) فلا تضيع نقرة عند حافته. بلا الطبقة يبقى الزر على ضغطته الأصلية أعلاه. */
+@property --ux-w{syntax:"<length>";inherits:false;initial-value:0px}
+.ux-f{isolation:isolate}
+.ux-fx{position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;pointer-events:none}
+.ux-card .ux-fx{z-index:1}
+.ux-fx::before,.ux-fx::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0}
+.ux-fx::before{transition:opacity .25s;background:radial-gradient(60px circle at var(--mx,50%) var(--my,50%),rgba(255,217,122,.34),transparent 70%)}
+.gp-light .ux-fx::before{background:radial-gradient(70px circle at var(--mx,50%) var(--my,50%),rgba(245,184,61,.6),rgba(255,217,122,.25) 45%,transparent 70%)}
+.gp-big .ux-fx::before{background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(255,217,122,.34),rgba(245,184,61,.12) 45%,transparent 70%)}
+.ux-fx::after{background:linear-gradient(100deg,transparent 38%,rgba(255,217,122,.5) 50%,transparent 62%) no-repeat;background-size:260% 100%;background-position:160% 0}
+.gp-light:not(.ux-card) .ux-fx::after{background-image:linear-gradient(100deg,transparent 38%,rgba(255,255,255,.85) 50%,transparent 62%)}
+/* ظلّ الطبقة وخلفيتها الكريمية يقعان على صندوق الزر الشفاف؛ نرسمهما على الوجه بدل ذلك، وضوؤها العام (.gp-fx) يقع خلف الوجه */
+:root.gp-on :is(.ux-b,.ux-card).gp{background-color:transparent!important;box-shadow:none!important}
+:root.gp-on :is(.ux-b,.ux-card)>.gp-fx{display:none}
+:root.gp-on .ux-b.gp .ux-f{transition:transform .15s cubic-bezier(.2,.8,.3,1),background-color .25s,border-color .2s,box-shadow .3s}
+:root.gp-on .ux-card.gp>.ux-cf{transition:border-color .2s,box-shadow .3s}
+:root.gp-on .ux-b.gp:active .ux-f,:root.gp-on .ux-b.gp.is-down .ux-f,:root.gp-on .ux-card.gp:active>.ux-cf{transform:none}
+@media (hover:hover) and (pointer:fine){
+  :root.gp-on :is(.ux-b,.ux-card).gp:not(:disabled,[aria-disabled="true"]):hover{--ux-edge:#e9c46a}
+  :root.gp-on .ux-b.gp:not(:disabled,[aria-disabled="true"]):hover .ux-f,
+  :root.gp-on .ux-card.gp:hover>.ux-cf{border-color:#f5b83d;box-shadow:0 6px 0 #e9c46a,0 16px 24px rgba(20,40,60,.2)}
+  :root.gp-on .ux-b.gp:not(.gp-light,:disabled,[aria-disabled="true"]):hover{--ux-edge:#f5b83d}
+  :root.gp-on .ux-b.gp:not(.gp-light,:disabled,[aria-disabled="true"]):hover .ux-f{box-shadow:0 6px 0 #f5b83d,0 16px 24px rgba(20,40,60,.3)}
+  :root.gp-on :is(.ux-b,.ux-card).gp:not(:disabled,[aria-disabled="true"]):hover .ux-fx::before{opacity:1}
+  :root.gp-on :is(.ux-b,.ux-card).gp:not(:disabled,[aria-disabled="true"]):hover:active{--ux-edge:transparent}
+  :root.gp-on .ux-b.gp:not(:disabled,[aria-disabled="true"]):hover:active .ux-f,
+  :root.gp-on .ux-card.gp:hover:active>.ux-cf{box-shadow:0 2px 0 #e9c46a,0 4px 8px rgba(20,40,60,.18)}
+}
+/* اللمس: لا مرور؛ الضغطة تُظهر الضوء الذهبي تحت الإصبع وحافة قصيرة وموجة، والزر ثابت مكانه */
+@media (hover:none),(pointer:coarse){
+  :root.gp-on :is(.ux-b,.ux-card).gp:not(:disabled,[aria-disabled="true"]):is(:active,.gp-tap){--ux-edge:transparent}
+  :root.gp-on .ux-b.gp:not(:disabled,[aria-disabled="true"]):is(:active,.gp-tap) .ux-f,
+  :root.gp-on .ux-card.gp:is(:active,.gp-tap)>.ux-cf{border-color:#f5b83d;box-shadow:0 2px 0 #e9c46a,0 4px 8px rgba(20,40,60,.18)}
+  :root.gp-on .ux-b.gp.gp-light:not(:disabled,[aria-disabled="true"]):is(:active,.gp-tap) .ux-f{background:var(--ux-face-h,var(--ux-face,#fff))}
+  :root.gp-on :is(.ux-b,.ux-card).gp:not(:disabled,[aria-disabled="true"]):is(:active,.gp-tap) .ux-fx::before{opacity:1;transition:none}
+}
+/* لوحة المفاتيح: الحالة المرفوعة نفسها مع حلقة التركيز */
+:root.gp-on :is(.ux-b,.ux-card).gp:focus-visible{--ux-edge:#e9c46a;outline:3px solid var(--ux-ring,var(--ux-blue));outline-offset:3px}
+:root.gp-on .ux-b.gp:focus-visible .ux-f,:root.gp-on .ux-card.gp:focus-visible>.ux-cf{border-color:#f5b83d;box-shadow:0 6px 0 #e9c46a,0 12px 20px rgba(20,40,60,.2)}
+:root.gp-on :is(.ux-b,.ux-card).gp:focus-visible .ux-fx::before{opacity:1}
+@media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
+  :root.gp-on :is(.ux-b,.ux-card).gp:not(:disabled,[aria-disabled="true"]):hover .ux-fx::after{opacity:1;animation:ux-shine .75s ease-out}
+}
+/* الموجة بعد قاعدة اللمعان ونوعيتها أعلى منها، فتظهر والمؤشر فوق الزر */
+:root.gp-on :is(.ux-b,.ux-card).gp.gp-tap.gp-tap.gp-tap .ux-fx::after{opacity:1;
+  background:radial-gradient(circle at var(--wx,50%) var(--wy,50%),rgba(245,184,61,.55) var(--ux-w),transparent calc(var(--ux-w) + 1px));animation:ux-wave .55s ease-out forwards}
+@media (prefers-reduced-motion:reduce){:root.gp-on :is(.ux-b,.ux-card).gp .ux-fx::after{animation:none!important;opacity:0!important}}
+@keyframes ux-shine{from{background-position:160% 0}to{background-position:-60% 0}}
+@keyframes ux-wave{from{--ux-w:0px;opacity:1}to{--ux-w:140px;opacity:0}}
+/* دليل وليّ الأمر: الطبقة تعمل على الملخّص نفسه (ضوء ولمعان وموجة)، والإطار والحافة الذهبيان على الصندوق كله لأنه يقصّ ما يخرج منه */
+.ux-guide{transition:border-color .2s,box-shadow .3s}
+:root.gp-on .ux-guide>summary.gp{transform:none!important;box-shadow:none!important}
+@media (hover:hover) and (pointer:fine){:root.gp-on .ux-guide:has(>summary.gp:hover){border-color:#f5b83d;box-shadow:0 6px 0 #e9c46a,0 16px 24px rgba(20,40,60,.2)}}
+@media (hover:none),(pointer:coarse){:root.gp-on .ux-guide:has(>summary.gp:is(:active,.gp-tap)){border-color:#f5b83d;box-shadow:0 2px 0 #e9c46a,0 4px 8px rgba(20,40,60,.18)}}
+:root.gp-on .ux-guide:has(>summary.gp:focus-visible){border-color:#f5b83d;box-shadow:0 6px 0 #e9c46a,0 12px 20px rgba(20,40,60,.2)}
+/* شاشة الصف — كل القواعد تحت html.ux-on: إن لم تعمل الطبقة بقيت الصفحة كما كانت تمامًا.
+   «مستطيل الصف» الأزرق وخطوط المواد الأربعة يبقيان (طلب حمزة 2026-12-19)؛ الرأس يقصر فقط. */
+
+/* ---------- الرأس: اسم الصف وعلامة التطبيق ومدخل وليّ الأمر ---------- */
+html.ux-on .gband{flex-wrap:nowrap;gap:10px;padding:10px 12px}
+html.ux-on .gband img{width:52px;height:52px;border-width:2px;border-radius:15px;box-shadow:0 3px 0 rgba(35,49,79,.25)}
+html.ux-on .gband h1{font-size:clamp(21px,6vw,30px);line-height:1.25}
+html.ux-on .gsub{font-size:15px;line-height:1.4}
+html.ux-on .geye{font-size:13px}
+html.ux-on #gHint,html.ux-on .gwrap,html.ux-on .ux-hide{display:none!important}
+html.ux-on .gband .ux-key{align-self:center}
+html.ux-on .gband .ux-b{--ux-ring:#fff}   /* على الشريط الأزرق: حلقة تركيز بيضاء لا زرقاء */
+html.ux-on .gband .ux-b:focus-visible{outline-color:#fff}
+@media (max-width:479px){html.ux-on .geye{display:none}}
+@media (min-width:600px){
+  html.ux-on .gband{gap:14px;padding:14px 18px}
+  html.ux-on .gband img{width:64px;height:64px;border-radius:18px}
+  html.ux-on .gsub{font-size:15px}
+  html.ux-on .ux-key .ux-t{font-size:15px}
+}
+
+/* ---------- سطر التجربة مرة واحدة، وبجواره «تثبيت التطبيق» زرًّا ثانويًّا صغيرًا ---------- */
+html.ux-on .gbody{padding:10px 12px 14px}
+html.ux-on .ux-note{flex-wrap:wrap;gap:6px 8px;margin:0 0 10px;font-size:15px;color:var(--ux-ink)}
+html.ux-on .ux-note>span{flex:1 1 150px;min-width:0}
+html.ux-on .ux-note>.ux-b[hidden]{display:none}
+
+/* ---------- بطاقة المادة: رابط واحد للصورة والاسم و«افتح …» ---------- */
+html.ux-on .grid{gap:14px}
+html.ux-on .subj{display:block;border:0;border-radius:0;background:none;overflow:visible}
+html.ux-on .subj>img,html.ux-on .subj>.in{display:none}
+.ux-card img{aspect-ratio:2/1}
+.ux-cn{display:block;font:800 20px/1.25 var(--ux-font);color:var(--ux-ink)}
+.ux-cb .ux-go{display:block}
+.ux-cb .ux-chip{display:inline-block}
+@media (min-width:700px){.ux-card img{aspect-ratio:16/9}}
+
+/* ---------- داخل لوحة «التفعيل والطلب»: نموذج الكود ورابط الطلب كما هما بإطار أهدأ ---------- */
+.ux-sheet .act{margin:0 0 14px;border-width:2px;border-radius:18px;padding:12px 14px}
+.ux-sheet .row input{min-height:56px;font-size:21px;border-width:2px}
+.ux-sheet .row button{min-height:56px;font-size:18px;font-weight:800;padding:10px 22px;box-shadow:0 3px 0 rgba(35,49,79,.25)}
+.ux-lab{display:block;margin:2px 0 6px;font:800 16px/1.3 var(--ux-font);color:var(--ux-ink)}
+.ux-sheet .ux-sec.links{display:block;margin:0 0 14px;font-size:inherit}
+.ux-sheet .ux-sec.links a{display:flex;align-items:center;justify-content:center;min-height:54px;padding:8px 14px;box-sizing:border-box;border:2px solid var(--ux-ink);border-radius:14px;
+  background:#fff;color:var(--ux-ink);font:800 17px/1.3 var(--ux-font);text-decoration:none;box-shadow:0 3px 0 rgba(35,49,79,.2)}
+.ux-sheet .ux-sec.links a:active{filter:brightness(.95)}
+</style>
 <!--gp--><link rel="stylesheet" href="../gp/golden-press.css?v=944018f7"><script src="../gp/golden-press.js?v=944018f7" data-skip="#gInst, .gwrap" defer></script><!--/gp-->
 </head>
 <body>
@@ -339,6 +639,67 @@ const RL=(()=>{
       w.style.left=(e.clientX-r.left)+'px';w.style.top=(e.clientY-r.top)+'px';gb.appendChild(w);setTimeout(()=>w.remove(),600)})}}catch(e){}
   /* the page's own installed app (Astra 10/11): its links to its other page carry its mark (?app=), so a reload there after the window's session was lost still knows the window; in a browser tab or another app's window they stay plain */
   try{if(matchMedia('(display-mode: standalone)').matches&&(new URLSearchParams(location.search).get('app')==='grade-2-gov'||sessionStorage.getItem('ins-app')==='grade-2-gov'))document.querySelectorAll('a[data-own]').forEach(a=>a.href=a.getAttribute('href')+'?app=grade-2-gov')}catch(e){}
+})();
+</script>
+<script id="ux-js">
+/* طبقة الواجهة لشاشة الصف. إضافة خالصة: تبقي منطق الفتح والتفعيل كما هو (تنقر زر «افتح» الأصلي المخفي وتنقل نموذج الكود كما هو).
+   رابط صفحات وليّ الأمر يبقى في مكانه دون تغيير. أي خطأ هنا يعيد الصفحة إلى شكلها الأصلي. */
+(() => { 'use strict';
+const H = document.documentElement, I = {"key":"\u003csvg class=\"ux-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003ccircle cx=\"8\" cy=\"12\" r=\"4.6\" fill=\"#ffc93c\"/>\u003ccircle cx=\"8\" cy=\"12\" r=\"1.1\" fill=\"#fff\" stroke-width=\"1.5\"/>\u003cpath d=\"M12.6 12H21M17.3 12v3.3M20.6 12v2.3\"/>\u003c/svg>","gift":"\u003csvg class=\"ux-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003crect x=\"3.6\" y=\"9\" width=\"16.8\" height=\"4\" rx=\"1.2\" fill=\"#ffd866\"/>\u003cpath d=\"M5.2 13v6.2a1.2 1.2 0 0 0 1.2 1.2h11.2a1.2 1.2 0 0 0 1.2-1.2V13\" fill=\"#ffe9c4\"/>\u003cpath d=\"M12 9v11.4M12 9c-1.2-3.6-5.3-3.9-5.3-1.7C6.7 9 12 9 12 9zm0 0c1.2-3.6 5.3-3.9 5.3-1.7C17.3 9 12 9 12 9z\" stroke-width=\"1.6\"/>\u003c/svg>","close":"\u003csvg class=\"ux-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M6.2 6.2l11.6 11.6M17.8 6.2L6.2 17.8\" stroke-width=\"2.6\"/>\u003c/svg>","install":"\u003csvg class=\"ux-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003crect x=\"6.4\" y=\"2.4\" width=\"11.2\" height=\"19.2\" rx=\"2.7\" fill=\"#fff\"/>\u003cpath d=\"M12 6.8v6.6M9.1 10.7l2.9 2.9 2.9-2.9\"/>\u003cpath d=\"M10.6 18.2h2.8\" stroke-width=\"1.6\"/>\u003c/svg>","arrowLeft":"\u003csvg class=\"ux-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M19.4 12H5M11.2 5.6L4.8 12l6.4 6.4\" stroke-width=\"2.6\"/>\u003c/svg>","flask":"\u003csvg class=\"ux-ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"M9.6 3h4.8M10.4 3v5.2L5 17.6A2.2 2.2 0 0 0 6.9 21h10.2a2.2 2.2 0 0 0 1.9-3.4l-5.4-9.4V3\" fill=\"#fff\"/>\u003cpath d=\"M7.4 15.2h9.2l1.5 2.6a1.4 1.4 0 0 1-1.2 2.1H7.1a1.4 1.4 0 0 1-1.2-2.1z\" fill=\"#2fb36b\" stroke=\"none\"/>\u003c/svg>"}, C = {"codeLabel":"رمز الصف","trial":"جرّب الوحدة الأولى مجانًا في كل مادة"};
+const $ = id => document.getElementById(id);
+const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const T = t => `<span class="ux-t">${t}</span>`;
+// الوجه يحمل طبقة ضوء فارغة (.ux-fx) ترسم عليها «الضغطة الذهبية» ضوءها ولمعانها وموجتها؛ الزر غير مستثنى منها
+const btn = (cls, inner, attrs) => { const b = el('button', 'ux-b ' + cls, `<span class="ux-f"><i class="ux-fx" aria-hidden="true"></i>${inner}</span>`); b.type = 'button';
+  for (const k in attrs || {}) b.setAttribute(k, attrs[k]); return b; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+H.classList.add('ux-on');
+try {
+for (const id of ['grid', 'act', 'code', 'go', 'gInst', 'f', 'cfg']) if (!$(id)) throw new Error('missing #' + id);
+if (typeof HTMLDialogElement !== 'function' || !HTMLDialogElement.prototype.showModal) throw new Error('old browser');
+const band = document.querySelector('.gband'), sub = document.querySelector('.gbody .sub'), grid = $('grid'), act = $('act'), gInst = $('gInst');
+const subjects = JSON.parse($('cfg').textContent).subjects;
+const wa = document.querySelector('.links a[href^="https://wa.me/"]');
+if (!band || !sub || !Array.isArray(subjects)) throw new Error('unexpected page');
+
+// مدخل وليّ الأمر في الجزء العلوي، وزر تثبيت صغير ينوب عن الزر العريض (الزر الأصلي يبقى ويُنقر)
+const key = btn('ux-key', I.key + T('<small>لوليّ الأمر</small>التفعيل والطلب'), { 'aria-haspopup': 'dialog', id: 'uxKey' }); band.append(key);
+const note = el('p', 'ux-note', `${I.gift}<span>${esc(C.trial)}</span>`), inst = btn('ux-b--plain ux-b--small', I.install + T('تثبيت التطبيق'));
+note.append(inst); sub.before(note); sub.classList.add('ux-hide');
+inst.onclick = () => gInst.click();
+const instSync = () => { inst.hidden = gInst.hidden; };
+new MutationObserver(instSync).observe(gInst, { attributes: true, attributeFilter: ['hidden'] }); instSync();
+
+// بطاقة المادة: رابط واحد للصورة والاسم و«افتح …»؛ الضغط ينقر زر التطبيق الأصلي فيبقى منطق الفتح كما هو
+const TAB = { english: ['Abc', '#B94B0E'], maths: ['١٢٣', '#00775F'], science: [I.flask, '#7846A4'], arabic: ['أ ب', '#A1325F'] };
+function cards() { [...grid.children].forEach((li, i) => { if (li.querySelector(':scope>.ux-card')) return; const s = subjects[i], ob = li.querySelector('button.open'); if (!s || !ob) return;
+  const st = li.querySelector('.st'), special = st && st.className.trim() !== 'st', tab = TAB[s.s] || ['', '#23314f'];
+  const a = el('a', 'ux-card', `<span class="ux-cf"><img src="${esc(s.img)}" alt="" width="1200" height="675" loading="lazy"><span class="ux-tab" style="--ux-tabc:${tab[1]}" aria-hidden="true">${tab[0]}</span>` +
+    `<span class="ux-cb"><span class="ux-ct"><span class="ux-cn"><bdi${/^[\x20-\x7e]+$/.test(s.name) ? ' lang="en"' : ''}>${esc(s.name)}</bdi></span><span class="ux-go">${esc(ob.textContent)}</span>${special ? `<span class="ux-chip">${esc(st.textContent)}</span>` : ''}</span><span class="ux-ar" aria-hidden="true">${I.arrowLeft}</span></span><i class="ux-fx" aria-hidden="true"></i></span>`);
+  a.href = s.path; a.onclick = e => { e.preventDefault(); ob.click(); }; li.prepend(a); }); }
+new MutationObserver(cards).observe(grid, { childList: true }); cards();
+
+// لوحة «التفعيل والطلب»: نموذج الكود نفسه يُنقل إليها، ومعه رابط طلب الباقة القائم
+const sheet = el('dialog', 'ux-sheet'); sheet.id = 'uxSheet'; sheet.setAttribute('aria-labelledby', 'uxShT');
+const sh = el('div', 'ux-sh', `<h2 id="uxShT">${I.key}التفعيل والطلب</h2>`), xb = btn('ux-x', I.close + T('إغلاق')), sb = el('div', 'ux-sb');
+sh.append(xb); sheet.append(sh, sb); document.body.append(sheet);
+const old = act.querySelector('label[for="code"]'), lab = el('label', 'ux-lab', C.codeLabel); lab.htmlFor = 'code'; if (old) old.remove(); $('f').before(lab);
+sb.append(act);
+if (wa) { const s = el('section', 'ux-sec links', '<h3>طلب الباقة</h3>'); s.append(wa); sb.append(s); }      // الصنف links يبقي استعلام التطبيق عن رابط الواتساب صالحًا
+let from = null;
+const openSheet = () => { if (sheet.open) return; from = document.activeElement; sheet.showModal(); sb.scrollTop = 0; $('code').focus(); };
+const closeSheet = () => { if (sheet.open) sheet.close(); };
+sheet.addEventListener('close', () => { const f = from; from = null; if (f && f.isConnected && f.focus) f.focus(); });
+sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
+xb.onclick = closeSheet; key.onclick = openSheet;
+const hash = () => { if (location.hash === '#act') openSheet(); }; addEventListener('hashchange', hash); hash();
+if ($('code').value.trim()) openSheet();      // تفعيل سابق لم يكتمل: الصفحة ملأت الكود وتطلب إكماله
+// وإن أظهر التطبيق نافذة من عنده (نافذة التثبيت) واللوحة مفتوحة، تُغلق اللوحة كي لا تحجبها
+new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && n !== sheet && sheet.open && (n.getAttribute('role') === 'dialog' || /(^|\s)ins-/.test(n.className))) closeSheet(); })
+  .observe(document.body, { childList: true });
+const go = $('go'), goText = go.textContent;
+new MutationObserver(() => { const t = go.disabled ? 'جارٍ التحقق…' : goText; if (go.textContent !== t) go.textContent = t; }).observe(go, { attributes: true, attributeFilter: ['disabled'] });
+} catch (e) { H.classList.remove('ux-on'); try { console.error('g1-ui', e); } catch (x) {} }
 })();
 </script>
 </body>
