@@ -1045,12 +1045,12 @@ const stemHTML = q => q.ar ? '<bdi dir="ltr" class="en">' + enTxt(q.t) + '</bdi>
 
 /* ---- Rayhan's voice: two packs beside the app, named like the units' packs so the worker keeps them after the first
    fetch: D.voice.free (the free papers' clips, in the clear) and D.voice.locked (the others, sealed with the content key
-   like the papers). Each item carries its keys: vq for the question, vo[i] for option i. Fetched the first time a
-   question is shown. No pack (the one-file copy, no connection the first time): no 🔊 button, the paper goes on as it
+   like the papers). Each item carries its keys: vq for the question, vo[i] for option i. Fetched when the
+   page opens (vSoon). No pack (the one-file copy, no connection the first time): no 🔊 button, the paper goes on as it
    was. One audio element for the whole page, started by the child's first tap (phones only let a page play sound that
    way), then reused for every clip. ---- */
 const VX = D.voice || {}, VON = !!(VX.free || VX.locked);
-let VP = {}, vGot = {}, vKey = null, vLoading = null, vFail = false, vTok = 0, EL = null;
+let VP = {}, vGot = {}, vKey = null, vLoading = null, vFail = false, vTok = 0, vNow = null, EL = null;
 const SIL = 'data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/84TAAAAAAAAAAAAASW5mbwAAAA8AAAAFAAACoABtbW1tbW1tbW1tbW1tbW1tbW1tkpKSkpKSkpKSkpKSkpKSkpKSkpK2tra2tra2tra2tra2tra2tra2ttvb29vb29vb29vb29vb29vb29vb//////////////////////////8AAAAATGF2YzYzLjEuAAAAAAAAAAAAAAAAJARQAAAAAAAAAqC9PynlAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/80TEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy7/80TEUwAAA0gAAAAAMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy7/80TEpgAAA0gAAAAAMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80TErAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80TErAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=';
 function vUnlock(){ if(EL || !VON || !window.Audio) return; EL = new Audio(); EL.src = SIL; const p = EL.play(); if(p && p.catch) p.catch(() => {}); }
 function vLoad(){
@@ -1060,23 +1060,33 @@ function vLoad(){
   if(vLoading) return vLoading;
   const get = f => fetch(f).then(r => r.ok ? r.json() : null).catch(() => null);
   return vLoading = (async () => {
-    if(VX.free && !vGot.free){ const a = await get(VX.free); if(a){ Object.assign(VP, a); vGot.free = 1; } }
+    if(VX.free && !vGot.free){ const a = await get(VX.free); if(a){ Object.assign(VP, a); vGot.free = 1; if(vNow) vNow(); } }
     if(VX.locked && k && vKey !== k){ const sl = await get(VX.locked);
       if(sl) try { const p = RL.open(k, RL.unb64(sl.n), RL.unb64(sl.c), RL.unb64(sl.t)); if(p){ Object.assign(VP, JSON.parse(RL.text(p))); vKey = k; } } catch(e){} }
   })().finally(() => { vLoading = null; });
 }
 function vStop(){ vTok++; if(EL){ try { EL.pause(); } catch(e){} } const b = $('exSay'); if(b) b.classList.remove('play'); }
 function vPlay(key, isQ){
-  vStop(); if(!VON || !key || !EL) return; const tok = vTok;
-  vLoad().then(() => {
-    if(tok !== vTok || screen !== 'q') return;
-    if(!VP[key]){ if(isQ && !Object.keys(VP).length){ vFail = true; const b = $('exSay'); if(b) b.remove(); } return; }
+  vStop(); if(!VON || !key || !EL) return; const tok = vTok, live = () => tok === vTok && screen === 'q';
+  const play = () => {
+    if(!live() || !VP[key]) return;
+    vNow = null;
     const b = isQ ? $('exSay') : null; if(b) b.classList.add('play');
     EL.onended = EL.onerror = () => { if(tok === vTok && b) b.classList.remove('play'); };
     EL.src = 'data:audio/mpeg;base64,' + VP[key];
     const p = EL.play(); if(p && p.catch) p.catch(() => { if(b) b.classList.remove('play'); });
+  };
+  if(VP[key]) return play();
+  vNow = play;   /* tried again as each pack comes in, played once */
+  vLoad().then(() => {
+    if(vNow !== play) return;
+    play(); vNow = null;
+    if(live() && !VP[key] && isQ && !Object.keys(VP).length){ vFail = true; const b = $('exSay'); if(b) b.remove(); }
   });
 }
+/* the packs start on their way when the page opens (2026-12-22), so the first question finds them; not on a phone set to
+   save data, where they wait for a paper to start, as before */
+function vSoon(){ if(!(navigator.connection && navigator.connection.saveData)) vLoad(); }
 
 /* ---- real photos (science, 2026-12-20): like the voice, two packs beside the app named like the units' packs (the worker
    keeps them after the first fetch): D.pics.free in the clear, D.pics.locked sealed with the content key. PP[key] is the
@@ -1141,7 +1151,7 @@ const $ = id => document.getElementById(id);
 function open(){
   const v = V(); if(!v) return;
   lastFocus = document.activeElement; bodyOv = document.body.style.overflow; document.body.style.overflow = 'hidden';
-  v.hidden = false; home();
+  v.hidden = false; home(); vSoon();
 }
 function close(){
   vStop(); const v = V(); v.classList.remove('qmode'); v.hidden = true; v.innerHTML = ''; document.body.style.overflow = bodyOv; screen = 'home';
