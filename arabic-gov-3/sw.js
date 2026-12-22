@@ -1,55 +1,18 @@
-/* Service worker of أحب لغتي – grade 3 (government curriculum): keeps every file on the device so the app opens with no connection.
-   The cache name changes whenever any file changes (tools/build.mjs writes the version), which replaces the old copy.
-   Cache names start with "a3g-": English is fun may live at the same web address (another folder), and its own
-   worker removes every cache that starts with "rl-". The two must never touch each other's files. */
-const C = 'a3g-ba714212cf', FONTS = 'rlfonts', VOICE = 'a3g-voice-1', SOLID = 'a3g-solid-1';
-const CORE = ["./","index.html","manifest.webmanifest","logo.webp","u1.html","u2.bin","u3.bin","u4.bin","u5.bin","parent.html","parent.webmanifest","icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png","icons/maskable-512.png","icons/parent-192.png","icons/parent-512.png","icons/parent-maskable-512.png","icons/parent-apple.png","medals/m1.webp","medals/t1.webp","medals/m2.webp","medals/t2.webp","medals/m3.webp","medals/t3.webp","medals/m4.webp","medals/t4.webp","medals/m5.webp","medals/t5.webp","medals/m6.webp","medals/t6.webp","bg/c1.webp","bg/c2.webp","bg/c3.webp","bg/c4.webp","bg/c5.webp"];
-self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
-self.addEventListener('activate', e => e.waitUntil(caches.keys()
-  .then(ks => Promise.all(ks.filter(k => k.startsWith('a3g-') && k !== C && k !== VOICE && k !== SOLID).map(k => caches.delete(k)))).then(() => self.clients.claim())));
-self.addEventListener('fetch', e => {
-  const r = e.request; if (r.method !== 'GET') return;
-  const u = new URL(r.url);
-  if (u.origin === location.origin) {
-    const f = u.pathname.split('/').pop();
-    /* the licence list and the one-file app (which carries the list): the newest when there is a connection (so a new
-       or cancelled code takes effect), the saved one when there is none */
-    if (f === 'lic.json' || f === 'Uhibbu-Lughati-Grade-Three.html') {
-      e.respondWith(fetch(r).then(x => { if (x.ok) { const y = x.clone(); caches.open(C).then(c => c.put(r, y)); } return x; })
-        .catch(() => caches.open(C).then(c => c.match(r)).then(x => x || Response.error())));
-      return;
-    }
-    /* a unit's recorded voice (v12-ab12cd34.json): not part of the install, kept after the first time it is fetched, in a
-       cache of its own so an update of the app does not make every phone download the voices again. A pack's name carries
-       the hash of its content: when a unit's pack changes, the older one for that unit is dropped. */
-    const vm = f.match(/^v(\d+)-[0-9a-f]{8}\.json$/);
-    if (vm) {
-      e.respondWith(caches.open(VOICE).then(c => c.match(r).then(x => x || fetch(r).then(y => {
-        if (y.ok) { c.put(r, y.clone()); c.keys().then(ks => ks.forEach(k => { const g = new URL(k.url).pathname.split('/').pop(); if (g !== f && g.startsWith('v' + vm[1] + '-')) c.delete(k); })); }
-        return y; }))));
-      return;
-    }
-    /* a medal's 3D model (g15-ab12cd34.glb): like the voices, fetched the first time its medal is opened and kept after
-       that in a cache of its own; the name carries the hash of the content, so a changed model replaces the older one. */
-    const gm = f.match(/^g(\d+)-[0-9a-f]{8}\.glb$/);
-    if (gm) {
-      e.respondWith(caches.open(SOLID).then(c => c.match(r).then(x => x || fetch(r).then(y => {
-        if (y.ok) { c.put(r, y.clone()); c.keys().then(ks => ks.forEach(k => { const g = new URL(k.url).pathname.split('/').pop(); if (g !== f && g.startsWith('g' + gm[1] + '-')) c.delete(k); })); }
-        return y; }))));
-      return;
-    }
-    /* the pictures behind a unit's map and inside its stories (bg/m3.webp, bg/s3-2.webp): not part of the install (the
-       child may never open that unit); each is kept the first time it is shown, and the slide keeps its plain colours
-       until then */
-    if (/\/bg\/[ms]\d+(-\d+)?\.webp$/.test(u.pathname)) {
-      e.respondWith(caches.open(C).then(c => c.match(r).then(x => x || fetch(r).then(y => { if (y.ok) c.put(r, y.clone()); return y; }))));
-      return;
-    }
-    /* only this app's own cache is searched (never the other app's) */
-    e.respondWith(caches.open(C).then(c => c.match(r, { ignoreSearch: true })).then(x => x || fetch(r)));
-    return;
+/* This app moved to https://apps.nizwadeveloper-store.com/learning-is-fun/arabic-gov-3/ (2026-12-22). This worker takes the place of the app's
+   old one on a device that still has it: it removes the copy of the app the old worker kept (this app's own caches,
+   never another app's), then removes itself and opens the page again, so the note about the new address shows instead
+   of the kept app. What the page itself saved on the device (the stars, the code) is not touched.
+   The page is fetched afresh first (cache: 'reload'), so a copy the browser itself still holds for a few minutes is
+   replaced before the page is opened again. */
+const P = 'a3g-';
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  try { const ks = await caches.keys(); await Promise.all(ks.filter(k => k.startsWith(P)).map(k => caches.delete(k))); } catch (x) {}
+  let cs = [];
+  try { cs = await self.clients.matchAll({ type: 'window' }); } catch (x) {}
+  try { await self.registration.unregister(); } catch (x) {}
+  for (const c of cs) {
+    try { await fetch(c.url, { cache: 'reload' }); } catch (x) {}
+    try { await c.navigate(c.url); } catch (x) {}
   }
-  /* the web fonts, kept after the first time they load */
-  if (/(^|\.)fonts\.(googleapis|gstatic)\.com$/.test(u.hostname))
-    e.respondWith(caches.open(FONTS).then(c => c.match(r).then(x => x || fetch(r).then(y => { c.put(r, y.clone()); return y; }))));
-});
+})()));

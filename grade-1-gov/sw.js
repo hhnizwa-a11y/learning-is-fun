@@ -1,14 +1,18 @@
-/* The grade page's worker: keeps its own few files so the page opens with no connection. It answers only for this
-   folder; everything else (the subjects' licence lists, Firestore) goes to the network untouched. */
-const C = 'g1gov-4b2811adc0', CORE = ["./","index.html","derive.js","install.js","parent.html","manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable-512.png","icon-apple.png"];
-self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
-self.addEventListener('activate', e => e.waitUntil(caches.keys()
-  .then(ks => Promise.all(ks.filter(k => k.startsWith('g1gov-') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
-self.addEventListener('fetch', e => {
-  const r = e.request; if (r.method !== 'GET') return;
-  const u = new URL(r.url), here = new URL('./', self.registration.scope).pathname;
-  if (u.origin !== location.origin || !u.pathname.startsWith(here)) return;
-  /* newest when online (so a new version shows), the kept copy when not */
-  e.respondWith(fetch(r).then(x => { if (x.ok) { const y = x.clone(); caches.open(C).then(c => c.put(r, y)); } return x; })
-    .catch(() => caches.open(C).then(c => c.match(r, { ignoreSearch: true })).then(x => x || Response.error())));
-});
+/* This app moved to https://apps.nizwadeveloper-store.com/learning-is-fun/grade-1-gov/ (2026-12-22). This worker takes the place of the app's
+   old one on a device that still has it: it removes the copy of the app the old worker kept (this app's own caches,
+   never another app's), then removes itself and opens the page again, so the note about the new address shows instead
+   of the kept app. What the page itself saved on the device (the stars, the code) is not touched.
+   The page is fetched afresh first (cache: 'reload'), so a copy the browser itself still holds for a few minutes is
+   replaced before the page is opened again. */
+const P = 'g1gov-';
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  try { const ks = await caches.keys(); await Promise.all(ks.filter(k => k.startsWith(P)).map(k => caches.delete(k))); } catch (x) {}
+  let cs = [];
+  try { cs = await self.clients.matchAll({ type: 'window' }); } catch (x) {}
+  try { await self.registration.unregister(); } catch (x) {}
+  for (const c of cs) {
+    try { await fetch(c.url, { cache: 'reload' }); } catch (x) {}
+    try { await c.navigate(c.url); } catch (x) {}
+  }
+})()));
