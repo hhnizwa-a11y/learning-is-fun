@@ -2,15 +2,34 @@
    The cache name changes whenever any file changes (tools/build.mjs writes the version), which replaces the old copy.
    Cache names start with "mif-": English is fun may live at the same web address (another folder), and its own
    worker removes every cache that starts with "rl-". The two must never touch each other's files. */
-const C = 'mif-b9fa90ffc9', FONTS = 'rlfonts', VOICE = 'mif-voice-1', SOLID = 'mif-solid-1';
+const C = 'mif-d7b50914b7', FONTS = 'rlfonts', VOICE = 'mif-voice-1', SOLID = 'mif-solid-1';
 const CORE = ["./","index.html","manifest.webmanifest","logo.webp","u1.html","u2.bin","u3.bin","u4.bin","u5.bin","u6.bin","u7.bin","u8.bin","u9.bin","u10.bin","u11.bin","u12.bin","u13.bin","u14.bin","Maths-is-fun.html","parent.html","parent.webmanifest","icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png","icons/maskable-512.png","icons/parent-192.png","icons/parent-512.png","icons/parent-maskable-512.png","icons/parent-apple.png","medals/m1.webp","medals/t1.webp","medals/m2.webp","medals/t2.webp","medals/m3.webp","medals/t3.webp","medals/m4.webp","medals/t4.webp","medals/m5.webp","medals/t5.webp","medals/m6.webp","medals/t6.webp","medals/m7.webp","medals/t7.webp","medals/m8.webp","medals/t8.webp","medals/m9.webp","medals/t9.webp","medals/m10.webp","medals/t10.webp","medals/m11.webp","medals/t11.webp","medals/m12.webp","medals/t12.webp","medals/m13.webp","medals/t13.webp","medals/m14.webp","medals/t14.webp","medals/m15.webp","medals/t15.webp","medal3d.js","vendor/three.module.min.js","vendor/GLTFLoader.js","vendor/BufferGeometryUtils.js","vendor/RoomEnvironment.js","bg/b1.webp","bg/c1.webp","bg/b2.webp","bg/c2.webp","bg/b3.webp","bg/c3.webp","bg/b4.webp","bg/c4.webp","bg/b5.webp","bg/c5.webp","bg/b6.webp","bg/c6.webp","bg/b7.webp","bg/c7.webp","bg/b8.webp","bg/c8.webp","bg/b9.webp","bg/c9.webp","bg/b10.webp","bg/c10.webp","bg/b11.webp","bg/c11.webp","bg/b12.webp","bg/c12.webp","bg/b13.webp","bg/c13.webp","bg/b14.webp","bg/c14.webp"];
-self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
-self.addEventListener('activate', e => e.waitUntil(caches.keys()
-  .then(ks => Promise.all(ks.filter(k => k.startsWith('mif-') && k !== C && k !== VOICE && k !== SOLID).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(CORE.map(f => new Request(f, { cache: 'no-cache' })))).then(() => self.skipWaiting())));
+/* unit-heal (shared/unit-heal, 2026-12-23): a page that was open before this version keeps working with the files it came
+   with. The older stores used to be removed at once, and the units of a page still open then met files that were not
+   theirs. They go when no older page is open any more: a few seconds after the next opening (two at most are kept).
+   Stores are listed in the order they were made, and only those before this version's own are older: the one after it is
+   the next version, still coming in, and must not be touched. */
+const OLDS = () => caches.keys().then(ks => ks.slice(0, Math.max(0, ks.indexOf(C))).filter(k => k.startsWith('mif-') && k !== C && k !== VOICE && k !== SOLID));
+const TIDY = id => Promise.all([OLDS(), self.clients.matchAll({ type: 'window', includeUncontrolled: true })]).then(([ks, ws]) => {
+  const n = ws.filter(w => w.url.startsWith(self.registration.scope) && w.id !== id).length, keep = n > (id === undefined ? 1 : 0) ? 2 : 0;
+  return Promise.all(ks.slice(0, Math.max(0, ks.length - keep)).map(k => caches.delete(k))); });
+/* the licence list is no part of the install: without the older version's copy, a first opening with no connection after
+   an update found the units locked */
+const CARRY = () => Promise.all([caches.open(C), OLDS()]).then(async ([c, ks]) => { if (await c.match('lic.json')) return;
+  for (const k of ks.reverse()) { const x = await (await caches.open(k)).match('lic.json'); if (x) return c.put('lic.json', x); } }).catch(() => {});
+self.addEventListener('activate', e => e.waitUntil(CARRY().then(() => TIDY('')).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET') return;
   const u = new URL(r.url);
   if (u.origin === location.origin) {
+    if (r.mode === 'navigate') e.waitUntil(new Promise(z => setTimeout(z, 4000)).then(() => TIDY(e.resultingClientId || undefined)));
+    if (u.searchParams.has('fresh')) return;   /* the page asks for the site's own copy of a unit */
+    /* a unit asked for with no mark (?v=…): the page is of a version before the marks, so its own, older file comes first */
+    if (/\/u\d+\.bin$/.test(u.pathname) && !u.search) {
+      e.respondWith(OLDS().then(async ks => { for (const k of [...ks, C]) { const x = await (await caches.open(k)).match(r); if (x) return x; } return fetch(r); }));
+      return;
+    }
     const f = u.pathname.split('/').pop();
     /* the licence list and the one-file app (which carries the list): the newest when there is a connection (so a new
        or cancelled code takes effect), the saved one when there is none */

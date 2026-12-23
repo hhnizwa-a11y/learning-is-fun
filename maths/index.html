@@ -2205,7 +2205,7 @@ const INST=(()=>{
       $('go').disabled=false;settled=true;
       if(r&&s==='taken'){lockOut()}
       else if(r&&s==='net')say('يلزم الاتصال بالإنترنت لإتمام التفعيل أول مرة. تأكدوا من الاتصال ثم أعيدوا المحاولة.','bad');
-      else if(r){keys=r.k;lic=r.lic;st.code=RL.norm(code);save();say('');draw();report(r);FAM.link(r.fam);
+      else if(r){keys=r.k;lic=r.lic;st.code=RL.norm(code);save();say('');draw();HEAL.resume();report(r);FAM.link(r.fam);
         if(!quiet&&HOSTED)INST.after();   /* the code was typed just now: the moment to ask for the app on the home screen */
         if(quiet)seat(r.fam).then(x=>{if(x==='taken')lockOut()})}
       else if(net)say('تعذّر التحقق من الرمز. تأكدوا من الاتصال بالإنترنت ثم أعيدوا المحاولة.','bad');
@@ -2215,14 +2215,51 @@ const INST=(()=>{
   $('go').onclick=()=>{const c=$('code').value;if(RL.norm(c).length<6)return say('اكتبوا رمز التفعيل كاملًا.','bad');unlock(c)};
   $('code').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
 
+  /* unit-heal (shared/unit-heal, 2026-12-23): a unit's file and this page carry the same mark. After an update a page that
+     is still the older one can meet a newer unit file; it used to say «الملف ناقص أو معدَّل», and a family took that for a
+     removed curriculum. Now, in this order: the file this page came with, if the worker still keeps it; the file on the
+     site; then the app is opened again by itself at its newest version, and the unit the child asked for opens. */
+  const HEAL=(()=>{const K='heal:'+location.pathname,PRE='mif-';let box=null;
+    const get=()=>{try{const s=JSON.parse(sessionStorage.getItem(K)||'null');return s&&Date.now()-s.t<300000?s:null}catch(e){return null}};
+    const set=s=>{try{if(s)sessionStorage.setItem(K,JSON.stringify(s));else sessionStorage.removeItem(K);return true}catch(e){return false}};
+    const open=(e,b)=>{const p=RL.open(keys,RL.unb64(e.n),new Uint8Array(b),RL.unb64(e.t));return p?RL.text(p):null};
+    const nap=ms=>new Promise(z=>setTimeout(z,ms));
+    const note=on=>{if(!on){if(box)box.remove();box=null;return}
+      if(box||$('player').classList.contains('on'))return;
+      box=document.createElement('div');box.id='healBox';box.setAttribute('role','status');box.textContent='🔄 نحدّث التطبيق… لحظات وتُفتح الوحدة';
+      box.style.cssText='position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;background:#fff8ef;color:#23314f;font:800 22px "Baloo Bhaijaan 2",system-ui,sans-serif;text-align:center;direction:rtl';
+      document.body.append(box)};
+    const stores=async()=>{try{return(await caches.keys()).filter(k=>k.startsWith(PRE)&&!/-(voice|solid)-/.test(k))}catch(e){return[]}};
+    async function fix(u,e){const ks=await stores();
+      for(const k of ks){try{const r=await(await caches.open(k)).match(e.src),h=r&&open(e,await r.arrayBuffer());if(h){done();return h}}catch(x){}}
+      const r=await fetch(e.src+'?fresh='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('net');
+      const h=open(e,await r.clone().arrayBuffer());
+      if(h){done();   /* only the kept copy was wrong: put the right one beside the page it belongs to */
+        for(const k of ks){try{const c=await caches.open(k),i=await c.match('index.html');if(i&&(await i.text()).includes(e.t))await c.put(e.src,r.clone())}catch(x){}}
+        return h}
+      /* the page itself is the older one. Twice at most: first opened again as it is, then without what the device kept
+         of the app's files (never the stars, the name or the code). There is a connection: the file has just come. */
+      const s=get(),n=s?s.k:0;if(n>1||!set({n:u.n,k:n+1,t:Date.now()})){done();return null}
+      note(true);
+      try{const g=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+        if(g&&n)await g.unregister();else if(g)await Promise.race([g.update(),nap(4000)])}catch(x){}
+      if(n)for(const k of ks){try{await caches.delete(k)}catch(x){}}
+      location.reload();return new Promise(()=>{})}
+    function done(){set(null);note(false)}
+    /* after the page was opened again: as soon as the code has opened the units, the one that was asked for */
+    function resume(){const s=get(),u=s&&Date.now()-s.t<60000&&V.meta.find(x=>x.n===s.n);
+      if(!u||cur){note(false);return}Promise.resolve(play(u)).then(()=>note(false),()=>note(false))}
+    const s0=get();if(s0&&Date.now()-s0.t<60000&&st.code){note(true);
+      const t0=Date.now(),w=setInterval(()=>{if(!box)clearInterval(w);else if(Date.now()-t0>25000||(settled&&!keys)){clearInterval(w);note(false)}},400)}
+    return{fix,done,resume}})();
   async function html(u){
     if(!HOSTED){if(u.n===1)return RL.text(RL.unb64(V.free));const e=V.units.find(x=>x.u===u.n),p=RL.open(keys,RL.unb64(e.n),RL.unb64(e.c),RL.unb64(e.t));return p?RL.text(p):null}
     if(u.n===1){const r=await fetch(V.free);if(!r.ok)throw new Error('net');return r.text()}
-    const e=V.units.find(x=>x.u===u.n),r=await fetch(e.src);if(!r.ok)throw new Error('net');
-    const p=RL.open(keys,RL.unb64(e.n),new Uint8Array(await r.arrayBuffer()),RL.unb64(e.t));return p?RL.text(p):null}
+    const e=V.units.find(x=>x.u===u.n),r=await fetch(e.src+'?v='+encodeURIComponent(e.t.slice(0,8)));if(!r.ok)throw new Error('net');
+    const p=RL.open(keys,RL.unb64(e.n),new Uint8Array(await r.arrayBuffer()),RL.unb64(e.t));if(p){HEAL.done();return RL.text(p)}return HEAL.fix(u,e)}
   async function play(u){let h=null;
     try{h=await html(u)}catch(e){return alert('تعذّر تحميل الوحدة. تأكدوا من الاتصال بالإنترنت ثم أعيدوا المحاولة.')}
-    if(!h)return alert('تعذّر فتح الوحدة. الملف ناقص أو معدَّل.');h=light(h);
+    if(!h)return alert('لم يكتمل تحديث التطبيق على هذا الجهاز. أغلقوا التطبيق وافتحوه مرة أخرى والإنترنت متصل. الوحدات موجودة كلها، ونجوم الطفل محفوظة.');h=light(h);
     cur=u;$('ptitle').textContent=`Unit ${u.n} · ${u.title}`;$('pwho').textContent=lic?`نسخة مرخّصة لـ ${lic.name}${sn()?' – '+sn():''}`:sn()?`نسخة ${sn()}`:'';
     named($('frame'));dress($('frame'),u.n);$('frame').srcdoc=h;voice(u.n);$('player').classList.add('on');document.documentElement.style.overflow='hidden';lay();
     clearInterval(poll);poll=setInterval(grab,2000)}
