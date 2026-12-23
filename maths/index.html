@@ -879,6 +879,11 @@ html.ux-on #player.is-bars.is-tight .ux-tb .ux-f{flex-direction:column;gap:1px;p
 html.ux-on #player.is-bars.is-tight>.ux-nv{min-width:100px;margin:8px}
 html.ux-on #player.is-bars.is-tight>.ux-g1{padding-inline-start:8px}
 html.ux-on #player.is-bars.is-tight>.ux-g2{padding-inline-end:8px}
+/* a unit's subtitle keeps clear of the medal: the stars' line under it always did (.unit .m, src/medals.css), a long subtitle ran under the medal (2026-12-23) */
+.unit .ar{padding-inline-end:62px}
+@media (max-width:599px){.unit .ar{padding-inline-end:54px}}
+/* cards of one row share the tallest one's height, and a <button> centres its content: the picture of a shorter card slid down and left a strip above it */
+@media (min-width:600px){.unit{display:flex;flex-direction:column;justify-content:flex-start}.unit>*{flex:none}}
 </style>
 <!--gp--><link rel="stylesheet" href="../gp/golden-press.css?v=944018f7"><script src="../gp/golden-press.js?v=944018f7" data-skip="#gInst, .gwrap" defer></script><!--/gp-->
 </head>
