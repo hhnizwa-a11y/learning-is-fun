@@ -140,7 +140,7 @@ footer{margin-top:26px;text-align:center;font-size:14px;color:#6b7791;line-heigh
 .coin.dia .b .bk{filter:grayscale(1) sepia(.6) saturate(1.2) hue-rotate(175deg) brightness(.95) contrast(.85)}
 .coin .b .plq{position:absolute;left:21%;top:23%;width:58%;height:58%}
 /* a band of light that crosses the face as the medal turns, kept inside the medal's outline */
-.coin .shn{transform:translateZ(calc(var(--t)/2 + 1.2px));pointer-events:none;mix-blend-mode:screen;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;
+.coin .shn{transform:translateZ(calc(var(--t)/2 + 1.2px));pointer-events:none;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;
   background:linear-gradient(105deg,transparent 36%,rgba(255,255,255,.6) 50%,transparent 64%);background-size:300% 100%;background-position:calc(var(--sh)*1%) 0}
 .coin .fb,.flat .fb{display:none;align-items:center;justify-content:center;font-size:calc(var(--s)*.45);border-radius:50%;background:radial-gradient(#ffe9a8,#c9a227)}
 .coin.noimg img,.coin.noimg .b,.coin.noimg .shn{display:none}.coin.noimg .fb{display:flex}
@@ -1684,10 +1684,10 @@ const MED=(()=>{'use strict';
       <path id="${id}p" d="M100 100m-74 0a74 74 0 1 1 148 0a74 74 0 1 1-148 0"/></defs>
       <circle cx="100" cy="100" r="98" fill="url(#${id}g)" stroke="${ink}" stroke-opacity=".5" stroke-width="3"/><circle cx="100" cy="100" r="88" fill="none" stroke="${ink}" stroke-opacity=".4" stroke-width="1.5"/>
       <circle cx="100" cy="100" r="58" fill="none" stroke="${ink}" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="2 5"/>
-      <text font-family="Baloo 2,system-ui,sans-serif" font-weight="800" font-size="15" fill="${ink}" letter-spacing="2.2"><textPath href="#${id}p" startOffset="0">SCIENCE IS FUN ★ GRADE 1 ★ SCIENCE IS FUN ★ GRADE 1 ★</textPath></text>
+      <text font-family="Baloo 2,system-ui,sans-serif" font-weight="800" font-size="15" fill="${ink}" letter-spacing="1.27" direction="ltr" textLength="461" lengthAdjust="spacing"><textPath href="#${id}p" startOffset="0">SCIENCE IS FUN ★ GRADE 1 ★ SCIENCE IS FUN ★ GRADE 1 ★</textPath></text>
       <text x="100" y="${dia?84:92}" text-anchor="middle" font-family="Baloo 2,system-ui,sans-serif" font-weight="800" font-size="${dia?22:26}" fill="${ink}">${dia?'CHAMPION':'UNIT'}</text>
       <text x="100" y="${dia?124:136}" text-anchor="middle" font-family="Baloo 2,system-ui,sans-serif" font-weight="800" font-size="${dia?40:50}" fill="${ink}">${dia?'9 / 9':n}</text>
-      ${dia?'':`<text x="100" y="154" text-anchor="middle" font-family="Baloo 2,system-ui,sans-serif" font-weight="800" font-size="${M[n].en.length>14?9:11}" fill="${ink}">${esc(M[n].en.toUpperCase())}</text>`}
+      ${dia?'':`<text x="100" y="154" text-anchor="middle" font-family="Baloo 2,system-ui,sans-serif" font-weight="800" font-size="${M[n].en.length>17?(153/M[n].en.length).toFixed(1):M[n].en.length>14?9:11}" fill="${ink}">${esc(M[n].en.toUpperCase())}</text>`}
       <text x="100" y="${dia?150:62}" text-anchor="middle" font-size="${dia?22:18}" fill="${ink}">★</text></svg>`}
   function coin(n,size,locked){const big=C.src(n,false),pic=(cls,src,alt)=>{const i=new Image();i.className=cls;i.alt=alt||'';i.draggable=false;i.src=src;return i};
     if(locked){const f=el('div','flat');f.style.setProperty('--s',size+'px');const i=pic('f',big,M[n].en+' medal, not earned yet');i.onerror=()=>f.classList.add('noimg');
@@ -2485,6 +2485,8 @@ const T = t => `<span class="ux-t">${t}</span>`;
 const btn = (cls, inner, attrs) => { const b = el('button', 'ux-b ' + cls, `<span class="ux-f"><i class="ux-fx" aria-hidden="true"></i>${inner}</span>`); b.type = 'button';
   for (const k in attrs || {}) b.setAttribute(k, attrs[k]); return b; };
 const ARD = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+// المعدود: ميدالية واحدة، ميداليتين، ٣–١٠ ميداليات، ١١ فأكثر ميدالية
+const ofMedals = n => n < 1 ? '' : ' من ' + (n === 1 ? 'ميدالية واحدة' : n === 2 ? 'ميداليتين' : ARD(n) + (n % 100 > 2 && n % 100 < 11 ? ' ميداليات' : ' ميدالية'));
 const num = s => { const m = /[\d٠-٩]+/.exec(s || ''); return m ? +m[0].replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)) : 0; };
 const set = (e, k, v) => { if (e[k] !== v) e[k] = v; };
 const attr = (e, k, v) => { if (v == null) { if (e.hasAttribute(k)) e.removeAttribute(k); } else if (e.getAttribute(k) !== String(v)) e.setAttribute(k, v); };
@@ -2569,8 +2571,9 @@ function sync() {
   const a = gradeA(); if (a) a.classList.add('ux-hide'); set(liBooks, 'hidden', !a);
   const pb = $('profB'), pav = pb && pb.querySelector('.pav'); set(liMe, 'hidden', !pb || $('profC').hidden);
   if (pav && $('uxAv').innerHTML !== pav.innerHTML) $('uxAv').innerHTML = pav.innerHTML;
-  let got = 0; try { got = typeof MED !== 'undefined' && MED.count ? MED.count() : num(($('musB').querySelector('small:last-child') || {}).textContent); } catch (e) {}
-  set($('uxMc'), 'textContent', got ? ARD(got) : ''); attr(bMed, 'aria-label', 'متحف إنجازاتي: ' + ARD(got) + ' من ٣ ميداليات');
+  let got = 0, all = 0; try { const m = typeof MED !== 'undefined' && MED.count ? MED : null; got = m ? m.count() : num(($('musB').querySelector('small:last-child') || {}).textContent);
+    all = m && m.M ? m.M.length - 2 : 0; } catch (e) {}   // M: خانة فارغة، ثم ميدالية لكل وحدة، ثم الماسية
+  set($('uxMc'), 'textContent', got ? ARD(got) : ''); attr(bMed, 'aria-label', 'متحف إنجازاتي: ' + ARD(got) + ofMedals(all));
   attr(kid, 'data-n', 3 - liBooks.hidden - liMe.hidden);
   set(sInst, 'hidden', ![...$('instBar').children].some(c => !c.hidden));
 }

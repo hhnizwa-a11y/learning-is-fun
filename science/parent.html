@@ -565,8 +565,10 @@ var EPAV=(function(){
   drawMe();
   function dash(){show('s_dash');load();clearInterval(timer);timer=setInterval(()=>{if(!document.hidden&&!$('s_dash').hidden)load()},15000)}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('s_dash').hidden)load()});
-  async function load(){try{let l=[];
+  let ver=0;   /* goes up with every change made on this page: a reading that began before it is dropped and done again */
+  async function load(){const at=ver;try{let l=[];
       for(const f of fams())l=l.concat((await api.list('sfam/'+f.fid+'/children')).map(x=>Object.assign(x,{fid:f.fid,key:f.fid+'/'+x.id})));
+      if(at!==ver)return load();
       kids=l.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ar')||a.key.localeCompare(b.key));$('dashMsg').textContent=''}
     catch(e){$('dashMsg').className='msg bad';$('dashMsg').textContent='تعذّر تحديث البيانات. تأكدوا من الاتصال بالإنترنت.'}
     draw()}
@@ -737,7 +739,7 @@ const CKIT={
     :'النشاط الكامل هو شريحة أجاب عن كل أسئلتها من أول محاولة. هدف يشجّع على الإتقان.'}
   $('gCancel').onclick=()=>{$('goalForm').hidden=true};
   async function saveGoal(g){const c=kid(),p='sfam/'+c.fid+'/children/'+c.id,m=g?$('gMsg'):$('dashMsg');
-    try{await api.set(p,g?{goal:g}:{},['goal']);if(g)c.goal=g;else delete c.goal;m.textContent='';draw();return true}
+    try{await api.set(p,g?{goal:g}:{},['goal']);ver++;const n=kids.find(k=>k.key===c.key)||c;if(g)n.goal=g;else delete n.goal;m.textContent='';draw();return true}
     catch(e){m.className='msg bad';m.textContent='تعذّر الحفظ. تأكدوا من الاتصال بالإنترنت ثم أعيدوا المحاولة.';return false}}
   $('gSave').onclick=async()=>{const prize=$('gPrize').value.trim().slice(0,60);if(!prize){$('gPrize').focus();return}if(!goalNeed)return;
     const c=kid(),old=c.goal&&c.goal.need>0?Object.assign({kind:'medals',u:0},c.goal):null,same=old&&old.kind===gKind&&old.need===goalNeed&&(old.u|0)===gUnit;
@@ -749,7 +751,7 @@ const CKIT={
   /* removing a child (a second entry made by a reinstalled app, for instance) takes two presses */
   let delArmed=false;
   $('kidDel').onclick=async()=>{const c=kid();if(!c)return;if(!delArmed){delArmed=true;draw();return}
-    delArmed=false;try{await api.del('sfam/'+c.fid+'/children/'+c.id);kids=kids.filter(k=>k!==c);sel=null;
+    delArmed=false;try{await api.del('sfam/'+c.fid+'/children/'+c.id);ver++;kids=kids.filter(k=>k.key!==c.key);sel=null;
       /* the last child of an added code: this device forgets that code too, so the child does not come back here */
       if(c.fid!==me.fid&&!kids.some(k=>k.fid===c.fid)){me.more=me.more.filter(x=>x.fid!==c.fid);keep()}}catch(e){$('dashMsg').className='msg bad';$('dashMsg').textContent='تعذّرت الإزالة. أعيدوا المحاولة.'}
     draw()};
