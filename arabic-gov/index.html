@@ -1765,8 +1765,10 @@ const FAM=(()=>{
   const fullActs=()=>{let t=0;for(const u of C.meta){const c=cmap(u.n);((C.info&&C.info[u.n])||[]).forEach((m,i)=>{if(m>0&&(c[i]||0)>=m)t++})}return t};
   const value=g=>g.kind==='stars'?C.meta.reduce((a,u)=>a+MED.have(u.n),0):g.kind==='slides'?C.meta.reduce((a,u)=>a+seenIn(u.n),0)
     :g.kind==='acts'?fullActs():g.kind==='unit'?seenIn(g.u):MED.count();
+  /* a section is called what its own card calls it (lbl in meta: «الوحدة ١» or «المحور ١»), the first one by its name; the app's number is one more than that */
+  const UL=n=>{const u=C.meta[n-1]||{};return (n===1?u.ar:u.lbl)||'الوحدة '+AR(n)};
   const left=(g,n)=>g.kind==='medals'?(n===1?'ميدالية واحدة':n===2?'ميداليتان':AR(n)+' ميداليات')
-    :AR(n)+(g.kind==='stars'?' نجمة':g.kind==='acts'?' نشاطًا كاملًا':g.kind==='unit'?' شريحة من الوحدة '+AR(g.u):' شريحة');
+    :AR(n)+(g.kind==='stars'?' نجمة':g.kind==='acts'?' نشاطًا كاملًا':g.kind==='unit'?' شريحة من '+UL(g.u):' شريحة');
   /* ---- the child's profile: a name to show and a picture of the child's choosing. They stay on this device until a
      parent links the family; then the parent sees them (the picture as a small square). The name typed inside a
      unit stays what it was: this one is only the name shown on the menu and to the parent. ---- */
@@ -1807,7 +1809,7 @@ const FAM=(()=>{
     if(!rest)h+='<div class="gl">🎉 تحقّق الهدف! هيّا نخبر بابا وماما 😊</div>';
     else{h+=`<div class="gl">بقي <b>${left(g,rest)}</b></div>`;const u=nearest();
       if(g.kind==='medals'&&u){const have=MED.have(u.n),need=MED.need(u.n);
-        h+=`<div class="gb"><i style="width:${Math.min(100,100*have/need)}%"></i></div><div class="gn">⭐ بقي ${AR(need-have)} نجمة لميدالية الوحدة ${AR(u.n)}</div>`}}
+        h+=`<div class="gb"><i style="width:${Math.min(100,100*have/need)}%"></i></div><div class="gn">⭐ بقي ${AR(need-have)} نجمة لميدالية ${UL(u.n)}</div>`}}
     el.innerHTML=h;
     if(!rest&&s().gseen!==g.set)party(g)}
   /* once per goal, and never on top of a medal's own celebration */

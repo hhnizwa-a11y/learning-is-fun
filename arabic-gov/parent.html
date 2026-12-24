@@ -569,7 +569,8 @@ var EPAV=(function(){
   /* ---- 3 – the dashboard ---- */
   const INFO=V.info,SLIDES=META.reduce((a,u)=>a+u.slides,0);
   /* the activity types of the units, grouped into skills a parent can read */
-  const UL=n=>n===1?'التهيئة':'الوحدة '+AR(n-1); const SKILL={letter:'الحروف وأصواتها',trace:'الكتابة',order:'تركيب الكلمات والجمل',check:'مراجعة ما تعلّمناه',story:'القصة والقراءة',cards:'المفاهيم والمفردات',flash:'المفاهيم والمفردات',balloons:'الاستماع',quiz:'أسئلة الفهم',
+  /* a section is called what the app's own card calls it (lbl in meta: «الوحدة ١» or «المحور ١») */
+  const UL=n=>n===1?'التهيئة':(META[n-1]||{}).lbl||'الوحدة '+AR(n-1); const SKILL={letter:'الحروف وأصواتها',trace:'الكتابة',order:'تركيب الكلمات والجمل',check:'مراجعة ما تعلّمناه',story:'القصة والقراءة',cards:'المفاهيم والمفردات',flash:'المفاهيم والمفردات',balloons:'الاستماع',quiz:'أسئلة الفهم',
     tapcount:'العدّ',tenframe:'العدّ',estimate:'العدّ',basket:'العدّ',numline:'ترتيب الأعداد وخط الأعداد',line:'ترتيب الأعداد وخط الأعداد',train:'ترتيب الأعداد وخط الأعداد',maze:'ترتيب الأعداد وخط الأعداد',
     split:'تكوين الأعداد',match:'المطابقة والتصنيف',pickall:'المطابقة والتصنيف',sort:'المطابقة والتصنيف',colourby:'المطابقة والتصنيف',spot:'المطابقة والتصنيف',
     picto:'قراءة البيانات',walk:'المكان والاتجاه',turn:'المكان والاتجاه',cross:'المكان والاتجاه',setclock:'الوقت',ink:'كتابة الأعداد',board:'ألعاب المراجعة',chant:'الأناشيد'};
@@ -591,6 +592,8 @@ var EPAV=(function(){
   /* what each graded activity asks of the child, said for the parent */
   const ACT_AR={quiz:'يختار الإجابة الصحيحة عن السؤال',sort:'يصنّف الكلمات في مجموعاتها الصحيحة',order:'يركّب الكلمة أو الجملة بترتيبها الصحيح',match:'يصل كل كلمة بما يناسبها',seq:'يرتّب أحداث القصة بتسلسلها الصحيح',pickall:'يختار كل ما يطابق المطلوب'};
   const uname=u=>u.ar||u.title;
+  /* its number and its name; the first section has one name only, and it is not said twice */
+  const UN=u=>UL(u.n)===uname(u)?uname(u):UL(u.n)+': '+uname(u);
   const rows=(c,n)=>{const a=act(c,n);return INFO[n].s.map((s,i)=>({i,t:s.t,y:s.y,p:s.p,m:s.m,g:graded(s),o:!!a&&!(a.seen||[]).includes(i)&&!((a.wr||{})[i]),seen:!!a&&(a.seen||[]).includes(i),c:Math.min((a&&a.c&&a.c[i])||0,s.m),w:(a&&a.wr&&a.wr[i])||0}))};
   const fullActs=c=>META.reduce((t,u)=>t+rows(c,u.n).filter(r=>r.m>0&&r.c>=r.m).length,0);
   const totStars=c=>META.reduce((a,u)=>a+stars(c,u),0),totSeen=c=>META.reduce((a,u)=>a+seenN(c,u.n),0);
@@ -664,7 +667,7 @@ var EPAV=(function(){
     /* every unit he started, with all that was recorded in it; the ones not started yet in one line */
     const started=u=>seenN(c,u.n)>0||stars(c,u)>0||!!act(c,u.n),was=new Set([...$('units').querySelectorAll('details[open]')].map(d=>d.id)),rest=META.filter(u=>!started(u));
     $('units').innerHTML=META.map(u=>{const b=stars(c,u),done=has(u.n);
-      return `<details class="ud${done?' done':''}" id="du${u.n}"><summary class="unit"><div class="ic">${u.icon}</div><div><div class="nm">${UL(u.n)}: ${esc(uname(u))}${cur&&u.n===cur.n?' <span aria-label="آخر وحدة فتحها">📍</span>':''}</div><div class="bar"><i style="width:${b/u.stars*100}%"></i></div><div class="sub">🖼️ فتح ${AR(seenN(c,u.n))} من ${AR(u.slides)} شريحة – اضغطوا للتفاصيل</div></div><div class="sc">${done?'🏅':''} ⭐ ${AR(b)}/${AR(u.stars)}</div></summary>${unitBody(c,u,done)}</details>`}).join('')
+      return `<details class="ud${done?' done':''}" id="du${u.n}"><summary class="unit"><div class="ic">${u.icon}</div><div><div class="nm">${esc(UN(u))}${cur&&u.n===cur.n?' <span aria-label="آخر وحدة فتحها">📍</span>':''}</div><div class="bar"><i style="width:${b/u.stars*100}%"></i></div><div class="sub">🖼️ فتح ${AR(seenN(c,u.n))} من ${AR(u.slides)} شريحة – اضغطوا للتفاصيل</div></div><div class="sc">${done?'🏅':''} ⭐ ${AR(b)}/${AR(u.stars)}</div></summary>${unitBody(c,u,done)}</details>`}).join('')
       ;
     $('units').querySelectorAll('details').forEach(d=>{if(was.has(d.id))d.open=true});
     drawLog(c);drawGoal(c,cur);
@@ -686,7 +689,7 @@ var EPAV=(function(){
     h+=sl('⏱️',nd?`فتح التطبيق ${dayWord(nd)} هذا الأسبوع حتى الآن، نحو ${minWord(tt)}`:'لم يفتح التطبيق هذا الأسبوع بعد',
       'الأسبوع الماضي كاملًا: '+(pd?dayWord(pd)+'، نحو '+minWord(pt):'لا نشاط مسجَّل')+'. الدقائق مدة بقاء الوحدة مفتوحة على الشاشة.');
     if(p){const u=META.find(x=>x.n===p.u),live=Date.now()-p.at<150000;
-      h+=sl('📍',`آخر ما فتحه: ${UL(p.u)}${u?' ('+esc(uname(u))+')':''}، الشريحة ${AR((p.s|0)+1)} من ${AR(INFO[p.u].s.length)}`,live?'🟢 في التطبيق الآن تقريبًا (آخر إشارة قبل أقل من ثلاث دقائق)':'آخر نشاط مسجَّل '+ago(p.at))}
+      h+=sl('📍',`آخر ما فتحه: ${UL(p.u)}${u&&uname(u)!==UL(p.u)?' ('+esc(uname(u))+')':''}، الشريحة ${AR((p.s|0)+1)} من ${AR(INFO[p.u].s.length)}`,live?'🟢 في التطبيق الآن تقريبًا (آخر إشارة قبل أقل من ثلاث دقائق)':'آخر نشاط مسجَّل '+ago(p.at))}
     const G=R.filter(tried),gc=G.reduce((a,r)=>a+fr(r),0),gm=G.reduce((a,r)=>a+qs(r),0);
     h+=sl('✅',gm>=10?`في الأسئلة يصيب من أول مرة في ${tenths(gc/gm)}`:'في الأسئلة: تظهر النسبة بعد أن يجيب عن عشرة أسئلة على الأقل',
       gm>=10?`من نحو ${AR(gm)} سؤالًا أجاب عنها. البطاقات والأناشيد والتتبّع وأشكال الحروف لا تدخل هنا لأنها لا تُصحَّح.`:'');
@@ -702,7 +705,7 @@ var EPAV=(function(){
     let h='<h3>🤝 كيف أساعده اليوم؟</h3>';
     if(todo.length||skip){h+=`<p class="hint">اجلسوا مع ${nm} وأعيدوا معه ${todo.length+(skip?1:0)>1?'هذين النشاطين':'هذا النشاط'}. يُفتح من خريطة الوحدة 🗺️ في تطبيقه.</p>`
       +todo.map(r=>item(r,`أصاب ${AR(fr(r))} من نحو ${AR(qs(r))} أجاب عنها${qs(r)<r.m?' (وفي النشاط '+AR(r.m)+')':''}`)).join('')+(skip&&todo.length<2?item(skip,'مرّ به دون أن يجيب'):'')}
-    else if(R.some(tried))h+=`<p>👏 لا يوجد نشاط أسئلة يحتاج إعادة الآن.</p>${cur?`<p class="hint">شجّعوه على متابعة ${UL(cur.n)}: ${esc(uname(cur))}.</p>`:''}`;
+    else if(R.some(tried))h+=`<p>👏 لا يوجد نشاط أسئلة يحتاج إعادة الآن.</p>${cur?`<p class="hint">شجّعوه على متابعة ${esc(UN(cur))}.</p>`:''}`;
     else h+='<p class="hint">يظهر هنا ما تعيدونه معه بعد أن يجيب عن أول الأسئلة في تطبيقه.</p>';
     $('helpCard').innerHTML=h}
 
@@ -724,7 +727,7 @@ var EPAV=(function(){
       +'<p class="cap">✓ نال ميداليتها · ا: التهيئة · الإطار البرتقالي: آخر وحدة فتحها</p>'
       +`<p class="cap">في الوحدات كلها: ⭐ ${AR(totStars(c))} من ${AR(MAX)} نجمة · 🖼️ فتح ${AR(totSeen(c))} من ${AR(SLIDES)} شريحة</p>`;
     if(cur){const s=seenN(c,cur.n),b=stars(c,cur),n=need(cur);
-      h+=`<div class="pl">${UL(cur.n)}: ${esc(uname(cur))} · فتح ${AR(s)} من ${AR(cur.slides)} شريحة</div><div class="bar nm" role="img" aria-label="فتح ${AR(s)} من ${AR(cur.slides)} شريحة"><i style="width:${s/cur.slides*100}%"></i></div>`
+      h+=`<div class="pl">${esc(UN(cur))} · فتح ${AR(s)} من ${AR(cur.slides)} شريحة</div><div class="bar nm" role="img" aria-label="فتح ${AR(s)} من ${AR(cur.slides)} شريحة"><i style="width:${s/cur.slides*100}%"></i></div>`
         +`<div class="pl">⭐ ${b>=n?'نال ميداليتها':'بقي '+AR(n-b)+' نجمة للميدالية'} <small class="cap" style="display:inline">(جمع ${AR(b)}، والميدالية عند ${AR(n)})</small></div><div class="bar nm" role="img" aria-label="جمع ${AR(b)} نجمة من ${AR(n)}"><i style="width:${Math.min(100,b/n*100)}%"></i></div>`}
     else h+='<p style="margin-top:8px">🏆 نال ميداليات الوحدات كلها. ما شاء الله!</p>';
     $('pathCard').innerHTML=h}
@@ -812,7 +815,7 @@ const CK={
   function drawLog(c){const L=(c.log||[]).slice(-14).reverse(),t=ymd(new Date()),y=ymd(new Date(Date.now()-864e5));
     $('log').innerHTML=L.length?L.map(r=>{const us=Object.keys(r.u||{}),tt=us.reduce((a,n)=>a+(r.u[n].t||0),0);
       return `<div class="day"><div class="dn">${r.d===t?'اليوم':r.d===y?'أمس':'<span class="en">'+esc(r.d)+'</span>'} – ${mins(tt)}</div>`
-        +us.map(n=>{const x=r.u[n];return `<div class="dl">${UL(n)}: ${mins(x.t|0)} – ${AR(x.sl|0)} شريحة جديدة – ⭐ ${AR(x.k|0)} نجمة في الجلسة – ✖ ${AR(x.w|0)} إشارة خطأ</div>`}).join('')+'</div>'}).join('')
+        +us.map(n=>{const x=r.u[n];return `<div class="dl">${UL(+n)}: ${mins(x.t|0)} – ${AR(x.sl|0)} شريحة جديدة – ⭐ ${AR(x.k|0)} نجمة في الجلسة – ✖ ${AR(x.w|0)} إشارة خطأ</div>`}).join('')+'</div>'}).join('')
       :'<p class="hint">يظهر هنا يومًا بيوم: أي وحدة فتح، كم دقيقة، كم شريحة جديدة، كم نجمة، وكم إشارة خطأ.</p>'}
 
   /* ---- the goal: a prize for medals, a finished unit, slides, stars or whole activities ---- */
