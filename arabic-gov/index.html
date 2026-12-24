@@ -1253,7 +1253,7 @@ function next(){
   const blank = Q.map((_, i) => i).filter(i => ans[i] == null);
   if(!blank.length) return submit();
   const c = $('exCheck');
-  c.innerHTML = '<p>' + (blank.length === 1 ? 'بقي سؤال واحد بلا إجابة:' : 'بقيت ' + AR(blank.length) + ' أسئلة بلا إجابة:') + '</p><div class="jump">' +
+  c.innerHTML = '<p>' + (blank.length === 1 ? 'بقي سؤال واحد بلا إجابة:' : blank.length === 2 ? 'بقي سؤالان بلا إجابة:' : blank.length < 11 ? 'بقيت ' + AR(blank.length) + ' أسئلة بلا إجابة:' : 'بقي ' + AR(blank.length) + ' سؤالًا بلا إجابة:') + '</p><div class="jump">' +
     blank.map(i => '<button type="button" data-a="jump" data-j="' + i + '">السؤال ' + AR(i + 1) + '</button>').join('') + '</div><button type="button" class="btn ghost" data-a="submit">سلّم على أي حال</button>';
   c.classList.remove('hidden'); c.scrollIntoView({block: 'nearest'});
 }
@@ -1767,8 +1767,12 @@ const FAM=(()=>{
     :g.kind==='acts'?fullActs():g.kind==='unit'?seenIn(g.u):MED.count();
   /* a section is called what its own card calls it (lbl in meta: «الوحدة ١» or «المحور ١»), the first one by its name; the app's number is one more than that */
   const UL=n=>{const u=C.meta[n-1]||{};return (n===1?u.ar:u.lbl)||'الوحدة '+AR(n)};
+  /* counted words as the child reads them: ١ نجمة واحدة · ٢ نجمتان · ٣–١٠ نجوم · ١١–٩٩ نجمة · ١٠٠ نجمة (the last two digits decide; none = the word after ٠ and ١٠٠) */
+  const nWord=(n,one,two,few,many,none)=>{const r=n%100;return n===1?one:n===2?two:AR(n)+' '+(r>2&&r<11?few:r>10?many:none||many)};
+  const starN=n=>nWord(n,'نجمة واحدة','نجمتان','نجوم','نجمة');
   const left=(g,n)=>g.kind==='medals'?(n===1?'ميدالية واحدة':n===2?'ميداليتان':AR(n)+' ميداليات')
-    :AR(n)+(g.kind==='stars'?' نجمة':g.kind==='acts'?' نشاطًا كاملًا':g.kind==='unit'?' شريحة من '+UL(g.u):' شريحة');
+    :g.kind==='stars'?starN(n):g.kind==='acts'?nWord(n,'نشاط كامل واحد','نشاطان كاملان','أنشطة كاملة','نشاطًا كاملًا','نشاط كامل')
+    :nWord(n,'شريحة واحدة','شريحتان','شرائح','شريحة')+(g.kind==='unit'?' من '+UL(g.u):'');
   /* ---- the child's profile: a name to show and a picture of the child's choosing. They stay on this device until a
      parent links the family; then the parent sees them (the picture as a small square). The name typed inside a
      unit stays what it was: this one is only the name shown on the menu and to the parent. ---- */
@@ -1804,12 +1808,12 @@ const FAM=(()=>{
     if(!g){el.innerHTML='<div class="gt">🎯 هدفي</div><div class="gl">لا يوجد هدف بعد. هيّا نجمع الميداليات! 🏅</div>';return}
     const got=Math.max(0,Math.min(g.need,value(g)-g.base)),rest=g.need-got;
     let h=`<div class="gt">🎯 هدفي</div><div class="gp">${esc(g.prize)}</div>`;
-    if(g.kind==='medals'){h+=`<div class="gs" role="img" aria-label="${got} من ${g.need} ميدالية">`;for(let i=0;i<g.need;i++)h+=`<i class="${i<got?'on':''}">🏅</i>`;h+='</div>'}
+    if(g.kind==='medals'){h+=`<div class="gs" role="img" aria-label="${AR(got)} من ${nWord(g.need,'ميدالية واحدة','ميداليتين','ميداليات','ميدالية')}">`;for(let i=0;i<g.need;i++)h+=`<i class="${i<got?'on':''}">🏅</i>`;h+='</div>'}
     else h+=`<div class="gb" role="progressbar" aria-valuemin="0" aria-valuemax="${g.need}" aria-valuenow="${got}"><i style="width:${100*got/g.need}%"></i></div>`;
     if(!rest)h+='<div class="gl">🎉 تحقّق الهدف! هيّا نخبر بابا وماما 😊</div>';
     else{h+=`<div class="gl">بقي <b>${left(g,rest)}</b></div>`;const u=nearest();
       if(g.kind==='medals'&&u){const have=MED.have(u.n),need=MED.need(u.n);
-        h+=`<div class="gb"><i style="width:${Math.min(100,100*have/need)}%"></i></div><div class="gn">⭐ بقي ${AR(need-have)} نجمة لميدالية ${UL(u.n)}</div>`}}
+        h+=`<div class="gb"><i style="width:${Math.min(100,100*have/need)}%"></i></div><div class="gn">⭐ بقي ${starN(need-have)} لميدالية ${UL(u.n)}</div>`}}
     el.innerHTML=h;
     if(!rest&&s().gseen!==g.set)party(g)}
   /* once per goal, and never on top of a medal's own celebration */
