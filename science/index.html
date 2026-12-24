@@ -359,7 +359,7 @@ background:url(data:image/webp;base64,UklGRjIVAABXRUJQVlA4ICYVAACwpwCdASpQAZABPp
 #exv .badge{padding:1px 12px;border-radius:999px;font-size:15px;line-height:1.8;white-space:nowrap;border:2px solid}
 #exv .badge.new{background:#f3f0e8;border-color:#ddd5c3;color:var(--soft)}
 #exv .badge.done{background:#e3f7ec;border-color:#9fdcb9;color:#1c7a47}
-#exv .badge.prog{background:#fff3c4;border-color:#f0cf62;color:#7a5200}
+#exv .badge.half{background:#fff3c4;border-color:#f0cf62;color:#7a5200}
 #exv .badge.lock{background:#eef0f5;border-color:#c9cfdc;color:#6b7791}
 #exv .stars{display:inline-flex;gap:1px;direction:ltr;vertical-align:-1px}
 #exv .stars i{font-style:normal;color:#c9c2b2}
@@ -966,6 +966,8 @@ html.ux-on #player.is-bars.is-tight>.ux-g2{padding-inline-end:8px}
 const D = JSON.parse(document.getElementById('exdata').textContent), CFG = D.cfg;
 /* config "digits": "en" (the Cambridge papers, 2026-12-23): 0-9 on the whole page, as in the book */
 const AR = CFG.digits === 'en' ? String : n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+/* between two parts of a line: beside Arabic digits the middle dot has the very shape of the zero (· ٧ reads ٧٠), so a dash there (2026-12-25) */
+const SEP = CFG.digits === 'en' ? ' · ' : ' – ';
 /* drawings for the questions (from the approved preview, nizwa-store-review/g1-exams-page-2026-12-19/math/build_preview.py) */
 const clock = h => { const a = (h % 12) * 30 * Math.PI / 180;
   const nums = [...Array(12)].map((_, i) => { const t = (i + 1) * 30 * Math.PI / 180; return '<text x="' + (60 + 42 * Math.sin(t)).toFixed(1) + '" y="' + (65 - 42 * Math.cos(t)).toFixed(1) + '" font-size="13" font-weight="800" text-anchor="middle" fill="#23314f">' + AR(i + 1) + '</text>'; }).join('');
@@ -1379,25 +1381,26 @@ function home(){
   const pic = H && H.pic(1);
   let dr = S.draft; const drP = dr && paper(dr.pid);
   if(dr && (!drP || drP.rev !== dr.rev)) { dr = null; }
+  /* the class is half and not prog: .prog is the old progress strip of the child's page, which the buttons layer hides, and it hid this badge too (2026-12-25) */
   const card = p => {
     const pp = paper(p.id), openP = !!pp, b = S.best[p.id], l = S.last[p.id], d = dr && dr.pid === p.id ? dr : null, n = p.n;
     const img = p.kind === 'unit' ? (H && H.pic(p.unit) ? '<span class="num" aria-hidden="true"><img src="' + H.pic(p.unit) + '" alt=""><b>' + AR(p.unit) + '</b></span>' : '<span class="num fin" aria-hidden="true">📘<b>' + AR(p.unit) + '</b></span>') : '<span class="num fin" aria-hidden="true">🏆</span>';
     let badge, acts;
     if(!openP){ badge = '<span class="badge lock">' + esc(p.lock || '🔒 مقفل') + '</span>'; acts = '<button class="btn go" type="button" data-a="need">ابدأ</button>'; }
-    else if(d){ badge = '<span class="badge prog">📝 لم يكتمل · ' + AR(Object.keys(d.ans).length) + ' من ' + AR(n) + '</span>';
+    else if(d){ badge = '<span class="badge half">📝 لم يكتمل' + SEP + AR(Object.keys(d.ans).length) + ' من ' + AR(n) + '</span>';
       acts = '<button class="btn go" type="button" data-a="go" data-p="' + p.id + '">أكمل</button><button class="btn ghost" type="button" data-a="new" data-p="' + p.id + '">ابدأ من جديد</button>'; }
     else if(b){ badge = '<span class="badge done">' + starsHTML(b.s) + ' أفضل نتيجة ' + AR(b.r) + ' من ' + AR(b.n) + '</span>';
       acts = '<button class="btn go" type="button" data-a="new" data-p="' + p.id + '">أعد الاختبار</button>' + (l && l.ans ? '<button class="btn ghost" type="button" data-a="res" data-p="' + p.id + '">نتيجتي</button>' : ''); }
     else { badge = '<span class="badge new">لم تبدأه بعد</span>'; acts = '<button class="btn go" type="button" data-a="new" data-p="' + p.id + '">ابدأ</button>'; }
     return '<article class="card' + (openP ? '' : ' locked') + '"><div class="chead">' + img + '<div class="cname"><h3>' + esc(p.title) + '</h3><p>' + esc(p.desc) + '</p></div></div>' +
       '<div class="row"><div class="rowh">' + badge + '<span class="meta">' + AR(n) + (n > 10 ? ' سؤالًا' : ' أسئلة') + '</span></div>' +
-      (b && l && !d ? '<p class="last">آخر محاولة: ' + AR(l.r) + ' من ' + AR(l.n) + ' · ' + when(l.at) + '</p>' : '') +
+      (b && l && !d ? '<p class="last">آخر محاولة: ' + AR(l.r) + ' من ' + AR(l.n) + SEP + when(l.at) + '</p>' : '') +
       '<div class="acts">' + acts + '</div></div></article>';
   };
   const units = list.filter(p => p.kind === 'unit'), finals = list.filter(p => p.kind === 'final');
   V().innerHTML = '<main>' + top('close') +
     '<header class="hero">' + (pic ? '<img class="bg" src="' + pic + '" alt="" aria-hidden="true">' : '') + '<div class="hero-txt"><span class="tag">✦ اختبر ما تعلّمته</span><h1>' + esc(CFG.title) + '</h1><p>' + (CFG.sub || 'اختبار في نهاية كل وحدة، واختبار نهائي لكل فصل.') + '</p>' +
-    '<div class="stats"><span class="stat"><b>' + AR(list.length) + '</b><small>' + (list.length > 10 ? 'اختبارًا' : 'اختبارات') + '</small></span><span class="stat"><b>' + AR(done) + '</b><small>' + (done === 1 ? 'اختبار حللتَه' : done > 10 ? 'اختبارًا حللتَه' : 'اختبارات حللتَها') + '</small></span>' +
+    '<div class="stats"><span class="stat"><b>' + AR(list.length) + '</b><small>' + (list.length > 10 ? 'اختبارًا' : 'اختبارات') + '</small></span><span class="stat"><b>' + AR(done) + '</b><small>' + (done === 1 ? 'اختبار حللتَه' : done === 2 ? 'اختباران حللتَهما' : done > 10 ? 'اختبارًا حللتَه' : 'اختبارات حللتَها') + '</small></span>' +
     '<span class="stat"><b>★ ' + AR(got) + '<span class="of"> / ' + AR(list.length * 3) + '</span></b><small>نجومك</small></span></div></div></header>' +
     (dr ? '<div class="resume" role="region" aria-label="اختبار لم يكتمل"><span class="ico" aria-hidden="true">📝</span><p><b>أكمل من حيث توقّفت</b><span>' + esc(info(dr.pid).title) + ' · وصلت إلى السؤال ' + AR(dr.cur + 1) + ' من ' + AR(drP.items.length) + '</span></p><button class="btn dark" type="button" data-a="go" data-p="' + dr.pid + '">أكمل</button></div>' : '') +
     '<div class="tabs" role="tablist"><button class="tab' + (tab === 'units' ? ' on' : '') + '" role="tab" aria-selected="' + (tab === 'units') + '" data-tab="units" type="button"><span class="ti" aria-hidden="true">📘</span><span>اختبارات الوحدات</span><small>' + AR(units.length) + '</small></button>' +
@@ -1478,7 +1481,7 @@ function result(id, live, rec, fresh){
   const col = ['#ff7a3d', '#e8479b', '#2f8fe6', '#2fb36b', '#ffc93c'];
   V().innerHTML = '<main>' + top('home') + '<header class="score"><div class="conf" aria-hidden="true">' +
     (live && st >= 2 ? [...Array(34)].map((_, i) => '<i style="--x:' + (i * 3 % 100) + '%;--d:' + (i % 9) * .12 + 's;--r:' + (i * 47 % 180) + 'deg;--c:' + col[i % 5] + '"></i>').join('') : '') + '</div>' +
-    '<p class="lab">نتيجتك · ' + esc(P.title) + '</p><p class="big">' + AR(right) + ' <span>من</span> ' + AR(Q.length) + '</p><p class="pct">إجابات صحيحة · ' + AR(Math.round(pct * 100)) + (CFG.digits === 'en' ? '%' : '٪') + '</p>' +
+    '<p class="lab">نتيجتك · ' + esc(P.title) + '</p><p class="big">' + AR(right) + ' <span>من</span> ' + AR(Q.length) + '</p><p class="pct">إجابات صحيحة' + SEP + AR(Math.round(pct * 100)) + (CFG.digits === 'en' ? '%' : '٪') + '</p>' +
     '<div class="bigstars" aria-hidden="true">' + [0, 1, 2].map(i => '<i class="' + (i < st ? 'on' : '') + '" style="--i:' + i + '">★</i>').join('') + '</div>' +
     '<p class="praise">' + ['حاول مرة أخرى، أنت تقدر! 💪', 'بداية جميلة! نجمة واحدة', 'أحسنت! نجمتان', 'رائع! ثلاث نجوم 🎉'][st] + '</p><span>' +
     (rec ? '<span class="chip rec">🏅 أفضل نتيجة لك</span>' : '') + (fresh || []).map(k => { const a = AWARDS.find(x => x[0] === k); return '<span class="chip newb">' + a[1] + ' وسام جديد: ' + a[2] + '</span>'; }).join('') + '</span></header>' +
@@ -1486,7 +1489,7 @@ function result(id, live, rec, fresh){
       return '<li class="' + (ok ? 'ok' : 'no') + '"><span class="mk" aria-hidden="true">' + (ok ? '✔' : '✘') + '</span><span>' + mixHTML(q, q.topic) + '</span><em>' + (ok ? 'صحيح' : 'تحتاج مراجعة') + '</em></li>'; }).join('') + '</ul>' +
     '<div class="racts"><button class="btn go" type="button" data-a="new" data-p="' + id + '">أعد الاختبار</button><button class="btn ghost" type="button" data-a="home">العودة إلى الاختبارات</button></div>' +
     '<h2 class="revh">راجع إجاباتك</h2><div class="rev">' + Q.map((q, i) => { const ok = ans[i] === q.k, yours = ans[i] == null ? 'لم تُجب' : optTxt(q.o[ans[i]]), good = optTxt(q.o[q.k]);
-      return '<div class="rq ' + (ok ? 'ok' : 'no') + '"><h3>' + (ok ? '✅' : '❌') + ' ' + AR(i + 1) + '. ' + (q.ar ? '<bdi dir="ltr">' + enTxt(q.t).replace(/<br>/g, ' ') + '</bdi>' : esc(q.t)) + '</h3><p>' + (ok ? 'إجابتك صحيحة: <b>' + bx(q, good) + '</b>' : 'إجابتك: ' + bx(q, yours) + ' · الصحيحة: <b>' + bx(q, good) + '</b>') + '</p>' + (ok ? '' : '<p class="hint">💡 ' + mixHTML(q, q.hint) + '</p>') + '</div>'; }).join('') + '</div></main>';
+      return '<div class="rq ' + (ok ? 'ok' : 'no') + '"><h3>' + (ok ? '✅' : '❌') + ' ' + AR(i + 1) + '. ' + (q.ar ? '<bdi dir="ltr">' + enTxt(q.t).replace(/<br>/g, ' ') + '</bdi>' : esc(q.t)) + '</h3><p>' + (ok ? 'إجابتك صحيحة: <b>' + bx(q, good) + '</b>' : 'إجابتك: ' + bx(q, yours) + SEP + 'الصحيحة: <b>' + bx(q, good) + '</b>') + '</p>' + (ok ? '' : '<p class="hint">💡 ' + mixHTML(q, q.hint) + '</p>') + '</div>'; }).join('') + '</div></main>';
   V().scrollTop = 0; const b = V().querySelector('.back'); if(b) b.focus({preventScroll: true});
 }
 function need(){ close(); const H = window.EXH; if(H && H.need) H.need(); }

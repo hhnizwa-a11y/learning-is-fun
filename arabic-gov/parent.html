@@ -609,6 +609,15 @@ var EPAV=(function(){
   const slideNew=n=>nWord(n,'شريحة جديدة واحدة','شريحتان جديدتان','شرائح جديدة','شريحة جديدة');
   const errN=n=>nWord(n,'إشارة خطأ واحدة','إشارتا خطأ','إشارات خطأ','إشارة خطأ');
   const actIn=n=>nWord(n,'نشاط واحد فيه','نشاطين فيهما','أنشطة فيها','نشاطًا فيه','نشاط فيه');
+  /* what the judgement of a unit rests on: n activities with questions passed so far, k of them left without an answer */
+  const basis=(n,k)=>!n?'لم يمرّ بعد بنشاط فيه أسئلة'
+    :k===n?`مرّ حتى الآن ${n>2?'بـ':'ب'}${actIn(n)} أسئلة دون أن يجيب، فلا ${n===1?'يُحسب':n===2?'يُحسبان':'تُحسب'}`
+    :`تُحسب من ${actIn(n)} أسئلة مرّ بها حتى الآن`+(!k?'':n===2?'، أحدهما مرّ به دون إجابة فلا يُحسب'
+      :'، منها '+nWord(k,'واحد مرّ به دون إجابة فلا يُحسب','اثنان مرّ بهما دون إجابة فلا يُحسبان','مرّ بها دون إجابة فلا تُحسب','مرّ بها دون إجابة فلا تُحسب'));
+  /* an activity to repeat: c right out of about q answered, of the m it holds (c is always less than q here) */
+  const hitOf=(c,q,m)=>(q===1?'أجاب عن سؤال واحد ولم يُصبه من أول مرة':`أصاب ${AR(c)} من نحو ${nWord(q,'','سؤالين أجاب عنهما','أسئلة أجاب عنها','سؤالًا أجاب عنها','سؤال أجاب عنها')}`)+(q<m?` (وفي النشاط ${AR(m)})`:'');
+  /* activities that are not marked: d finished of the n he opened */
+  const openedOf=(d,n)=>n===1?`فتح نشاطًا واحدًا ${d?'وأتمّه':'ولم يُتمّه بعد'}`:`أتمّ ${AR(d)} من ${n===2?'نشاطين فتحهما':AR(n)+' فتحها'}`;
   const dayWord=n=>nWord(n,'يومًا واحدًا','يومين','أيام','يومًا');
   const minWord=t=>{const m=Math.round(t/60);if(t>0&&m<1)return 'أقل من دقيقة';
     const mm=x=>nWord(x,'دقيقة واحدة','دقيقتين','دقائق','دقيقة');if(m<60)return mm(m);
@@ -708,10 +717,10 @@ var EPAV=(function(){
     const todo=R.filter(r=>tried(r)&&fr(r)<qs(r)).sort((x,y)=>((cur&&y.u===cur.n)-(cur&&x.u===cur.n))||(fr(x)/qs(x)-fr(y)/qs(y))||(y.w-x.w)).slice(0,2);
     const reach=u=>rows(c,u).reduce((x,r)=>r.seen||r.c>0?r.i:x,-1);
     const skip=cur?rows(c,cur.n).filter(r=>r.m>0&&r.g&&r.i<reach(cur.n)&&!r.c&&!r.w&&r.seen).map(r=>Object.assign(r,{u:cur.n}))[0]:null;
-    const item=(r,why)=>`<div class="todo"><b>${ACT_AR[r.y]||'النشاط'}</b><small><span class="en">${esc(r.t)}</span> · ${UL(r.u)}، الشريحة ${AR(r.i+1)} · ${why}</small></div>`;
+    const item=(r,why)=>`<div class="todo"><b>${ACT_AR[r.y]||'النشاط'}</b><small><span class="en">${esc(r.t)}</span> – ${UL(r.u)}، الشريحة ${AR(r.i+1)} – ${why}</small></div>`;
     let h='<h3>🤝 كيف أساعده اليوم؟</h3>';
-    if(todo.length||skip){h+=`<p class="hint">اجلسوا مع ${nm} وأعيدوا معه ${todo.length+(skip?1:0)>1?'هذين النشاطين':'هذا النشاط'}. يُفتح من خريطة الوحدة 🗺️ في تطبيقه.</p>`
-      +todo.map(r=>item(r,`أصاب ${AR(fr(r))} من نحو ${AR(qs(r))} أجاب عنها${qs(r)<r.m?' (وفي النشاط '+AR(r.m)+')':''}`)).join('')+(skip&&todo.length<2?item(skip,'مرّ به دون أن يجيب'):'')}
+    if(todo.length||skip){h+=`<p class="hint">اجلسوا مع ${nm} وأعيدوا معه ${todo.length+(skip?1:0)>1?'هذين النشاطين. يُفتحان':'هذا النشاط. يُفتح'} من خريطة الوحدة 🗺️ في تطبيقه.</p>`
+      +todo.map(r=>item(r,hitOf(fr(r),qs(r),r.m))).join('')+(skip&&todo.length<2?item(skip,'مرّ به دون أن يجيب'):'')}
     else if(R.some(tried))h+=`<p>👏 لا يوجد نشاط أسئلة يحتاج إعادة الآن.</p>${cur?`<p class="hint">شجّعوه على متابعة ${esc(UN(cur))}.</p>`:''}`;
     else h+='<p class="hint">يظهر هنا ما تعيدونه معه بعد أن يجيب عن أول الأسئلة في تطبيقه.</p>';
     $('helpCard').innerHTML=h}
@@ -720,10 +729,10 @@ var EPAV=(function(){
   function drawSkills(R){const L=skillsOf(R),ok=L.filter(x=>x.m>=4).sort((x,y)=>y.r-x.r),few=L.filter(x=>x.m<4);
     const D=R.filter(r=>r.m>0&&!r.g&&(r.seen||r.c>0)),dd=D.filter(r=>r.c>=r.m).length;
     let h='<h3>📊 كيف يجيب عن الأسئلة؟ <span class="est" title="نسبة تقديرية حتى يسجّل التطبيق كل سؤال على حدة">تقديري</span></h3><p class="cap">تقدير الإجابة الصحيحة من أول محاولة من النجوم وإشارات الخطأ، في الأنشطة التي تُصحَّح، من كل الوحدات التي فتحها.</p>';
-    h+=ok.length?ok.map(x=>{const v=LV(x.r);return `<div class="sk"><div class="h"><span>${x.k}</span><span class="lv ${v[0]}">${v[1]} · ${tenths(x.r)}</span></div><div class="bar" role="img" aria-label="${x.k}: ${v[1]}، ${tenths(x.r)}"><i class="${v[0]}" style="width:${Math.round(x.r*100)}%"></i></div></div>`}).join('')
+    h+=ok.length?ok.map(x=>{const v=LV(x.r);return `<div class="sk"><div class="h"><span>${x.k}</span><span class="lv ${v[0]}">${v[1]} – ${tenths(x.r)}</span></div><div class="bar" role="img" aria-label="${x.k}: ${v[1]}، ${tenths(x.r)}"><i class="${v[0]}" style="width:${Math.round(x.r*100)}%"></i></div></div>`}).join('')
       :'<p class="hint" style="margin-top:6px">تظهر المهارات بعد أن يجيب عن أسئلة أول وحدة.</p>';
     if(few.length)h+=`<p class="cap">لم تكفِ الأسئلة بعد للحكم على: ${few.map(x=>x.k).join('، ')}.</p>`;
-    if(D.length)h+=`<div class="sl" style="margin-top:6px"><span aria-hidden="true">✏️</span><div>أنشطة لا تُصحَّح: أتمّ ${AR(dd)} من ${AR(D.length)} فتحها<small>البطاقات والأناشيد والتتبّع وأشكال الحروف وقائمة المراجعة: نجمتها لإتمامها لا لصحّتها.</small></div></div>`;
+    if(D.length)h+=`<div class="sl" style="margin-top:6px"><span aria-hidden="true">✏️</span><div>أنشطة لا تُصحَّح: ${openedOf(dd,D.length)}<small>البطاقات والأناشيد والتتبّع وأشكال الحروف وقائمة المراجعة: نجمتها لإتمامها لا لصحّتها.</small></div></div>`;
     h+='<p class="cap" style="margin-top:6px">قوي: ٨٥٪ فأكثر · جيد: من ٧٠٪ · يحتاج تدريبًا: أقل من ٧٠٪. النسبة تقديرية: في هذا التطبيق تُمنح النجمة عند الوصول إلى الإجابة الصحيحة ولو بعد خطأ، فتُقدَّر الإصابة من أول مرة بطرح إشارات الخطأ من النجوم، وإشارات الخطأ مسجّلة لكل نشاط لا لكل سؤال. لا يُحكم على مهارة بأقل من أربعة أسئلة.</p>';
     $('skillCard').innerHTML=h}
 
@@ -806,7 +815,7 @@ const CK={
       /* skills: every activity up to the furthest slide the child reached counts, whether the unit is finished or not;
          one that was passed without an answer counts as not answered */
       const reach=R.reduce((x,r)=>r.seen||r.c>0?r.i:x,-1),upto=scG.filter(r=>r.i<=reach),skip=upto.filter(r=>!r.c&&!r.w).length;
-      h+=f('📍',reach<0?'<b>نقاط القوة والضعف:</b> تظهر حين يجيب عن أول نشاط.':`<b>نقاط القوة والضعف حتى الشريحة ${AR(reach+1)}</b> (آخر شريحة وصل إليها من ${AR(u.slides)})<small>تُحسب من ${actIn(upto.length)} أسئلة مرّ بها حتى الآن${skip?'، منها '+AR(skip)+' مرّ بها دون إجابة فلا تُحسب':''}. لا يُحكم على مهارة بأقل من أربعة أسئلة.</small>`);
+      h+=f('📍',reach<0?'<b>نقاط القوة والضعف:</b> تظهر حين يجيب عن أول نشاط.':`<b>نقاط القوة والضعف حتى الشريحة ${AR(reach+1)}</b> (آخر شريحة وصل إليها من ${AR(u.slides)})<small>${basis(upto.length,skip)}. لا يُحكم على مهارة بأقل من أربعة أسئلة.</small>`);
       const L=skillsOf(upto).filter(x=>x.m>=4),pc=x=>tenths(x.r);
       /* strong: at least 85% right at the first try with few wrong tries; needs practice: under 70%, or (with at least three wrong tries) a wrong try for every second question */
       const weak=L.filter(x=>x.r<.7).sort((x,y)=>x.r-y.r),strong=L.filter(x=>x.r>=.85).sort((x,y)=>y.r-x.r);
@@ -833,7 +842,7 @@ const CK={
     if(!g){gc.innerHTML=`<h3>🎯 لا يوجد هدف بعد</h3><p class="hint">ضعوا هدفًا صغيرًا قريبًا: جائزة يحبّها ${nm} مقابل ميدالية، أو فتح كل شرائح وحدة، أو عدد من الشرائح أو النجوم أو الأنشطة. يظهر الهدف في تطبيقه مباشرة.</p><div class="row" style="margin-top:10px"><button class="btn go" id="gNew">وضع هدف</button></div>`;
       $('gNew').onclick=()=>openForm();return}
     const got=Math.max(0,Math.min(g.need,value(c,g)-g.base)),left=g.need-got;
-    let h=`<h3>🎯 الهدف الحالي</h3><div class="prize">${esc(g.prize)}</div><div class="hint">المطلوب: ${goalText(g)}${g.kind==='unit'?' · تُحسب الشرائح التي فتحها قبل الهدف أيضًا':g.set?' · يُحسب منذ وضع الهدف '+ago(g.set):''}</div>`;
+    let h=`<h3>🎯 الهدف الحالي</h3><div class="prize">${esc(g.prize)}</div><div class="hint">المطلوب: ${goalText(g)}${g.kind==='unit'?' – تُحسب الشرائح التي فتحها قبل الهدف أيضًا':g.set?' – يُحسب منذ وضع الهدف '+ago(g.set):''}</div>`;
     if(g.kind==='medals'){h+=`<div class="slots" role="img" aria-label="${AR(got)} من ${nWord(g.need,'ميدالية واحدة','ميداليتين','ميداليات','ميدالية')}">`;for(let i=0;i<g.need;i++)h+=`<i class="${i<got?'on':''}">🏅</i>`;h+='</div>'}
     else h+=`<div class="bar" style="margin:8px 0 4px" role="progressbar" aria-valuemin="0" aria-valuemax="${g.need}" aria-valuenow="${got}"><i style="width:${got/g.need*100}%"></i></div>`;
     if(left){h+=`<div>أنجز ${AR(got)} من ${AR(g.need)} – بقي ${g.kind==='medals'?medWord(left):unitOf(g,left)}</div>`;

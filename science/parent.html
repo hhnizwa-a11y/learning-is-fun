@@ -559,6 +559,11 @@ var EPAV=(function(){
   const slideN=n=>nWord(n,'شريحة واحدة','شريحتان','شرائح','شريحة'),slideG=n=>nWord(n,'شريحة واحدة','شريحتين','شرائح','شريحة');
   const slideNew=n=>nWord(n,'شريحة جديدة واحدة','شريحتان جديدتان','شرائح جديدة','شريحة جديدة');
   const actIn=n=>nWord(n,'نشاط واحد فيه','نشاطين فيهما','أنشطة فيها','نشاطًا فيه','نشاط فيه'),actWord=n=>nWord(n,'نشاطًا واحدًا','نشاطين','أنشطة','نشاطًا','نشاط');
+  /* what the judgement of a unit rests on: n activities with questions passed so far, k of them not answered yet */
+  const basis=(n,k)=>!n?'لم يمرّ بعد بنشاط فيه أسئلة'
+    :k===n?`مرّ حتى الآن ${n>2?'بـ':'ب'}${actIn(n)} أسئلة ولم يُجب ${n===1?'عنه':n===2?'عنهما':'عنها'} بعد`
+    :`تُحسب من ${actIn(n)} أسئلة مرّ بها حتى الآن`+(!k?'':n===2?'، أحدهما لم يُجب عنه بعد'
+      :'، منها '+nWord(k,'واحد لم يُجب عنه','اثنان لم يُجب عنهما','لم يُجب عنها','لم يُجب عنها')+' بعد');
   const mins=t=>!t?'لا يوجد بعد':t<60?'أقل من دقيقة':nWord(Math.round(t/60),'دقيقة واحدة','دقيقتان','دقائق','دقيقة');
   const ago=ms=>{const m=Math.round((Date.now()-ms)/6e4);return m<1?'الآن':m<60?'قبل '+nWord(m,'دقيقة','دقيقتين','دقائق','دقيقة'):m<1440?'قبل '+nWord(Math.round(m/60),'ساعة','ساعتين','ساعات','ساعة'):'قبل '+nWord(Math.round(m/1440),'يوم','يومين','أيام','يومًا','يوم')};
   /* ---- the parent's own profile: a name and a picture kept on this device only (never sent) ---- */
@@ -679,7 +684,7 @@ const CKIT={
       /* skills: every activity up to the furthest slide the child reached counts, whether the unit is finished or not;
          one that was passed without an answer counts as not answered */
       const reach=R.reduce((x,r)=>r.seen||r.c>0?r.i:x,-1),upto=sc.filter(r=>r.i<=reach),skip=upto.filter(r=>!r.c&&!r.w).length;
-      h+=f('📍',reach<0?'<b>نقاط القوة والضعف:</b> تظهر حين يجيب عن أول نشاط.':`<b>نقاط القوة والضعف حتى الشريحة ${AR(reach+1)}</b> (آخر شريحة وصل إليها من ${AR(u.slides)})<small>تُحسب من ${actIn(upto.length)} أسئلة مرّ بها حتى الآن${skip?'، منها '+nWord(skip,'واحد لم يُجب عنه','اثنان لم يُجب عنهما','لم يُجب عنها','لم يُجب عنها')+' بعد':''}. تتحدّث كلما تقدّم، ولا يلزم أن يُنهي الوحدة.</small>`);
+      h+=f('📍',reach<0?'<b>نقاط القوة والضعف:</b> تظهر حين يجيب عن أول نشاط.':`<b>نقاط القوة والضعف حتى الشريحة ${AR(reach+1)}</b> (آخر شريحة وصل إليها من ${AR(u.slides)})<small>${basis(upto.length,skip)}. تتحدّث كلما تقدّم، ولا يلزم أن يُنهي الوحدة.</small>`);
       const G={};upto.forEach(r=>{const k=SKILL[r.y];if(!k)return;const g=G[k]||(G[k]={c:0,m:0,w:0});g.c+=r.c;g.m+=r.m;g.w+=r.w});
       const L=Object.keys(G).map(k=>({k,r:G[k].c/G[k].m,w:G[k].w,m:G[k].m})),pc=x=>AR(Math.round(x.r*100))+'٪';
       /* strong: at least 85% right at the first try with few wrong tries; needs practice: under 70%, or (with at least three wrong tries) a wrong try for every second question */
