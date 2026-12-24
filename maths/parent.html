@@ -198,9 +198,9 @@ details.all>summary{cursor:pointer;font-size:18px;font-weight:700;line-height:2.
       <div class="kids" id="kids"></div>
       <p class="now" id="nowL" hidden></p>
       <div class="stats">
-        <div class="stat wide"><div class="n" id="stMed">٠</div><div class="t">ميدالية من ١٤</div><div class="meds" id="meds"></div></div>
-        <div class="stat"><div class="n" id="stTot">٠</div><div class="t">نجمة من <span id="stMax"></span><br>(سؤال ونشاط)</div></div>
-        <div class="stat"><div class="n" id="stSl">٠</div><div class="t">شريحة شاهدها من <span id="stSlMax"></span></div></div>
+        <div class="stat wide"><div class="n" id="stMed">٠</div><div class="t">من ١٤ ميدالية</div><div class="meds" id="meds"></div></div>
+        <div class="stat"><div class="n" id="stTot">٠</div><div class="t">من <span id="stMax"></span><br>(سؤال ونشاط)</div></div>
+        <div class="stat"><div class="n" id="stSl">٠</div><div class="t">شاهدها من <span id="stSlMax"></span></div></div>
         <div class="stat wide"><div class="t">أيام المذاكرة هذا الأسبوع</div><div class="week" id="week"></div><div class="t" id="stLast" style="margin-top:4px"></div></div>
       </div>
 
@@ -550,8 +550,16 @@ var EPAV=(function(){
   const fullActs=c=>META.reduce((t,u)=>t+rows(c,u.n).filter(r=>r.m>0&&r.c>=r.m).length,0);
   const totStars=c=>META.reduce((a,u)=>a+stars(c,u),0),totSeen=c=>META.reduce((a,u)=>a+seenN(c,u.n),0);
   const value=(c,g)=>g.kind==='stars'?totStars(c):g.kind==='slides'?totSeen(c):g.kind==='acts'?fullActs(c):g.kind==='unit'?seenN(c,g.u):medalsOf(c);
-  const mins=t=>!t?'لا يوجد بعد':t<60?'أقل من دقيقة':AR(Math.round(t/60))+' دقيقة';
-  const ago=ms=>{const m=Math.round((Date.now()-ms)/6e4);return m<1?'الآن':m<60?'قبل '+AR(m)+' دقيقة':m<1440?'قبل '+AR(Math.round(m/60))+' ساعة':'قبل '+AR(Math.round(m/1440))+' يومًا'};
+  /* counted words, as a parent says them: ١ نجمة واحدة، ٢ نجمتان، ٣–١٠ نجوم، ١١–٩٩ نجمة، ١٠٠ نجمة, and ١٠٣ نجوم again (the last two digits decide).
+     none = the word after ٠ and ١٠٠ where it is written otherwise than after ١١ (١١ نشاطًا, ١٠٠ نشاط) */
+  const nWord=(n,one,two,few,many,none)=>{const r=n%100;return n===1?one:n===2?two:AR(n)+' '+(r>2&&r<11?few:r>10?many:none||many)};
+  /* starN after «بقي», starG after «من» */
+  const starN=n=>nWord(n,'نجمة واحدة','نجمتان','نجوم','نجمة'),starG=n=>nWord(n,'نجمة واحدة','نجمتين','نجوم','نجمة');
+  const slideN=n=>nWord(n,'شريحة واحدة','شريحتان','شرائح','شريحة'),slideG=n=>nWord(n,'شريحة واحدة','شريحتين','شرائح','شريحة');
+  const slideNew=n=>nWord(n,'شريحة جديدة واحدة','شريحتان جديدتان','شرائح جديدة','شريحة جديدة');
+  const actIn=n=>nWord(n,'نشاط واحد فيه','نشاطين فيهما','أنشطة فيها','نشاطًا فيه','نشاط فيه'),actWord=n=>nWord(n,'نشاطًا واحدًا','نشاطين','أنشطة','نشاطًا','نشاط');
+  const mins=t=>!t?'لا يوجد بعد':t<60?'أقل من دقيقة':nWord(Math.round(t/60),'دقيقة واحدة','دقيقتان','دقائق','دقيقة');
+  const ago=ms=>{const m=Math.round((Date.now()-ms)/6e4);return m<1?'الآن':m<60?'قبل '+nWord(m,'دقيقة','دقيقتين','دقائق','دقيقة'):m<1440?'قبل '+nWord(Math.round(m/60),'ساعة','ساعتين','ساعات','ساعة'):'قبل '+nWord(Math.round(m/1440),'يوم','يومين','أيام','يومًا','يوم')};
   /* ---- the parent's own profile: a name and a picture kept on this device only (never sent) ---- */
   const MEK='mif-parent-me';let meS={};try{meS=JSON.parse(localStorage.getItem(MEK)||'{}')||{}}catch(e){}
   let mePic='';
@@ -576,14 +584,14 @@ var EPAV=(function(){
     let o=$('mbig');if(!o){o=document.createElement('div');o.id='mbig';o.className='mbig';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o);
       o.onclick=()=>{o.hidden=true;if(o._back)o._back.focus()};addEventListener('keydown',e=>{if(e.key==='Escape'&&!o.hidden)o.onclick()})}
     const t=n===last?'الميدالية الماسية':'ميدالية الوحدة '+AR(n)+(u&&u.ar?' – '+esc(u.ar):'');
-    const m=got?'نالها '+nm+' ✅':n===last?'تُمنح عند جمع ميداليات الوحدات كلها ('+AR(medalsOf(c))+' من '+AR(META.length)+' حتى الآن)':u?'لم تُكتسب بعد: بقي '+AR(Math.max(0,need(u)-stars(c,u)))+' نجمة (تُمنح عند '+AR(need(u))+' من '+AR(u.stars)+')':'';
+    const m=got?'نالها '+nm+' ✅':n===last?'تُمنح عند جمع ميداليات الوحدات كلها ('+AR(medalsOf(c))+' من '+AR(META.length)+' حتى الآن)':u?'لم تُكتسب بعد: بقي '+starN(Math.max(0,need(u)-stars(c,u)))+' (تُمنح عند '+AR(need(u))+' من '+AR(u.stars)+')':'';
     o.innerHTML=`<div class="mb-w"><img src="medals/m${n}.webp" alt="" class="${got?'':'off'}"></div><b>${t}</b><span>${m}</span><button type="button">إغلاق</button>`;
     o._back=document.activeElement;o.hidden=false;o.querySelector('button').focus()}
   function draw(){const c=kid();$('noKids').hidden=!!c;$('hasKids').hidden=!c;if(!c)return;sel=c.key;
     $('kids').innerHTML=kids.length>1?kids.map((x,i)=>`<button class="kid" aria-pressed="${x.key===sel}" data-id="${x.key}">${face(x.av,'🧒 ')}${esc(kname(x,i))}</button>`).join(''):`<span class="kid" aria-pressed="true">${face(c.av,'🧒 ')}${esc(kname(c,0))}</span>`;
     $('kids').querySelectorAll('button').forEach(b=>b.onclick=()=>{sel=b.dataset.id;$('goalForm').hidden=true;delArmed=false;draw()});
     const med=medalsOf(c),has=n=>(c.medals||[]).includes(n);
-    $('stMed').textContent=AR(med);$('stTot').textContent=AR(totStars(c));$('stMax').textContent=AR(MAX);$('stSl').textContent=AR(totSeen(c));$('stSlMax').textContent=AR(SLIDES);
+    $('stMed').textContent=AR(med);$('stTot').textContent=AR(totStars(c));$('stMax').textContent=starG(MAX);$('stSl').textContent=AR(totSeen(c));$('stSlMax').textContent=slideG(SLIDES);
     $('meds').innerHTML=META.map(u=>u.n).concat(META.length+1).map(n=>`<img src="medals/t${n}.webp" alt="${n===META.length+1?'الميدالية الماسية':'ميدالية الوحدة '+AR(n)}${has(n)?' (مكتسبة)':' (لم تُكتسب بعد)'}" class="${has(n)?'on':''}" loading="lazy" tabindex="0" role="button" data-n="${n}">`).join('');
     $('meds').querySelectorAll('img').forEach(im=>{im.onclick=()=>bigMedal(c,+im.dataset.n);im.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();bigMedal(c,+im.dataset.n)}}});
     /* where the child is, or was last */
@@ -594,7 +602,7 @@ var EPAV=(function(){
     const now=new Date(),sun=new Date(now.getFullYear(),now.getMonth(),now.getDate()-now.getDay()),days=c.days||[];
     $('week').innerHTML=['ح','ن','ث','ر','خ','ج','س'].map((d,i)=>`<i class="${days.includes(ymd(new Date(sun.getFullYear(),sun.getMonth(),sun.getDate()+i)))?'on':''}">${d}</i>`).join('');
     const lastDay=days[days.length-1],diff=lastDay?Math.round((new Date(ymd(now))-new Date(lastDay))/864e5):-1;
-    $('stLast').textContent='آخر مذاكرة: '+(diff<0?'لا يوجد بعد':diff===0?'اليوم':diff===1?'أمس':diff===2?'قبل يومين':'قبل '+AR(diff)+(diff<11?' أيام':' يومًا'));
+    $('stLast').textContent='آخر مذاكرة: '+(diff<0?'لا يوجد بعد':diff===0?'اليوم':diff===1?'أمس':diff===2?'قبل يومين':'قبل '+nWord(diff,'يوم','يومين','أيام','يومًا','يوم'));
     /* the unit being worked on: where the child was last, else the last one without a medal that has stars */
     const open=META.filter(u=>!has(u.n)),cur=(p&&META.find(u=>u.n===p.u))||open.filter(u=>stars(c,u)>0).pop()||open[0];
     const was=new Set([...$('units').querySelectorAll('details[open]')].map(d=>d.id));
@@ -654,12 +662,12 @@ const CKIT={
     h+=f('🖼️',pre?`<b>الشرائح:</b> عدّ الشرائح يبدأ من أول مرة يفتح فيها الوحدة بعد ربط صفحتكم`:`<b>الشرائح:</b> شاهد ${AR(seen)} من ${AR(u.slides)} – بقي ${AR(u.slides-seen)}`);
     h+=f('❓',`<b>الأسئلة والأنشطة:</b> أنجز ${AR(b)} من ${AR(u.stars)} – بقي ${AR(u.stars-b)}<small>كل سؤال أو مهمة بنجمة، والنجمة تُمنح للإجابة الصحيحة من أول محاولة.</small>`);
     h+=b?f('📜',`<b>شهادة الإنجاز:</b> <button class="ckbtn" data-ck="p" data-u="${u.n}">🖨️ طباعة</button> <button class="ckbtn" data-ck="d" data-u="${u.n}">📄 حفظ PDF</button>`):'';
-    h+=f('🏅',done?'<b>الميدالية:</b> نالها ✅':`<b>الميدالية:</b> بقي ${AR(Math.max(0,nd-b))} نجمة (تُمنح عند ${AR(nd)} من ${AR(u.stars)})`);
+    h+=f('🏅',done?'<b>الميدالية:</b> نالها ✅':`<b>الميدالية:</b> بقي ${starN(Math.max(0,nd-b))} (تُمنح عند ${AR(nd)} من ${AR(u.stars)})`);
     if(!a)h+=f('ℹ️',b?'هذه النجوم جُمعت قبل أن يبدأ التطبيق بتسجيل التفاصيل، فلا يُعرف من أي الأنشطة جاءت. لتظهر نقاط القوة والضعف: ليفتح الطفل هذه الوحدة ويُعِد أنشطتها، فتُسجَّل نشاطًا نشاطًا.':'لم يبدأ الطفل هذه الوحدة بعد. تظهر التفاصيل هنا حين يفتحها.');
     else{
-      if(pre)h+=f('🎯',`<b>الأنشطة:</b> أتمّ ${AR(full.length)} نشاطًا، و${AR(part)} لم يكتمل بعد، و${AR(sc.length-tried.length)} بلا نجوم بعد. <small>من ${AR(sc.length)} نشاطًا فيه أسئلة.</small>`)
-        +(known<b?f('ℹ️',`${AR(b-known)} نجمة من نجومه جُمعت قبل أن يبدأ التطبيق بتسجيل التفاصيل، فلا تدخل في التحليل أدناه.`):'');
-      else h+=f('🎯',`<b>من كم محاولة؟</b> أتقن ${AR(clean)} نشاطًا من أول محاولة، و${AR(after)} بعد إعادة المحاولة، و${AR(part)} لم يكتمل بعد، و${AR(sc.length-tried.length)} لم يبدأه. <small>من ${AR(sc.length)} نشاطًا فيه أسئلة.</small>`);
+      if(pre)h+=f('🎯',`<b>الأنشطة:</b> أتمّ ${actWord(full.length)}. أنشطة لم تكتمل بعد: ${AR(part)}، وبلا نجوم بعد: ${AR(sc.length-tried.length)}. <small>من ${actIn(sc.length)} أسئلة.</small>`)
+        +(known<b?f('ℹ️',`${starN(b-known)} من نجومه ${b-known===2?'جُمعتا':'جُمعت'} قبل أن يبدأ التطبيق بتسجيل التفاصيل، فلا ${b-known===2?'تدخلان':'تدخل'} في التحليل أدناه.`):'');
+      else h+=f('🎯',`<b>من كم محاولة؟</b> أتقن ${actWord(clean)} من أول محاولة، و${AR(after)} بعد إعادة المحاولة. أنشطة لم تكتمل بعد: ${AR(part)}، ولم يبدأها: ${AR(sc.length-tried.length)}. <small>من ${actIn(sc.length)} أسئلة.</small>`);
       if(!pre)h+=f('✖️',`<b>المحاولات الخاطئة:</b> ${AR(w)}${full.length?` – بمعدل ${AR((w/Math.max(1,tried.length)).toFixed(1))} لكل نشاط جرّبه`:''}`);
       if(!pre)h+=f('⏱️',`<b>الوقت في الوحدة:</b> ${mins(a.t|0)}`);
       else h+=f('ℹ️','هذا مما أنجزه قبل ربط صفحتكم. المحاولات الخاطئة والوقت وعدّ الشرائح تُسجَّل من أول مرة يفتح فيها هذه الوحدة بعد الربط.');
@@ -670,13 +678,13 @@ const CKIT={
       /* skills: every activity up to the furthest slide the child reached counts, whether the unit is finished or not;
          one that was passed without an answer counts as not answered */
       const reach=R.reduce((x,r)=>r.seen||r.c>0?r.i:x,-1),upto=sc.filter(r=>r.i<=reach),skip=upto.filter(r=>!r.c&&!r.w).length;
-      h+=f('📍',reach<0?'<b>نقاط القوة والضعف:</b> تظهر حين يجيب عن أول نشاط.':`<b>نقاط القوة والضعف حتى الشريحة ${AR(reach+1)}</b> (آخر شريحة وصل إليها من ${AR(u.slides)})<small>تُحسب من ${AR(upto.length)} نشاطًا فيه أسئلة مرّ بها حتى الآن${skip?'، منها '+AR(skip)+' لم يُجب عنها بعد':''}. تتحدّث كلما تقدّم، ولا يلزم أن يُنهي الوحدة.</small>`);
+      h+=f('📍',reach<0?'<b>نقاط القوة والضعف:</b> تظهر حين يجيب عن أول نشاط.':`<b>نقاط القوة والضعف حتى الشريحة ${AR(reach+1)}</b> (آخر شريحة وصل إليها من ${AR(u.slides)})<small>تُحسب من ${actIn(upto.length)} أسئلة مرّ بها حتى الآن${skip?'، منها '+nWord(skip,'واحد لم يُجب عنه','اثنان لم يُجب عنهما','لم يُجب عنها','لم يُجب عنها')+' بعد':''}. تتحدّث كلما تقدّم، ولا يلزم أن يُنهي الوحدة.</small>`);
       const G={};upto.forEach(r=>{const k=SKILL[r.y];if(!k)return;const g=G[k]||(G[k]={c:0,m:0,w:0});g.c+=r.c;g.m+=r.m;g.w+=r.w});
       const L=Object.keys(G).map(k=>({k,r:G[k].c/G[k].m,w:G[k].w,m:G[k].m})),pc=x=>AR(Math.round(x.r*100))+'٪';
       /* strong: at least 85% right at the first try with few wrong tries; needs practice: under 70%, or (with at least three wrong tries) a wrong try for every second question */
       const weak=L.filter(x=>x.r<.7||(x.w>=3&&x.w*2>=x.m)).sort((x,y)=>x.r-y.r),strong=L.filter(x=>x.r>=.85&&!weak.includes(x)).sort((x,y)=>y.r-x.r);
       h+=f('💪','<b>نقاط القوة:</b> '+(strong.length?strong.map(x=>`${x.k} (${pc(x)})`).join(' – '):L.length?'لم تظهر بعد مهارة فوق ٨٥٪':'لا بيانات كافية بعد'));
-      h+=f('🌱','<b>يحتاج تدريبًا:</b> '+(weak.length?weak.map(x=>`${x.k} (${pc(x)}${x.w?'، '+AR(x.w)+' خطأ':''})`).join(' – '):L.length?'لا شيء واضح، ما شاء الله':'لا بيانات كافية بعد'));
+      h+=f('🌱','<b>يحتاج تدريبًا:</b> '+(weak.length?weak.map(x=>`${x.k} (${pc(x)}${x.w?'، '+nWord(x.w,'خطأ واحد','خطآن','أخطاء','خطأً','خطأ'):''})`).join(' – '):L.length?'لا شيء واضح، ما شاء الله':'لا بيانات كافية بعد'));
       const again=tried.filter(r=>r.c<r.m||r.w>=2).sort((x,y)=>y.w-x.w||x.c/x.m-y.c/y.m).slice(0,4);
       if(again.length)h+=f('🔁','<b>أنشطة تستحق الإعادة معه:</b><ul>'+again.map(r=>`<li>الشريحة ${AR(r.i+1)} <span class="en">${esc(r.t)}</span> — ⭐ ${AR(r.c)}/${AR(r.m)}${r.w?' – ✖ '+AR(r.w):''}</li>`).join('')+'</ul>');
       h+=`<details class="all" id="da${u.n}"><summary>كل شرائح الوحدة (${AR(R.length)})</summary><div class="tw"><table><thead><tr><th>#</th><th>الشريحة</th><th>⭐</th><th>✖</th><th>الحالة</th></tr></thead><tbody>`
@@ -687,22 +695,22 @@ const CKIT={
   function drawLog(c){const L=(c.log||[]).slice(-14).reverse(),t=ymd(new Date()),y=ymd(new Date(Date.now()-864e5));
     $('log').innerHTML=L.length?L.map(r=>{const us=Object.keys(r.u||{}),tt=us.reduce((a,n)=>a+(r.u[n].t||0),0);
       return `<div class="day"><div class="dn">${r.d===t?'اليوم':r.d===y?'أمس':'<span class="en">'+esc(r.d)+'</span>'} – ${mins(tt)}</div>`
-        +us.map(n=>{const x=r.u[n];return `<div class="dl">الوحدة ${AR(n)}: ${mins(x.t|0)} – ${AR(x.sl|0)} شريحة جديدة – ⭐ ${AR(x.k|0)} – ✖ ${AR(x.w|0)}</div>`}).join('')+'</div>'}).join('')
+        +us.map(n=>{const x=r.u[n];return `<div class="dl">الوحدة ${AR(n)}: ${mins(x.t|0)} – ${slideNew(x.sl|0)} – ⭐ ${AR(x.k|0)} – ✖ ${AR(x.w|0)}</div>`}).join('')+'</div>'}).join('')
       :'<p class="hint">يظهر هنا يومًا بيوم: أي وحدة فتح، كم دقيقة، كم شريحة جديدة، كم نجمة، وكم محاولة خاطئة.</p>'}
 
   /* ---- the goal: a prize for medals, a finished unit, slides, stars or whole activities ---- */
-  const medWord=n=>n===1?'ميدالية واحدة':n===2?'ميداليتان':AR(n)+' ميداليات';
-  const unitOf=g=>g.kind==='stars'?'نجمة':g.kind==='acts'?'نشاطًا كاملًا':'شريحة';
-  const goalText=g=>g.kind==='unit'?'إنهاء كل شرائح الوحدة '+AR(g.u):g.kind==='slides'?AR(g.need)+' شريحة جديدة':g.kind==='stars'?AR(g.need)+' نجمة جديدة':g.kind==='acts'?AR(g.need)+' نشاطًا كاملًا جديدًا':medWord(g.need);
+  const medWord=n=>nWord(n,'ميدالية واحدة','ميداليتان','ميداليات','ميدالية');
+  const unitOf=(g,n)=>g.kind==='stars'?starN(n):g.kind==='acts'?nWord(n,'نشاط كامل واحد','نشاطان كاملان','أنشطة كاملة','نشاطًا كاملًا','نشاط كامل'):slideN(n);
+  const goalText=g=>g.kind==='unit'?'إنهاء كل شرائح الوحدة '+AR(g.u):g.kind==='slides'?slideNew(g.need):g.kind==='stars'?nWord(g.need,'نجمة جديدة واحدة','نجمتان جديدتان','نجوم جديدة','نجمة جديدة'):g.kind==='acts'?nWord(g.need,'نشاط كامل جديد واحد','نشاطان كاملان جديدان','أنشطة كاملة جديدة','نشاطًا كاملًا جديدًا','نشاط كامل جديد'):medWord(g.need);
   function drawGoal(c,cur){const raw=c.goal&&c.goal.need>0?c.goal:null,g=raw&&Object.assign({kind:'medals',u:0},raw),gc=$('goalCard'),nm=esc(kname(c,kids.indexOf(c)));
     if(!g){gc.innerHTML=`<h3>🎯 لا يوجد هدف بعد</h3><p class="hint">ضعوا هدفًا صغيرًا قريبًا: جائزة يحبّها ${nm} مقابل ميدالية، أو إنهاء وحدة، أو عدد من الشرائح أو النجوم أو الأنشطة. يظهر الهدف في تطبيقه مباشرة.</p><div class="row" style="margin-top:10px"><button class="btn go" id="gNew">وضع هدف</button></div>`;
       $('gNew').onclick=()=>openForm();return}
     const got=Math.max(0,Math.min(g.need,value(c,g)-g.base)),left=g.need-got;
     let h=`<h3>🎯 الهدف الحالي</h3><div class="prize">${esc(g.prize)}</div><div class="hint">المطلوب: ${goalText(g)}</div>`;
-    if(g.kind==='medals'){h+=`<div class="slots" role="img" aria-label="${got} من ${g.need} ميدالية">`;for(let i=0;i<g.need;i++)h+=`<i class="${i<got?'on':''}">🏅</i>`;h+='</div>'}
+    if(g.kind==='medals'){h+=`<div class="slots" role="img" aria-label="${AR(got)} من ${nWord(g.need,'ميدالية واحدة','ميداليتين','ميداليات','ميدالية')}">`;for(let i=0;i<g.need;i++)h+=`<i class="${i<got?'on':''}">🏅</i>`;h+='</div>'}
     else h+=`<div class="bar" style="margin:8px 0 4px" role="progressbar" aria-valuemin="0" aria-valuemax="${g.need}" aria-valuenow="${got}"><i style="width:${got/g.need*100}%"></i></div>`;
-    if(left){h+=`<div>أنجز ${AR(got)} من ${AR(g.need)} – بقي ${g.kind==='medals'?medWord(left):AR(left)+' '+unitOf(g)}</div>`;
-      if(g.kind==='medals'&&cur){const b=stars(c,cur),n=need(cur);if(b<n)h+=`<div class="hint">⭐ بقي ${AR(n-b)} نجمة لميدالية الوحدة ${AR(cur.n)}</div>`}
+    if(left){h+=`<div>أنجز ${AR(got)} من ${AR(g.need)} – بقي ${g.kind==='medals'?medWord(left):unitOf(g,left)}</div>`;
+      if(g.kind==='medals'&&cur){const b=stars(c,cur),n=need(cur);if(b<n)h+=`<div class="hint">⭐ بقي ${starN(n-b)} لميدالية الوحدة ${AR(cur.n)}</div>`}
       h+='<div class="row" style="margin-top:10px"><button class="btn lite" id="gEdit">تعديل الهدف</button><button class="btn lite" id="gDrop">حذف الهدف</button></div>'}
     else h+=`<div>✅ اكتمل الهدف: ${goalText(g)}. بارك الله في ${nm}!</div><div class="row" style="margin-top:10px"><button class="btn ok" id="gDone">سلّمتُ الجائزة – هدف جديد</button></div>`;
     gc.innerHTML=h;
@@ -715,9 +723,9 @@ const CKIT={
   function amounts(c,g){
     if(gKind==='medals'){const rest=META.length-medalsOf(c)+(g&&g.kind==='medals'?Math.max(0,Math.min(g.need,medalsOf(c)-g.base)):0);
       return[[1,'الميدالية القادمة'],[2,'ميداليتان'],[3,'٣ ميداليات'],[rest,'كل الباقي ('+AR(rest)+') والماسية']].filter((o,i,a)=>o[0]>=1&&o[0]<=rest&&a.findIndex(x=>x[0]===o[0])===i)}
-    if(gKind==='unit')return META.filter(u=>seenN(c,u.n)<u.slides||(g&&g.kind==='unit'&&g.u===u.n)).map(u=>[u.slides,'الوحدة '+AR(u.n)+' ('+AR(u.slides-seenN(c,u.n))+' شريحة باقية)',u.n]);
+    if(gKind==='unit')return META.filter(u=>seenN(c,u.n)<u.slides||(g&&g.kind==='unit'&&g.u===u.n)).map(u=>[u.slides,'الوحدة '+AR(u.n)+' ('+nWord(u.slides-seenN(c,u.n),'شريحة واحدة باقية','شريحتان باقيتان','شرائح باقية','شريحة باقية')+')',u.n]);
     const rest=gKind==='slides'?SLIDES-totSeen(c):gKind==='stars'?MAX-totStars(c):META.reduce((t,u)=>t+INFO[u.n].s.filter(s=>s.m>0).length,0)-fullActs(c);
-    return(gKind==='slides'?[10,20,40]:gKind==='stars'?[25,50,100]:[5,10,20]).filter(n=>n<=rest||(g&&g.kind===gKind&&g.need===n)).map(n=>[n,AR(n)+' '+(gKind==='slides'?'شريحة':gKind==='stars'?'نجمة':'أنشطة')])}
+    return(gKind==='slides'?[10,20,40]:gKind==='stars'?[25,50,100]:[5,10,20]).filter(n=>n<=rest||(g&&g.kind===gKind&&g.need===n)).map(n=>[n,gKind==='slides'?slideN(n):gKind==='stars'?starN(n):nWord(n,'نشاط واحد','نشاطان','أنشطة','نشاطًا','نشاط')])}
   function openForm(g){$('goalForm').hidden=false;$('gMsg').textContent='';$('gPrize').value=g?g.prize:'';gKind=g?g.kind:'medals';
     $('gSug').innerHTML=SUG.map(s=>`<button class="chip" type="button">${s}</button>`).join('');
     [...$('gSug').children].forEach(b=>b.onclick=()=>{$('gPrize').value=b.textContent});

@@ -1369,7 +1369,7 @@ function next(){
   const blank = Q.map((_, i) => i).filter(i => ans[i] == null);
   if(!blank.length) return submit();
   const c = $('exCheck');
-  c.innerHTML = '<p>' + (blank.length === 1 ? 'بقي سؤال واحد بلا إجابة:' : 'بقيت ' + AR(blank.length) + ' أسئلة بلا إجابة:') + '</p><div class="jump">' +
+  c.innerHTML = '<p>' + (blank.length === 1 ? 'بقي سؤال واحد بلا إجابة:' : blank.length === 2 ? 'بقي سؤالان بلا إجابة:' : blank.length < 11 ? 'بقيت ' + AR(blank.length) + ' أسئلة بلا إجابة:' : 'بقي ' + AR(blank.length) + ' سؤالًا بلا إجابة:') + '</p><div class="jump">' +
     blank.map(i => '<button type="button" data-a="jump" data-j="' + i + '">السؤال ' + AR(i + 1) + '</button>').join('') + '</div><button type="button" class="btn ghost" data-a="submit">سلّم على أي حال</button>';
   c.classList.remove('hidden'); c.scrollIntoView({block: 'nearest'});
 }
@@ -1565,7 +1565,7 @@ const MED=(()=>{'use strict';
   const calm=()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){return false}};
   const unit=n=>C.meta.find(u=>u.n===n),need=n=>Math.ceil(unit(n).stars*SHARE);
   /* stars that count towards the medal: every different star ever won in the unit, never less than the best single sitting */
-  const have=n=>{const w=C.st.won&&C.st.won[n];return Math.min(unit(n).stars,Math.max(w?w.length:0,C.st.best[n]||0))};
+  const have=n=>{const w=C.st.won&&C.st.won[n];return Math.min(unit(n).stars,Math.max(w?w.length:0,C.st.best[n]||0))};const starA=n=>{const r=n%100;return n===1?'نجمة واحدة':n===2?'نجمتين':n+(r>2&&r<11?' نجوم':' نجمة')};   /* the count after «جمعتَ»: the last two digits decide */
   const earned=n=>!!(C.st.medals&&C.st.medals[n]);
   const count=()=>C.meta.filter(u=>earned(u.n)).length;
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1705,7 +1705,7 @@ const MED=(()=>{'use strict';
     [bA,bR,bP,bM].forEach(b=>b.type='button');bP.setAttribute('aria-label','Zoom in');bM.setAttribute('aria-label','Zoom out');ctl.append(bA,bR,bM,bP);
     if(got)msg.innerHTML=`${n===ALL?'14 units completed!':'You earned this medal!'}<small>${esc(M[n].ar)} – ${esc(M[n].apl)} — اسحب لتدوير الميدالية</small>`;
     else if(n===ALL)msg.innerHTML=`Collect all 14 medals to unlock the Diamond Champion!<small>🔒 اجمع الميداليات الأربع عشرة لتفوز بالميدالية الماسية (${count()} من 14)</small>`;
-    else msg.innerHTML=`🔒 Complete this unit to unlock your medal!<small>${esc(M[n].ar)} – ${C.open(n)?`جمعتَ ${have(n)} نجمة من ${need(n)} مطلوبة`:'هذه الوحدة مقفلة: تُفتح برمز التفعيل'}</small>`;
+    else msg.innerHTML=`🔒 Complete this unit to unlock your medal!<small>${esc(M[n].ar)} – ${C.open(n)?`جمعتَ ${starA(have(n))} من ${need(n)} مطلوبة`:'هذه الوحدة مقفلة: تُفتح برمز التفعيل'}</small>`;
     o.append(top,stage,msg,ctl);document.body.append(o);
     if(!got){ctl.style.display='none';stage.style.cursor='default';const close=()=>{quiet();o.remove()};x.onclick=close;o.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
       setTimeout(()=>{try{x.focus({preventScroll:true})}catch(e){}},50);return}
@@ -1888,8 +1888,12 @@ const FAM=(()=>{
   const fullActs=()=>{let t=0;for(const u of C.meta){const c=cmap(u.n);((C.info&&C.info[u.n])||[]).forEach((m,i)=>{if(m>0&&(c[i]||0)>=m)t++})}return t};
   const value=g=>g.kind==='stars'?C.meta.reduce((a,u)=>a+MED.have(u.n),0):g.kind==='slides'?C.meta.reduce((a,u)=>a+seenIn(u.n),0)
     :g.kind==='acts'?fullActs():g.kind==='unit'?seenIn(g.u):MED.count();
-  const left=(g,n)=>g.kind==='medals'?(n===1?'ميدالية واحدة':n===2?'ميداليتان':AR(n)+' ميداليات')
-    :AR(n)+(g.kind==='stars'?' نجمة':g.kind==='acts'?' نشاطًا كاملًا':g.kind==='unit'?' شريحة من الوحدة '+AR(g.u):' شريحة');
+  /* counted words as the child reads them: ١ نجمة واحدة، ٢ نجمتان، ٣–١٠ نجوم، ١١–٩٩ نجمة، ١٠٠ نجمة (the last two digits decide; none = the word after ٠ and ١٠٠) */
+  const nWord=(n,one,two,few,many,none)=>{const r=n%100;return n===1?one:n===2?two:AR(n)+' '+(r>2&&r<11?few:r>10?many:none||many)};
+  const starN=n=>nWord(n,'نجمة واحدة','نجمتان','نجوم','نجمة');
+  const left=(g,n)=>g.kind==='medals'?nWord(n,'ميدالية واحدة','ميداليتان','ميداليات','ميدالية')
+    :g.kind==='stars'?starN(n):g.kind==='acts'?nWord(n,'نشاط كامل واحد','نشاطان كاملان','أنشطة كاملة','نشاطًا كاملًا','نشاط كامل')
+    :nWord(n,'شريحة واحدة','شريحتان','شرائح','شريحة')+(g.kind==='unit'?' من الوحدة '+AR(g.u):'');
   /* ---- the child's profile: a name to show and a picture of the child's choosing. They stay on this device until a
      parent links the family; then the parent sees them (the picture as a small square). The name typed inside a
      unit stays what it was: this one is only the name shown on the menu and to the parent. ---- */
@@ -1925,12 +1929,12 @@ const FAM=(()=>{
     if(!g){el.innerHTML='<div class="gt">🎯 هدفي</div><div class="gl">لا يوجد هدف بعد. هيّا نجمع الميداليات! 🏅</div>';return}
     const got=Math.max(0,Math.min(g.need,value(g)-g.base)),rest=g.need-got;
     let h=`<div class="gt">🎯 هدفي</div><div class="gp">${esc(g.prize)}</div>`;
-    if(g.kind==='medals'){h+=`<div class="gs" role="img" aria-label="${got} من ${g.need} ميدالية">`;for(let i=0;i<g.need;i++)h+=`<i class="${i<got?'on':''}">🏅</i>`;h+='</div>'}
+    if(g.kind==='medals'){h+=`<div class="gs" role="img" aria-label="${AR(got)} من ${nWord(g.need,'ميدالية واحدة','ميداليتين','ميداليات','ميدالية')}">`;for(let i=0;i<g.need;i++)h+=`<i class="${i<got?'on':''}">🏅</i>`;h+='</div>'}
     else h+=`<div class="gb" role="progressbar" aria-valuemin="0" aria-valuemax="${g.need}" aria-valuenow="${got}"><i style="width:${100*got/g.need}%"></i></div>`;
     if(!rest)h+='<div class="gl">🎉 تحقّق الهدف! هيّا نخبر بابا وماما 😊</div>';
     else{h+=`<div class="gl">بقي <b>${left(g,rest)}</b></div>`;const u=nearest();
       if(g.kind==='medals'&&u){const have=MED.have(u.n),need=MED.need(u.n);
-        h+=`<div class="gb"><i style="width:${Math.min(100,100*have/need)}%"></i></div><div class="gn">⭐ بقي ${AR(need-have)} نجمة لميدالية الوحدة ${AR(u.n)}</div>`}}
+        h+=`<div class="gb"><i style="width:${Math.min(100,100*have/need)}%"></i></div><div class="gn">⭐ بقي ${starN(need-have)} لميدالية الوحدة ${AR(u.n)}</div>`}}
     el.innerHTML=h;
     if(!rest&&s().gseen!==g.set)party(g)}
   /* once per goal, and never on top of a medal's own celebration */
