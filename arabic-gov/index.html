@@ -1223,7 +1223,7 @@ function start(pid, fresh){
     '<span class="ttl">' + esc(P.title) + '</span><div class="dots" id="exDots" aria-hidden="true"></div><span class="qcount" id="exCount"></span></div><div class="qprog" aria-hidden="true"><i id="exProg"></i></div></div>' +
     '<div class="qwrap"><div class="qcard" id="exCard"></div><div class="qnav"><button class="btn ghost" type="button" id="exPrev" data-a="prev">→ السابق</button><button class="btn go" type="button" id="exNext" data-a="next">التالي ←</button></div>' +
     '<div class="check hidden" id="exCheck" role="alert"></div><div class="toast hidden" id="exToast" role="status">تعذّر حفظ الإجابات على هذا الجهاز. أكمل الاختبار الآن دون أن تخرج منه.</div></div>';
-  paintQ(true);
+  paintQ(true); V().scrollTop = 0;
   const pn = P.id;   /* a paper with photos: paint again once its pack is here */
   if((PX.free || PX.locked) && P.items.some(i => i.opts.some(o => o.img) || (i.vis && i.vis.k === 'photo')))
     pLoad().then(() => { if(screen === 'q' && P && P.id === pn) paintQ(false); });
