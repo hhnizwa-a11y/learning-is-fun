@@ -657,7 +657,7 @@ const CKIT={
   window.CKIT=CKIT;
   document.addEventListener('click',async e=>{const btn=e.target.closest&&e.target.closest('.ckbtn');if(!btn)return;e.preventDefault();e.stopPropagation();
     const c=kid(),u=META.find(x=>x.n===+btn.dataset.u);if(!c||!u)return;let nm=(c.name||'').trim();if(!nm)nm=(prompt('الاسم على الشهادة')||'').trim();if(!nm)return;
-    const st=stars(c,u),cv=await CKIT.draw({name:nm,line:'for finishing Unit '+u.n+' · '+u.title,stars:'⭐ '+st+' of '+u.stars+' stars',foot:"Science is Fun"+' · Grade 1 · Unit '+u.n});
+    const st=stars(c,u),cv=await CKIT.draw({name:nm,line:(rows(c,u.n).every(r=>!(r.m>0)||r.c>=r.m)?'for finishing Unit ':'for good work in Unit ')+u.n+' · '+u.title,stars:'⭐ '+st+' of '+u.stars+' stars',foot:"Science is Fun"+' · Grade 1 · Unit '+u.n});
     btn.dataset.ck==='p'?CKIT.print(cv):CKIT.pdf(cv,'Certificate '+nm+' - Unit '+u.n+'.pdf')},true);
   function unitBody(c,u,done){const a=act(c,u.n),R=rows(c,u.n),b=stars(c,u),nd=need(u),sc=R.filter(r=>r.m>0),seen=seenN(c,u.n),w=sumW(a);
     const tried=sc.filter(r=>r.seen||r.c>0),full=sc.filter(r=>r.c>=r.m),clean=full.filter(r=>!r.w).length,after=full.length-clean,part=tried.length-full.length;
@@ -667,7 +667,7 @@ const CKIT={
     let h='<div class="ubody">';
     h+=f('🖼️',pre?`<b>الشرائح:</b> عدّ الشرائح يبدأ من أول مرة يفتح فيها الوحدة بعد ربط صفحتكم`:`<b>الشرائح:</b> شاهد ${AR(seen)} من ${AR(u.slides)} – بقي ${AR(u.slides-seen)}`);
     h+=f('❓',`<b>الأسئلة والأنشطة:</b> أنجز ${AR(b)} من ${AR(u.stars)} – بقي ${AR(u.stars-b)}<small>كل سؤال أو مهمة بنجمة، والنجمة تُمنح للإجابة الصحيحة من أول محاولة.</small>`);
-    h+=b?f('📜',`<b>شهادة الإنجاز:</b> <button class="ckbtn" data-ck="p" data-u="${u.n}">🖨️ طباعة</button> <button class="ckbtn" data-ck="d" data-u="${u.n}">📄 حفظ PDF</button>`):'';
+    h+=b?f('📜',`<b>${full.length===sc.length?'شهادة الإتمام':'شهادة تشجيع'}:</b> <button class="ckbtn" data-ck="p" data-u="${u.n}">🖨️ طباعة</button> <button class="ckbtn" data-ck="d" data-u="${u.n}">📄 حفظ PDF</button>${full.length===sc.length?'':`<small>أنجز ${AR(full.length)} من ${actIn(sc.length)}. شهادة الإتمام تأتي حين تكتمل كلها.</small>`}`):'';
     h+=f('🏅',done?'<b>الميدالية:</b> نالها ✅':`<b>الميدالية:</b> بقي ${starN(Math.max(0,nd-b))} (تُمنح عند ${AR(nd)} من ${AR(u.stars)})`);
     if(!a)h+=f('ℹ️',b?'هذه النجوم جُمعت قبل أن يبدأ التطبيق بتسجيل التفاصيل، فلا يُعرف من أي الأنشطة جاءت. لتظهر نقاط القوة والضعف: ليفتح الطفل هذه الوحدة ويُعِد أنشطتها، فتُسجَّل نشاطًا نشاطًا.':'لم يبدأ الطفل هذه الوحدة بعد. تظهر التفاصيل هنا حين يفتحها.');
     else{
