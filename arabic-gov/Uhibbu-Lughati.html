@@ -760,7 +760,66 @@ function pLoad(){
 const SCHEMA = 1;
 let S = {v: SCHEMA, best: {}, last: {}, draft: null, aw: []}, saveOk = true;
 try { const o = JSON.parse(localStorage.getItem(CFG.key) || 'null'); if(o && o.v === SCHEMA) S = Object.assign(S, o); } catch(e){}
-const save = () => { try { localStorage.setItem(CFG.key, JSON.stringify(S)); saveOk = true; } catch(e){ saveOk = false; } return saveOk; };
+/* the app may be open twice on one device (from the home screen and in the browser), and each page has all the results in memory: a page that had fallen behind wrote its
+   older copy over the papers that were handed in on the other one (2026-12-25). Now a page first takes in what is stored. Of two results of a paper the better one stays, of
+   two tries the later one. The paper that was begun is the stored one, unless it was changed here (had: as this page last read or wrote it); the one that is open on the
+   screen stays as it is until the child leaves it. reread() answers with the begun paper that is to be written.
+   The clock of a tablet may be wrong and be put right between two tries, so every try has a moment that is later than that of the try before it, whatever the clock says (h); one of
+   the version before has only the clock's (at). It also says which try it came after (p: the clock's moment of that one) and which begun papers were handed in (of: the moments they
+   were begun, this one first); a begun paper says after which try it was begun (p). k counts the tries: pages of the version before of the second grade go by it, and a paper that was begun
+   nine tries ago is given up, for by then nothing tells any more whether it was handed in. Every save is put down twice: a page of the version before may write its whole older copy when no page of
+   this version is open to answer, and then the next page finds what is missing in the second copy (<key>~) */
+let had = JSON.stringify(S.draft), lack = false;
+const over = (a, b) => !b || (a.r / a.n - b.r / b.n || a.n - b.n || (a.s || 0) - (b.s || 0)) > 0, same = (a, b) => !!a && !!b && a.pid === b.pid && a.at === b.at,
+  many = d => Object.keys(d && d.ans || {}).length, moment = x => x && (x.h || +x.at) || 0, text = x => JSON.stringify(x.ans || 0),
+  /* which of two tries is the later one: the one with the later moment. Where a page of the version before gave none and both are counted, the one with the higher count. Two of the very
+     same moment are told apart by what is in them: every page must take the same one, or two open pages would correct each other without end */
+  rank = (a, b) => (a.h && b.h ? 0 : a.k && b.k ? a.k - b.k : 0) || moment(a) - moment(b) || a.at - b.at || a.r - b.r || (text(a) > text(b)) - (text(a) < text(b)),
+  later = (a, b) => !b || rank(a, b) > 0,
+  /* the later one (a) also keeps what the other one tells of papers that were handed in (a try of the version before has no such marks of its own: then as was); and if its page gave it no
+     moment, it gets one after that of the other */
+  marks = x => x && (x.of || x.was) || [],
+  after = (a, b) => { const x = {...a}, u = [...new Set([...marks(a), ...marks(b)])].slice(0, 12); if(u.length) x[a.of ? 'of' : 'was'] = u; if(!a.h && rank(a, b) && moment(b) >= moment(a)) x.h = moment(b) + 1; return x; },
+  latest = (a, b) => !b ? a : later(a, b) ? after(a, b) : after(b, a),
+  /* does the stored one (b) lack something of ours (a)? */
+  lacks = (a, b) => later(a, b) || marks(b).length < 12 && marks(a).some(x => !marks(b).includes(x)),
+  nth = id => { const l = S.last[id]; return {k: (l && l.k || 0) + 1, p: l ? l.at : 0, h: Math.max(Date.now(), moment(l) + 1)}; },
+  told = d => { const l = S.last[d.pid]; return !!l && (marks(l).includes(d.at) || l.k - d.k > 8); },
+  /* was this begun paper handed in since? (a try of the version before does not say which one it was: then any later try will do) */
+  done = d => { const l = S.last[d.pid]; return told(d) || !!l && !l.of && ('p' in d ? l.at !== d.p : l.at > d.at); };
+/* takes in the results of another copy; true when that copy lacks something of ours */
+function mix(o){ const B = o.best || {}, L = o.last || {}; for(const k in B) if(over(B[k], S.best[k])) S.best[k] = B[k];
+  for(const k in L) S.last[k] = latest(L[k], S.last[k]);
+  return Object.keys(S.best).some(k => over(S.best[k], B[k])) || Object.keys(S.last).some(k => lacks(S.last[k], L[k])); }
+/* the second copy, when <key> (t) is another one: then a page of the version before wrote <key> last */
+function second(t){ try { const s = localStorage.getItem(CFG.key + '~'), o = s && s !== t ? JSON.parse(s) : null; return o && o.v === SCHEMA ? o : null; } catch(e){ return null; } }
+function reread(){ const J = JSON.stringify; let d = S.draft; lack = false;
+  try { const t = localStorage.getItem(CFG.key), o = JSON.parse(t || 'null'); if(!t) lack = !!(d || Object.keys(S.last).length); if(!o || o.v !== SCHEMA) return d;
+    const z = second(t); if(z) mix(z); lack = mix(o);
+    let x = o.draft || null; if(x && told(x)){ x = null; lack = true; }   /* handed in already: a page of the version before wrote it down again when it was closed */
+    if(z && z.draft && !done(z.draft) && (!x || same(x, z.draft) && many(z.draft) > many(x))){ x = z.draft; lack = true; }   /* begun, or gone on with, on a page of this version, and wiped by that older copy */
+    if(J(S.draft) === had){ d = x; if(screen !== 'q'){ S.draft = d; had = J(d); }
+      /* the other page handed in a paper of its own and left none begun: the one on this screen is begun still, unless it was itself handed in there */
+      else if(!d && S.draft && !done(S.draft)){ d = S.draft; lack = true; } }
+    else if(!S.draft && x && !same(x, JSON.parse(had))) d = x;   /* handed in here, while another paper, or this one anew, was begun on the other page */
+  } catch(e){} return d; }
+const put = (k, t) => { try { localStorage.setItem(k, t); return true; } catch(e){ return false; } }, drop2 = () => { try { localStorage.removeItem(CFG.key + '~'); } catch(e){} return true; };
+const save = () => { const d = reread(), t = JSON.stringify(Object.assign({}, S, {draft: d})), ok = put(CFG.key, t) || drop2() && put(CFG.key, t);   /* a full device: the second copy makes room, or stays as it was */
+  if(saveOk = ok){ if(d === S.draft || !S.draft){ S.draft = d; had = JSON.stringify(d); } put(CFG.key + '~', t); } return ok; };
+/* is everything that this page knows stored too? */
+/* the second copy follows the first one, also when that was written by a page of the version before (at the first opening of this version there is none yet): or another such page, that was opened
+   earlier still, would write its older copy over the only one */
+const twin = () => { try { const t = localStorage.getItem(CFG.key); if(t && localStorage.getItem(CFG.key + '~') !== t) put(CFG.key + '~', t); } catch(e){} return true; };
+const safe = () => { reread(); return lack ? save() : twin(); };
+/* what the other page has saved is shown here too, also when this page comes back to the front (a page asleep is told nothing).
+   A page that is still open from the version before writes its whole older copy, and one that wrote in the same moment as this one had not read ours: what is missing goes back (lack),
+   also from a page in the background, and from one that is left or closed. That one may have been asleep, or in the middle of a paper: it puts its answers down */
+let undrawn = false;
+const all3 = () => JSON.stringify([S.best, S.last, S.draft]), news = () => { const was = all3(); safe(); if(all3() !== was) undrawn = true; if(undrawn && !document.hidden && screen !== 'q' && window.EXAMS){ undrawn = false; EXAMS.draw(); } };
+/* what other pages wrote comes one piece after the other, also to a page that was asleep: it is taken in when no more has come for a moment, or this page, in the middle of a paper, would save its older view over the rest */
+let quiet = 0; const heard = n => { const t = Date.now(); clearTimeout(quiet); quiet = setTimeout(() => { if(Math.abs(Date.now() - t) > 1500 && n !== 1) heard(1); else news(); }, 50); };   /* a wait that fell due while the page was asleep begins once more */
+reread(); if(!lack) twin(); addEventListener('storage', e => { if(e.key === CFG.key) heard(); }); addEventListener('pageshow', heard); document.addEventListener('visibilitychange', heard);
+addEventListener('pagehide', safe);
 
 /* ---- the papers: the free ones always, the others once the app is opened by a code ---- */
 let sealedKey = null, sealed = {};
@@ -812,7 +871,7 @@ const top = (back) => '<div class="top">' + (D.logo ? '<img class="lg" src="' + 
 const starsHTML = s => '<span class="stars" aria-label="' + AR(s) + ' من ٣ نجوم">' + [0, 1, 2].map(i => '<i class="' + (i < s ? 'on' : '') + '">★</i>').join('') + '</span>';
 
 function home(){
-  vStop(); screen = 'home'; Q = null; V().classList.remove('qmode');
+  vStop(); safe(); screen = 'home'; reread(); Q = null; V().classList.remove('qmode');
   const H = window.EXH, list = CFG.papers, done = list.filter(p => S.best[p.id]).length;
   const got = list.reduce((a, p) => a + (S.best[p.id] ? S.best[p.id].s : 0), 0), aw = earned();
   const pic = H && H.pic(1);
@@ -851,8 +910,8 @@ function home(){
 
 function start(pid, fresh){
   P = paper(pid); if(!P) return need();
-  let d = S.draft;
-  if(fresh || !d || d.pid !== pid || d.rev !== P.rev) d = S.draft = {pid, rev: P.rev, cur: 0, ans: {}, at: Date.now()};
+  reread(); let d = S.draft;
+  if(fresh || !d || d.pid !== pid || d.rev !== P.rev) d = S.draft = {pid, rev: P.rev, cur: 0, ans: {}, at: Date.now() + Math.random(), ...nth(pid)};   /* at is also its name: no two are the same, even when the clock is put back */
   save(); cur = Math.min(d.cur, P.items.length - 1); ans = d.ans;
   Q = P.items.map(i => ({t: i.stem, topic: i.topicName, vis: i.vis ? () => VIS[i.vis.k](i.vis) : null, o: i.opts, k: i.key, hint: i.hint, pics: i.type === 'pic', vq: i.vq, vo: i.vo || [], ar: i.ar}));
   screen = 'q';
@@ -901,10 +960,11 @@ function next(){
   c.classList.remove('hidden'); c.scrollIntoView({block: 'nearest'});
 }
 function submit(){
+  reread();
   const right = Q.filter((q, i) => ans[i] === q.k).length, n = Q.length, s = starsOf(right, n), pid = P.id.replace(/^.*-/, ''), id = S.draft ? S.draft.pid : pid;
-  const before = earned(), old = S.best[id], rec = right > 0 && (!old || right > old.r);
-  if(rec || !old) S.best[id] = {r: Math.max(right, old ? old.r : 0), n, s: Math.max(s, old ? old.s : 0)};
-  S.last[id] = {r: right, n, s, at: Date.now(), rev: P.rev, ans: Object.assign({}, ans)};
+  const before = earned(), old = S.best[id], rec = right > 0 && (!old || right / n > old.r / old.n);
+  if(rec || !old) S.best[id] = {r: right, n, s};
+  S.last[id] = {r: right, n, s, at: Date.now(), rev: P.rev, ans: Object.assign({}, ans), ...nth(id), of: [S.draft ? S.draft.at : 0, ...marks(S.last[id])].slice(0, 12)};
   S.draft = null; save();
   const fresh = earned().filter(k => !before.includes(k));
   result(id, true, rec, fresh);
@@ -921,7 +981,7 @@ function result(id, live, rec, fresh){
     '<p class="lab">نتيجتك · ' + esc(P.title) + '</p><p class="big">' + AR(right) + ' <span>من</span> ' + AR(Q.length) + '</p><p class="pct">إجابات صحيحة' + SEP + AR(Math.round(pct * 100)) + '٪</p>' +
     '<div class="bigstars" aria-hidden="true">' + [0, 1, 2].map(i => '<i class="' + (i < st ? 'on' : '') + '" style="--i:' + i + '">★</i>').join('') + '</div>' +
     '<p class="praise">' + ['حاول مرة أخرى، أنت تقدر! 💪', 'بداية جميلة! نجمة واحدة', 'أحسنت! نجمتان', 'رائع! ثلاث نجوم 🎉'][st] + '</p><span>' +
-    (rec ? '<span class="chip rec">🏅 أفضل نتيجة لك</span>' : '') + (fresh || []).map(k => { const a = AWARDS.find(x => x[0] === k); return '<span class="chip newb">' + a[1] + ' وسام جديد: ' + a[2] + '</span>'; }).join('') + '</span></header>' +
+    (rec ? '<span class="chip rec">🏅 أفضل نتيجة لك</span>' : '') + (fresh || []).map(k => { const a = AWARDS.find(x => x[0] === k); return '<span class="chip newb">' + a[1] + ' وسام جديد: ' + a[2] + '</span>'; }).join('') + '</span></header>' + (live && !saveOk ? FULL : '') +
     '<ul class="topics" aria-label="نتيجتك في كل موضوع"><h2>نتيجتك في كل موضوع</h2>' + Q.map((q, i) => { const ok = ans[i] === q.k;
       return '<li class="' + (ok ? 'ok' : 'no') + '"><span class="mk" aria-hidden="true">' + (ok ? '✔' : '✘') + '</span><span>' + mixHTML(q, q.topic) + '</span><em>' + (ok ? 'صحيح' : 'تحتاج مراجعة') + '</em></li>'; }).join('') + '</ul>' +
     '<div class="racts"><button class="btn go" type="button" data-a="new" data-p="' + id + '">أعد الاختبار</button><button class="btn ghost" type="button" data-a="home">العودة إلى الاختبارات</button></div>' +
@@ -929,6 +989,9 @@ function result(id, live, rec, fresh){
       return '<div class="rq ' + (ok ? 'ok' : 'no') + '"><h3>' + (ok ? '✅' : '❌') + ' ' + AR(i + 1) + '. ' + (q.ar ? '<bdi dir="ltr">' + enTxt(q.t).replace(/<br>/g, ' ') + '</bdi>' : esc(q.t)) + '</h3><p>' + (ok ? 'إجابتك صحيحة: <b>' + bx(q, good) + '</b>' : 'إجابتك: ' + bx(q, yours) + SEP + 'الصحيحة: <b>' + bx(q, good) + '</b>') + '</p>' + (ok ? '' : '<p class="hint">💡 ' + mixHTML(q, q.hint) + '</p>') + '</div>'; }).join('') + '</div></main>';
   V().scrollTop = 0; const b = V().querySelector('.back'); if(b) b.focus({preventScroll: true});
 }
+/* the device is full: say so on the page of the result, and let the child try again */
+const FULL = '<div class="check" id="exFull" role="alert"><p>لم تُحفظ هذه النتيجة، لأن ذاكرة الجهاز ممتلئة. لا تُغلق الصفحة: احذف شيئًا من الجهاز، ثم اضغط الزر.</p><button type="button" class="btn go" data-a="resave">احفظ مرة أخرى</button></div>';
+function again(){ if(!save()) return; if(window.EXAMS) EXAMS.draw(); const f = $('exFull'); if(f) f.innerHTML = '<p>حُفظت النتيجة.</p>'; }
 function need(){ close(); const H = window.EXH; if(H && H.need) H.need(); }
 
 document.addEventListener('click', e => {
@@ -938,7 +1001,8 @@ document.addEventListener('click', e => {
   const o = e.target.closest('.opt'); if(o && screen === 'q'){ ans[cur] = +o.dataset.o; keep(); paintQ(false, true); spark(document.querySelector('#exCard .opt.sel')); vPlay(Q[cur].vo[ans[cur]]); return; }
   const b = e.target.closest('[data-a]'); if(!b || b.disabled) return;
   const a = b.dataset.a, p = b.dataset.p;
-  if(a === 'close') close();
+  if(a === 'resave') again();
+  else if(a === 'close') close();
   else if(a === 'home'){ if(screen === 'q') keep(); home(); }
   else if(a === 'need') need();
   else if(a === 'go') start(p, false);
@@ -961,7 +1025,7 @@ window.EXAMS = {
     b.innerHTML = '<span class="ext"><b>' + esc(CFG.title) + '</b><span class="exc"><span>' + AR(list.length) + ' اختبارات</span><span>حللتَ ' + AR(done) + '</span><span class="st">★ ' + AR(got) + ' من ' + AR(list.length * 3) + '</span></span></span><span class="exg" aria-hidden="true">ابدأ ←</span>';
     b.setAttribute('aria-label', CFG.title + ': ' + list.length + ' اختبارات، حللتَ ' + done + '، النجوم ' + got + ' من ' + list.length * 3);
     b.onclick = open;
-    const v = V(); if(v && !v.hidden && screen === 'home') home();
+    const v = V(); if(v && !v.hidden && screen === 'home'){ const y = v.scrollTop; home(); v.scrollTop = y; }   /* the list stays where the child has moved it: this may be news of the other page */
   },
   open
 };
@@ -1060,7 +1124,7 @@ const RL=(()=>{
    diamond one for all seven.
    - A unit's medal is earned when the child has collected 70% of the unit's stars. The decks count stars only for one
      sitting, so this module remembers WHICH stars were won (their keys) across sittings: a first grader can finish a unit
-     over several days. Nothing in the units themselves is changed, and the stars shown stay as they were.
+     over several days. Nothing in the units themselves is changed; the menu, the total and the parent's page show this same count.
    - Everything is kept in the launcher's own storage object (st), next to the licence code, in new fields only:
      st.won {unit:[star keys]}, st.medals {unit:time}, st.seen {unit:1}, st.mute, st.name. Nothing leaves the device.
    - An earned medal is a solid object built with CSS 3D from the owner's picture: the picture itself is stacked in layers
@@ -1097,7 +1161,7 @@ const MED=(()=>{'use strict';
       let ch=false;const s=C.st,old=s.won[n]||[],set=new Set(old);
       for(const x of k)if(typeof x==='string'&&x.length<40&&!set.has(x)&&set.size<unit(n).stars){set.add(x);ch=true}
       if(ch)s.won[n]=[...set];
-      if(nm&&/^[A-Za-z][A-Za-z ]{0,19}$/.test(nm)&&nm!==s.name){s.name=nm;ch=true}
+      if(nm!==win.__nm){win.__nm=nm;if(nm&&/^[A-Za-z][A-Za-z ]{0,19}$/.test(nm)&&nm!==s.name){s.name=nm;ch=true}}
       if(ch)C.save()}catch(e){}}
 
   /* called whenever the menu is drawn: hand out what has been earned (only for units this copy has open), then celebrate */
@@ -1178,7 +1242,7 @@ const MED=(()=>{'use strict';
     const stage=el('div','cstage'),rise=el('div','rise'),c=coin(n,size,false);pose(c,0,0,1);rise.append(c);stage.append(el('div','rays'),rise);stage.style.height=Math.round(size*1.32)+'px';
     if(!still)for(let i=0;i<(dia?30:20);i++){const s=el('i','sp','✦'),a=i/(dia?30:20)*Math.PI*2,r=size*(.62+((i*37)%30)/100);
       s.style.setProperty('--x',`calc(-50% + ${(Math.cos(a)*r).toFixed(0)}px)`);s.style.setProperty('--y',`calc(-50% + ${(Math.sin(a)*r*.8).toFixed(0)}px)`);s.style.animationDelay=(2.4+(i%7)*.33).toFixed(2)+'s';s.style.fontSize=(14+(i%4)*6)+'px';stage.append(s)}
-    const stars=C.meta.reduce((a,u)=>a+Math.min(C.st.best[u.n]||0,u.stars),0);
+    const stars=C.meta.reduce((a,u)=>a+have(u.n),0);
     const txt=el('div','txt',dia?
       `<h3>YOU DID IT!</h3>${name?`<div class="who">${esc(name)}</div>`:''}<div class="won">YOU ARE AN <b>ARABIC CHAMPION!</b></div><div class="won">7 UNITS COMPLETED!</div>
        <div class="sum"><span>🏅 7 medals</span><span>💎 Diamond Champion</span><span>⭐ ${stars} stars</span></div>`:
@@ -1286,10 +1350,13 @@ const FSL=cfg=>{
     :'booleanValue' in v?v.booleanValue:'arrayValue' in v?(v.arrayValue.values||[]).map(dec):'mapValue' in v?obj(v.mapValue.fields):null;
   const url=(p,qs)=>root+p+'?'+[cfg.k?'key='+encodeURIComponent(cfg.k):''].concat(qs||[]).filter(Boolean).join('&');
   const call=async(m,u,body)=>{
-    const r=await fetch(u,{method:m,cache:'no-store',credentials:'omit',headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined});
+    /* given up after 25 seconds, as when there is no connection, also in a browser that cannot stop a request */
+    const stop=typeof AbortController==='function'?new AbortController():null;let end;const go=async()=>{
+    const r=await fetch(u,{signal:stop?stop.signal:undefined,method:m,cache:'no-store',credentials:'omit',headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined});
     if(r.status===404)return null;
     if(!r.ok){const e=new Error('fs '+r.status);e.status=r.status;throw e}
-    return r.json()};
+    return await r.json()};
+    return Promise.race([go(),new Promise((y,n)=>{end=setTimeout(()=>{n(new Error('slow'));if(stop)stop.abort()},25000)})]).finally(()=>clearTimeout(end))};
   return{
     /* the document as a plain object, or null when there is none */
     get:async p=>{const d=await call('GET',url(p));return d?obj(d.fields):null},
@@ -1349,7 +1416,7 @@ const FAM=(()=>{
      the medals keep still say which activities were answered: send those, so the parent sees strong and weak skills */
   const acts=()=>{const o={};for(const u of C.meta){const a=has(u.n),c=cmap(u.n);
     if(a)o[u.n]={seen:a.seen.slice(0,80),wr:a.wr,c,t:a.t|0};else if(Object.keys(c).length)o[u.n]={seen:[],wr:{},c,t:0}}return o};
-  const dayRow=n=>{const d=today(),L=s().log||(s().log=[]);let r=L[L.length-1];if(!r||r.d!==d){r={d,u:{}};L.push(r);if(L.length>30)L.splice(0,L.length-30)}return r.u[n]||(r.u[n]={t:0,sl:0,k:0,w:0})};
+  const dayRow=n=>{const d=today(),L=s().log||(s().log=[]);let r=L.find(x=>x.d===d);if(!r){r={d,u:{}};L.push(r);if(L.length>30)L.splice(0,L.length-30)}return r.u[n]||(r.u[n]={t:0,sl:0,k:0,w:0})};
   const sig=()=>JSON.stringify([stars(),medals(),String(s().pname||s().name||''),String(s().av||'').length,String(s().av||'').slice(-24),C.meta.map(u=>{const a=has(u.n);return a?[a.seen.length,Object.values(a.wr).reduce((x,y)=>x+y,0),Math.floor(a.t/60)]:0})]);
 
   function init(c){C=c;if(!c.cfg||typeof FSL!=='function'||!window.fetch)return;api=FSL(c.cfg);
@@ -1357,8 +1424,9 @@ const FAM=(()=>{
     /* what is sent grew (units done before the link): send once more from devices that are already linked */
     if(s().fv!==2){s().fv=2;s().fq=1;C.save()}
     if(s().code&&ID.test(s().fid||''))fid=s().fid;
-    addEventListener('online',()=>tick());document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
-    setInterval(()=>tick(),60000);setTimeout(()=>tick(),1500)}
+    /* a moment later: the page first takes in what was saved while it was away (catchUp in src/shell.html), then it sends */
+    addEventListener('online',()=>setTimeout(()=>tick(),300));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>tick(),300)});
+    setInterval(()=>setTimeout(()=>tick(),300),60000);setTimeout(()=>tick(),1500)}
   /* called when the code has unlocked the app: id is the family's id derived from that code */
   function link(id){if(!api||!ID.test(id||''))return;
     if(s().fid!==id){s().fid=id;delete s().fon;delete s().goal;delete s().gseen;C.save()}
@@ -1379,23 +1447,28 @@ const FAM=(()=>{
       if(!a.seen.includes(i)){a.seen.push(i);r.sl++}
       if(!document.hidden){a.t+=2;r.t+=2}
       if(k>w.__k){r.k+=k-w.__k;w.__k=k}
-      s().pos={u:n,s:i,at:Date.now()};C.save()
+      if(!document.hidden)s().pos={u:n,s:i,at:Date.now()};C.save()
     }catch(e){}
     touch()}
   /* progress changed? note the day and queue a send */
   function touch(){if(!api)return;const g=sig();if(g===s().fsig)return;
-    if(s().fsig!==undefined){const d=today(),a=s().days||(s().days=[]);if(a[a.length-1]!==d){a.push(d);s().days=a.slice(-60)}}
+    if(s().fsig!==undefined){const d=today(),a=s().days||(s().days=[]);if(!a.includes(d)){a.push(d);s().days=a.slice(-60)}}
     s().fsig=g;s().fq=1;C.save();if(Date.now()-last>45000)tick()}
-  async function tick(){if(!api||!fid||busy||navigator.onLine===false)return;busy=true;last=Date.now();
-    const p='gafam/'+fid+'/children/'+s().cid;let draw=false;
+  let own=0;const ME=Math.random()*1000|0;   /* own: the time of the last send this page began. Its last three digits are the page's own, so two pages that send in the same moment do not write the same time (Codex G3-002) */
+  async function tick(){if(!api||!fid||fid!==s().fid||busy||navigator.onLine===false)return;if(C.save()===false){setTimeout(()=>tick(),300);return}busy=true;last=Date.now();
+    const f=fid,on=()=>fid===f&&s().fid===f,p='gafam/'+f+'/children/'+s().cid;let draw=false;
     try{
-      if(!s().fon){if(!await api.get('gafam/'+fid))return;s().fon=1;s().fq=1;C.save();draw=true}
-      if(s().fq){const snap=sig();
-        const rec={name:pname(),best:stars(),medals:medals(),days:(s().days||[]).slice(-60),updated:Date.now(),act:acts(),log:(s().log||[]).slice(-30),pos:s().pos||{}};
+      if(!s().fon){const h=await api.get('gafam/'+f);if(!h||!on())return;s().fon=1;s().fq=1;C.save();draw=true}
+      if(s().fq)C.save();
+      if(!on())return;
+      if(s().fq&&s().fup!==own&&Math.abs(Date.now()-s().fup)<6000)setTimeout(()=>tick(),6000);
+      else if(s().fq){const at=own=Math.max(own+1000,Math.floor(Date.now()/1000)*1000+ME);s().fup=at;C.save();const snap=sig();
+        const rec={name:pname(),best:stars(),medals:medals(),days:(s().days||[]).slice(-60),updated:at,act:acts(),log:(s().log||[]).slice(-30),pos:s().pos||{}};
         if(pav())rec.av=pav();   /* in the mask either way: with no picture the field is removed on the server */
         await api.set(p,rec,['name','best','medals','days','updated','act','log','pos','av']);
-        if(sig()===snap){s().fq=0;C.save()}}
-      const d=await api.get(p),x=d&&d.goal;
+        if(!on())return;C.save();s().fq=sig()===snap?0:1;C.save()}
+      const d=await api.get(p),x=d&&d.goal;C.save();if(!on())return;
+      if(d&&s().fup&&d.updated!==s().fup&&!s().fq){s().fq=1;C.save();setTimeout(()=>tick(),3000)}   /* an older send came to the server after this one: send again */
       const g=x&&typeof x.prize==='string'&&x.need>0?{prize:x.prize.slice(0,60),kind:KIND[x.kind]?x.kind:'medals',need:x.need|0,base:x.base|0,u:x.u|0,set:+x.set||0}:null;
       if(JSON.stringify(g)!==JSON.stringify(s().goal||null)){if(g)s().goal=g;else delete s().goal;C.save();draw=true}
     }catch(e){}finally{busy=false}
@@ -1618,8 +1691,87 @@ const INST=(()=>{
   const V=JSON.parse(document.getElementById('vault').textContent),$=id=>document.getElementById(id),WEB=!!V.web,HOSTED=WEB&&!V.inline;
   /* this page exactly as it arrived, before anything is drawn into it: what the logo card saves as the complete app file */
   const SRC=HOSTED?null:'<!DOCTYPE html>\n'+document.documentElement.outerHTML;
-  const KEY=WEB?'agv-web':'agv-bundle-'+V.sn;let st={best:{}};try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
-  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+  const KEY=WEB?'agv-web':'agv-bundle-'+V.sn;let st={best:{}},kept=null,base=null,known=0,late=false,mine='',one=0;const GONE={};
+  /* at: when this page was last awake. A device stops a page that is not in front: its timers fall due meanwhile, and what others wrote reaches it only after it wakes.
+     The clock may have been put back meanwhile, so the time that has passed is taken without its sign.
+     soon: such news is coming in, or the page was asleep just now (at is put right only when that wait is over). due: something waits to be saved after it */
+  let soon=0,due=false,at=Date.now();setInterval(()=>{const t=Date.now();if(Math.abs(t-at)<=2500)at=t;else if(!soon)hear()},1000);
+  /* every save is put down twice (put). A page that is still open from the version before this one may write its whole older copy when no page of this version is open to answer it.
+     The second copy (KEY~) has the number of the save, its text and what was taken away (GONE): when its number is the higher one we begin with it, and take() joins what only the older copy has */
+  let lone=true;
+  try{kept=localStorage.getItem(KEY);const x=JSON.parse(localStorage.getItem(KEY+'~')||'{}');if(kept){Object.assign(GONE,x.gone);let n=-1;try{n=JSON.parse(kept).seq|0}catch(e){}if(x.t&&(x.seq|0)>n)kept=x.t;lone=x.t!==kept}}catch(e){}
+  try{st=Object.assign(st,JSON.parse(kept||'{}'));known=st.seq|0}catch(e){}   /* known: the highest number that this page has read or written */
+  /* what we begin with is in KEY only: a page of the version before wrote it (at the first opening of this version it has not even a number). With one number more both copies are put down before anything else is heard (the first save, below).
+     Without that, another page of that version, opened earlier still, would pass for the later one, and what it does not have (the code, the name, stars) for taken away */
+  if(kept&&lone)st.seq=(st.seq|0)+1;
+  /* the app may be open twice on one device (from the home screen and in the browser), and each page writes the whole of the progress it
+     has in memory: a page that had fallen behind wrote the work of the other one away. Now every save first takes in what the other page
+     has saved since. BLEND joins three copies: o what this page last read or wrote, a what it has now, b what is stored. A star, a medal, a
+     slide or a day that either page has stays; what is counted (wrong tries, time) is what is stored and what was added here; of anything
+     else (a name, a picture, the goal, the code) the one that was changed is kept, and this page's when both changed it.
+     A page that is still open from the version before this one does none of that: it writes its whole older copy. seq gives it away: every save here is one higher than what is stored,
+     so a stored copy with a lower number than this page has already read (old) is such a copy. What it lacks, or has as it was (a code entered since, a name, minutes, wrong tries), is not taken for a change, and ours goes back; what only it has is taken in,
+     but not what was taken away here (GONE: a code that was refused, a picture, a goal), or it would come back with every one of its writes.
+     What a page of this version does not have, and did not take away either (gone: its second copy names what it did), it had not seen yet: both were saved in the same moment, and ours stays.
+     Two saves of one moment have one number, and both come from the text before them (base): what was changed here is then seen against that text (f), not against our own save */
+  const J=JSON.stringify,BLEND=(o,a,b,old=(b.seq|0)<(o.seq|0),out=GONE,gone,f=o)=>{const U=(x,y)=>[...new Set([...(y||[]),...(x||[])])],more=(x,y)=>Math.max(0,(x||0)-(y||0)),
+      each=(x,y,f)=>{const r={...y};for(const i in x)r[i]=f(x[i],r[i],i);return r},add=(z,x,y)=>each(x,y,(v,w,i)=>Math.max(w||0,z&&z[i]||0)+more(v,z&&z[i])),
+      day=(L,d)=>((L||[]).find(x=>x.d===d)||{u:{}}).u,either=(z,x,y)=>each(x,y,(v,w)=>w||v),
+      WAY={seq:(z,x,y)=>Math.max(x,y||0),best:(z,x,y)=>each(x,y,(v,w)=>Math.max(v,w||0)),won:(z,x,y)=>each(x,y,(v,w)=>U(v,w)),medals:either,seen:either,
+        days:(z,x,y)=>U(x,y).sort().slice(-60),
+        act:(z,x,y)=>each(x,y,(v,w,n)=>{const q=z&&z[n]||{};w=w||{};return{...w,seen:U(v.seen,w.seen),wr:add(q.wr,v.wr,w.wr),t:Math.max(w.t||0,q.t||0)+more(v.t,q.t)}}),
+        log:(z,x,y)=>U(x.map(v=>v.d),(y||[]).map(v=>v.d)).sort().slice(-30).map(d=>({d,u:each(day(x,d),day(y,d),(v,w,n)=>add(day(z,d)[n],v,w))}))},
+      r={};for(const k of U(Object.keys(a),Object.keys(b))){const v=WAY[k]&&a[k]?WAY[k](o[k],a[k],b[k]):J(a[k])!==J(f[k])||old&&(a[k]!==undefined||out[k]===J(b[k]))||gone&&b[k]===undefined&&!(k in gone)?a[k]:b[k];if(v!==undefined)r[k]=v}
+    if(a.fsig!==f.fsig||(J(a.fq)!==J(f.fq)||a.fup!==f.fup)&&b.fsig!==f.fsig)r.fq=1;   /* one page's news went to the parent while the other page noted news of its own: send once more */
+    return r};
+  /* what was stored and is not there any more was taken away, here or in the other page. Of another child (the record of the device may have gone to one meanwhile) nothing is noted;
+     but the code and the family belong to the device (ours). With more than one child on the device this one may stand in the last text beside the child at work there (kids) */
+  const ours=(k,c)=>c===st.cid||k==='code'||k==='fid',lost=o=>{const q=o.cid===st.cid?o:{...(o.kids||{})[st.cid],code:o.code,fid:o.fid};for(const k in q)if(st[k]===undefined&&q[k]!==undefined)GONE[k]=J(q[k]);for(const k in GONE)if(st[k]!==undefined)delete GONE[k]};
+  /* what the menu shows. It is drawn again (late) only when this has changed: a page beside it with a unit open saves every two seconds, and a tap would miss on a menu that is renewed each time */
+  const see=()=>J([st.best,st.won,st.medals,st.seen,st.goal,st.goal&&Object.values(st.act||{}).map(a=>(a.seen||[]).length),st.fon,st.code,st.cid,st.name,st.pname,st.av,Object.entries(st.kids||{}).map(([c,k])=>[c,k.pname,k.name,k.av])]);
+  /* true when this page has something that is not stored yet. The second copy is read as well: a later save than this page knows may be only there, wiped in KEY by an older copy since,
+     and then it is taken in first (more); and what was taken away while this page was asleep is noted there */
+  const take=()=>{let t=localStorage.getItem(KEY),x={};try{x=JSON.parse(localStorage.getItem(KEY+'~')||'{}');if(t&&x.t&&t!==kept&&t!==x.t&&t===CUT(JSON.parse(x.t)))t=x.t}catch(e){}   /* only an extract of the second copy (put) */
+    const n=(x.seq|0)-known,more=n>0&&x.t||'';if(!t)return false;if(t===kept&&!more)return J(st)!==t;   /* a save that failed (a full device) is tried again */
+    const old=x.t!==t&&(JSON.parse(t).seq|0)<=known;   /* written by a page of the version before, so in KEY only */
+    const was=see();let two=false;for(const c of more&&more!==t?[more,t]:[t]){known=Math.max(known,JSON.parse(c).seq|0);if(n>=0)for(const k in x.gone)if(st[k]===undefined&&ours(k,x.cid))GONE[k]=x.gone[k];
+      const w=JSON.parse(kept||'{}'),q=JSON.parse(c).seq|0,f=base&&c!==kept&&q===(w.seq|0)?JSON.parse(base):w;if(q>(w.seq|0))base=kept;if(two){if(st.act)w.act=st.act;if(st.log)w.log=st.log}two=true;   /* two copies at once: tries that came with the first are not counted again with the second */
+      const r=BLEND(w,st,JSON.parse(c),undefined,undefined,x.t===c?x.gone||{}:undefined,f);
+      for(const k in st)delete st[k];Object.assign(st,r);lost(w);kept=c}
+    if(old)st.seq=(st.seq|0)+1;late=late||see()!==was;return J(st)!==t};   /* old: what it brought goes into both copies */
+  /* while a unit is open the page looks at it every two seconds, and that look is one save however much it finds (one: 1 while it looks, 2 when there is something to save).
+     Nothing is written when this page has nothing that it did not read there: a page in the background, whose unit is still open, looks too, and its older copy must not land on what the other page has just counted */
+  /* The second copy goes first, and on a full device it is the one that counts, for no page of the version before can write over it. KEY then has only an extract of it (CUT: without the wrong answers,
+     the times and the days, and one number lower): the code, for the page of the grade, and the stars. With no room for that either there is one copy, in KEY; and when nothing helps,
+     what was stored stays as it was (full: KEY at that moment. Another page's news is no reason to try again as long as KEY has not changed, or two such pages would go on without end) */
+  let full=null;
+  const set=(k,t)=>{try{localStorage.setItem(k,t);return true}catch(e){return false}},CUT=o=>J({...o,seq:(o.seq|0)-1,act:undefined,log:undefined});
+  const put=()=>{if(J(st)===kept)return;let o={};try{o=JSON.parse(kept||'{}')||{}}catch(e){}lost(o);st.seq=known+1;const t=J(st),K=KEY+'~',was=localStorage.getItem(KEY),was2=localStorage.getItem(K),two=()=>set(K,J({seq:st.seq,cid:st.cid,gone:GONE,t})),b=two(),a=set(KEY,t);
+    if(!a||!b){set(KEY,CUT(st));if(!b&&!two()){if(!a)localStorage.removeItem(K);if(!set(KEY,t)){if(was)set(KEY,was);if(was2)set(K,was2);full=localStorage.getItem(KEY);throw new Error('full')}}}full=null;base=kept;kept=t;known=st.seq};
+  /* what other pages wrote comes one piece after the other. It is taken in when no more has come for a moment, and until then nothing is written here, or an older view would go over the rest (save is false then: what waits for it, waits too).
+     A page in the background saves at once all the same, unless it was asleep just now: its timers run once a second there, and the device may stop it before that.
+     A wait that fell due while the page was asleep begins once more */
+  function hear(n){const t=Date.now();clearTimeout(soon);soon=setTimeout(()=>{soon=0;if(Math.abs(Date.now()-t)>1500&&n!==1)return hear(1);at=Date.now();catchUp()},50)}
+  const save=()=>{if(soon&&!document.hidden||Math.abs(Date.now()-at)>2500){due=true;if(!soon)hear();return false}if(one){one=2;return}due=false;try{take()}catch(e){}try{put()}catch(e){}};
+  /* as soon as the other page saves, and once more when this one comes back to the front (a page asleep in the background is told nothing).
+     mine is the code this page was opened with: another code entered in the other page, or on the grade's page, is followed here (its units,
+     and its family: src/family.js), and with no code any more the units are locked here too. A code that could not be
+     checked for want of a connection leaves '?' in mine, so it is tried again at the next of these moments */
+  const catchUp=e=>{if(e){full=null;return hear()}try{if(due||take()&&localStorage.getItem(KEY)!==full)save()}catch(x){}
+    try{const c=st.code?RL.norm(st.code):'';
+      if(settled&&c!==mine){if(c){settled=false;unlock(c,true)}else{keys=lic=null;mine='';FAM.unlink()}}
+      if(late&&!cur&&!document.hidden){late=false;draw()}}catch(e){}sure()};
+  /* doubt: the id of a code that was opened by the list on the device, because the site was slow or away. It is looked up in the site's own list, now and at each of
+     the moments above until that list has come: a code that was cancelled meanwhile is not in it, and then it goes, and the units are locked (Codex NEW-9).
+     When that list cannot be had, it is asked for again after a minute, then two, then three, while the page is in front */
+  let doubt='',asking=0,again=0,turn=0;
+  const revoke=()=>{keys=lic=null;mine='';delete st.code;save();say('');FAM.unlink();if(!cur)draw()};
+  const sure=async()=>{clearTimeout(again);if(!doubt)return;if(asking){asking=2;return}asking=1;   /* 2: one of those moments came while the question before it was still open; it is asked once more */const i=doubt;try{const r=await fetch('lic.json',{cache:'no-store',headers:{'x-new':'1'}});
+      if(r.ok&&!r.headers.has('x-saved')){const L=await r.json();if(doubt===i){doubt='';try{take()}catch(e){}if(!L[i]&&keys&&st.code&&RL.norm(st.code)===mine)revoke()}}}catch(e){}const more=asking>1;asking=0;if(more)sure();else if(doubt)again=setTimeout(()=>{if(!document.hidden)sure()},6e4*++turn)};
+  /* with little room on the device one save writes KEY three times (put): the page answers when all of it has come, or two open pages would answer each other's halves without end */
+  if(kept&&lone)save();
+  addEventListener('storage',e=>{if(e.key===KEY)hear()});addEventListener('pagehide',()=>{clearTimeout(soon);soon=0;at=Date.now();if(due)save()});addEventListener('pageshow',catchUp);addEventListener('online',catchUp);
+  for(const k of['resume','visibilitychange'])document.addEventListener(k,catchUp);
   let keys=null,lic=null,cur=null,poll=0;
   /* the medals (src/medals.js) share this page's storage object; a unit's medal needs the unit to be open in this copy.
      Inside one file the pictures travel in the vault (V.mimg); on the link they are files of their own. */
@@ -1651,7 +1803,13 @@ const INST=(()=>{
   /* Some phone browsers repaint every page in dark colours when the phone is in dark mode, and ignore a page that asks
      to stay light. A page that says it has a dark side of its own is left alone: so the unit says so, and then keeps
      its own light colours (the same is written at the top of this page). */
-  const light=h=>h.replace('<meta name="color-scheme" content="light only">','<meta name="color-scheme" content="light dark"><style>:root{color-scheme:only light}@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style>');
+  /* two faults of the units' own engines are put right as a unit opens, so that no unit has to be packed, uploaded and fetched by every phone again (2026-12-25):
+     the mute button stopped the device's voice but not the recorded clip that was running (in the science books it looked at the button a moment too early), and
+     «which box?» wrote a word twice in its box once the child had gone back to a solved question. In a unit that does not have the line nothing is changed */
+  const mend=h=>h.replace("if(MUTE)try{speechSynthesis.cancel()}catch(x){}};","if(MUTE){try{VSEQ++}catch(x){}try{speechSynthesis.cancel()}catch(x){}const a=CLIP;CLIP=null;if(a){a.pause();if(a.onended)a.onended()}}};")
+    .replace("closest('#bmute')&&MUTE&&clip","closest('#bmute')&&!MUTE&&clip")
+    .replace(/const (\[lab,bin,pic,sp(?:,snd)?\])=items\[i\],my=TOK/,"got=s.bins.map(()=>[]);items.slice(0,i).forEach(x=>got[x[1]].push(x[0]));const $1=items[i],my=TOK");
+  const light=h=>mend(h).replace('<meta name="color-scheme" content="light only">','<meta name="color-scheme" content="light dark"><style>:root{color-scheme:only light}@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style>');
   let settled=!st.code;   /* a saved code is tried first (unlock), and only then are medals handed out */
   MED.init({st,save,meta:V.meta,ready:()=>settled,open:n=>n===1||!!keys,playing:()=>!!cur,redraw:()=>draw(),src:(n,thumb)=>V.mimg?V.mimg[n]:'medals/'+(thumb?'t':'m')+n+'.webp',glb:n=>!V.mimg&&V.glb&&V.glb[n]||''});
   /* the parent link (src/family.js): on the web app only, and only when the build was given a Firebase project */
@@ -1664,10 +1822,10 @@ const INST=(()=>{
   function draw(){
     $('grid').innerHTML='';
     V.meta.forEach(u=>{const open=u.n===1||!!keys,b=document.createElement('button');b.className='unit'+(open?'':' locked');
-      const got=Math.min(st.best[u.n]||0,u.stars);
+      const got=MED.have(u.n);
       b.innerHTML=`${pic(u.n)}<span class="tagx">${u.n===1?'مجانية':open?'مفتوحة':'🔒 مقفلة'}</span><div class="ic">${u.icon}</div><div class="t">${u.ar}</div><div class="ar">${u.lbl}</div><div class="m"><span>${ARD(u.slides)} شريحة</span><span>⭐ ${ARD(got)} من ${ARD(u.stars)}</span></div>`+MED.chip(u.n);
       b.onclick=()=>open?play(u):needCode();$('grid').append(b)});
-    const tot=V.meta.reduce((a,u)=>a+u.stars,0),got=V.meta.reduce((a,u)=>a+Math.min(st.best[u.n]||0,u.stars),0);
+    const tot=V.meta.reduce((a,u)=>a+u.stars,0),got=V.meta.reduce((a,u)=>a+MED.have(u.n),0);
     $('progT').textContent=`⭐ مجموع النجوم: ${ARD(got)} من ${ARD(tot)}`;$('progB').style.width=(100*got/tot)+'%';
     MED.button($('musB'),ARD);if(window.EXAMS)EXAMS.draw();MED.check();FAM.card($('goalC'),ARD);if(WEB)FAM.profile($('profC'));
     if(WEB&&V.fam){$('parL').hidden=false;$('parL').href=(HOSTED?'':V.site||'')+'parent.html'}
@@ -1687,10 +1845,18 @@ const INST=(()=>{
   async function tryCode(code){const k=RL.keysFor(code,RL.unb64(V.salt),V.iter);
     if(!WEB){const p=RL.open(k,RL.unb64(V.lic.n),RL.unb64(V.lic.c),RL.unb64(V.lic.t));return p?{k,lic:JSON.parse(RL.text(p))}:null}
     const id=hex(RL.hmac(RL.hkey(k.subarray(32,64)),RL.utf8('id'))).slice(0,16);
-    let L=V.lic;if(HOSTED){const r=await fetch('lic.json',{cache:'no-store'});if(!r.ok)throw new Error('lic');L=await r.json()}
+    let L=V.lic,old=false;if(HOSTED){const list=h=>{let end,no;const ring=()=>{clearTimeout(end);end=setTimeout(()=>no(new Error('slow')),navigator.serviceWorker&&navigator.serviceWorker.controller?7e4:25000)};   /* never without an end (Codex NEW-12): given up after 25 seconds without a word; a slow line that goes on sending is waited for.
+         With the worker in charge nothing is heard here until the list is whole: it is the worker that gives up after a silence (src/sw.js), so there it is longer, but not without an end:
+         the worker of the version before never gave up */
+      const bare='serviceWorker' in navigator&&!navigator.serviceWorker.controller,at=Date.now();return Promise.race([new Promise((y,n)=>{no=n;ring()}),(async()=>{const r=await fetch('lic.json',{cache:'no-store',headers:h});if(!r.ok)throw new Error('lic');let t='';ring();
+        if(r.body&&r.body.getReader){const b=r.body.getReader(),d=new TextDecoder();for(;;){const x=await b.read();ring();if(x.done)break;t+=d.decode(x.value,{stream:true})}t+=d.decode()}else t=await r.text();
+        const L=JSON.parse(t);if(bare)lend(t,at);return[L,r.headers.has('x-saved')]})()]).finally(()=>clearTimeout(end))};
+      /* on a bad connection the worker gives the list it had saved, and that one may be older than the code. A code that is not in it is looked up in the site's
+         own list; when that one cannot be had, the code could not be checked: it is not called wrong, and a code of this device is not deleted */
+      [L,old]=await list({});if(old&&!L[id]){[L,old]=await list({'x-new':'1'});if(old&&!L[id])throw new Error('lic')}}
     const e=L[id];if(!e)return null;
     const p=RL.open(k,RL.unb64(e.n),RL.unb64(e.c),RL.unb64(e.t));if(!p)return null;
-    const o=JSON.parse(RL.text(p));return{k:RL.unb64(o.m),lic:o,id,fam:hex(RL.hmac(RL.hkey(k.subarray(32,64)),RL.utf8('family'))).slice(0,32)}}
+    const o=JSON.parse(RL.text(p));return{old,k:RL.unb64(o.m),lic:o,id,fam:hex(RL.hmac(RL.hkey(k.subarray(32,64)),RL.utf8('family'))).slice(0,32)}}
   /* activation notice (web app only): once per device, the developer's sheet gets the code's serial and licence number,
      a random number for this device, and what kind of device it is. No name, no phone number. A failure is retried on the
      next start and never touches the app. */
@@ -1726,23 +1892,34 @@ const INST=(()=>{
       if(!d){try{await SEATS.set(p,{d:me,t:Date.now()})}catch(e){if(e.status!==403)throw e}d=await SEATS.get(p)}
       return d&&d.d===me?'ok':d?'taken':'net'}catch(e){return'net'}}
   const TAKEN='هذا الرمز مفعَّل على جهاز آخر. الرمز الواحد يعمل على جهاز واحد فقط. لنقله إلى هذا الجهاز تواصلوا معنا على واتساب 97247727.';
-  function lockOut(){keys=null;lic=null;delete st.code;save();FAM.unlink(true);if(!cur)draw();say(TAKEN,'bad')}
+  /* at the very first visit the list comes to this page before the worker is in charge, and the worker asks for one of its own while it is being installed. When that one did not come, or was
+     asked for before ours (the code may have been made between the two), it takes ours: without the code on the device the units would be locked at the next opening without a connection */
+  function lend(t,at){try{navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage({lic:t,at})).catch(()=>{})}catch(e){}}
+  function lockOut(){keys=null;lic=null;mine='';delete st.code;save();FAM.unlink(true);if(!cur)draw();say(TAKEN,'bad')}
   /* deriving the keys is slow on purpose (it is what makes guessing codes impractical), so let the page paint first */
-  function unlock(code,quiet){say('جارٍ فتح الحزمة…');$('go').disabled=true;
+  function unlock(code,quiet,note){say('جارٍ فتح الحزمة…');$('go').disabled=true;
     setTimeout(async()=>{let r=null,net=false,s='ok';try{r=await tryCode(code)}catch(e){net=true}
       /* a code typed now must take its seat first. A code this device already keeps opens at once (also with no
          connection) and the seat is checked behind it: if another device holds it, this one is locked again. */
-      if(r&&!quiet)s=await seat(r.fam);
+      if(r&&!quiet)s=await Promise.race([seat(r.fam),new Promise(z=>setTimeout(()=>z('net'),25000))]);   /* nor is this one (Codex NEW-12) */
       $('go').disabled=false;settled=true;
-      if(r&&s==='taken'){lockOut()}
-      else if(r&&s==='net')say('يلزم الاتصال بالإنترنت لإتمام التفعيل أول مرة. تأكدوا من الاتصال ثم أعيدوا المحاولة.','bad');
-      else if(r){keys=r.k;lic=r.lic;st.code=RL.norm(code);save();say('');draw();report(r);FAM.link(r.fam);
+      /* a saved code that is not the saved one any more (another page has changed it meanwhile): the new one is tried instead */
+      try{take()}catch(e){}   /* what another page has saved this very moment, too (Codex NEW-7 and, for a code that is typed, NEW-4) */
+      const c=RL.norm(code),has=st.code?RL.norm(st.code):'';if(quiet){if(has!==c){say('');return catchUp()}mine=net?'?':c}
+      /* a new code that is refused while this device keeps another, good one: the good one stays, with its family and its goal, its units open; the answer is still shown */
+      const old=!quiet&&has&&has!==c?st.code:'',no=t=>{say(t,'bad');if(old&&!keys)unlock(old,true,t)};
+      if(r&&s==='taken'){has===c?lockOut():no(TAKEN)}
+      else if(r&&s==='net')no('يلزم الاتصال بالإنترنت لإتمام التفعيل أول مرة. تأكدوا من الاتصال ثم أعيدوا المحاولة.');
+      else if(r){keys=r.k;lic=r.lic;mine=c;doubt=r.old?r.id:'';turn=0;sure();st.code=RL.norm(code);save();say('');draw();report(r);FAM.link(r.fam);
         if(!quiet&&HOSTED)INST.after();   /* the code was typed just now: the moment to ask for the app on the home screen */
-        if(quiet)seat(r.fam).then(x=>{if(x==='taken')lockOut()})}
-      else if(net)say('تعذّر التحقق من الرمز. تأكدوا من الاتصال بالإنترنت ثم أعيدوا المحاولة.','bad');
-      else if(quiet){delete st.code;save();say('');FAM.unlink()}
-      else say('الرمز غير صحيح. تأكدوا من كتابته كما وصلكم، أو تواصلوا معنا.','bad');
-      MED.check()},30)}
+        if(quiet)seat(r.fam).then(x=>{if(x!=='taken')return;try{take()}catch(e){}   /* the answer may come late: by then another page may have entered another code, and that one is not touched (Codex NEW-6) */
+          if(mine===c&&st.code&&RL.norm(st.code)===c)lockOut()})}
+      else if(net)no('تعذّر التحقق من الرمز. تأكدوا من الاتصال بالإنترنت ثم أعيدوا المحاولة.');
+      else if(quiet)revoke();
+      else no('الرمز غير صحيح. تأكدوا من كتابته كما وصلكم، أو تواصلوا معنا.');
+      MED.check();
+      /* the answer to the refused code stands in the activation box, which is shown for it although the units are open; when the sheet is closed the box goes again */
+      if(note){$('act').style.display='';say(note,'bad');document.addEventListener('close',()=>{say('');if(!cur)draw()},{capture:true,once:true})}},30)}
   $('go').onclick=()=>{const c=$('code').value;if(RL.norm(c).length<6)return say('اكتبوا رمز التفعيل كاملًا.','bad');unlock(c)};
   $('code').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
 
@@ -1797,17 +1974,21 @@ const INST=(()=>{
      with the device's voice; on a slow one the family may open it at once without the voice (see WT above). The one-file copy carries no packs. Only the last pack is
      kept in memory (each is 2–20 MB); the others are in the worker's store. */
   let VPACK={};const VLOAD={};
+  /* the worker keeps a voice that passes through it. At the very first visit the page is open before the worker is in charge, so a voice
+     that was asked for before that is put into the worker's store from here: then it is there without a connection too */
+  const hold=(f,t)=>{try{caches.open('agv-voice-1').then(c=>c.put(f,new Response(t,{headers:{'content-type':'application/json'}}))).catch(()=>{})}catch(e){}};
   const MB=b=>ARD((b/1048576).toFixed(1)).replace('.','٫');
   function pct(n,got,tot){if(!cur||cur.n!==n||WT.style.display==='none')return;
     $('pwPct').textContent=tot?`صوت ريحان: ${ARD(Math.min(99,Math.floor(got*100/tot)))}٪ (${MB(got)} من ${MB(tot)} ميغا)`:`صوت ريحان: وصل ${MB(got)} ميغا`}
   /* one download per pack, read as it comes so the note can count it; it goes on after the family chose to open without it */
   function load(n,f){if(VLOAD[n])return VLOAD[n];
+    const alone=HOSTED&&'serviceWorker' in navigator&&!navigator.serviceWorker.controller;
     return VLOAD[n]=(async()=>{try{const r=await fetch(f);if(!r.ok)return null;let t;
         const tot=r.headers.get('content-encoding')?0:+(r.headers.get('content-length')||0);
         if(r.body&&r.body.getReader&&window.TextDecoder){const rd=r.body.getReader(),dec=new TextDecoder(),parts=[];let got=0;
           for(;;){const{done,value}=await rd.read();if(done)break;got+=value.length;parts.push(dec.decode(value,{stream:true}));pct(n,got,tot)}
           parts.push(dec.decode());t=parts.join('')}else t=await r.text();
-        if(t&&t[0]==='{'&&t[t.length-1]==='}'){VPACK={[n]:t};return t}return null}catch(e){return null}
+        if(t&&t[0]==='{'&&t[t.length-1]==='}'){VPACK={[n]:t};if(alone)hold(f,t);return t}return null}catch(e){return null}
       finally{delete VLOAD[n]}})()
       .then(t=>{if(t&&silentOf===n&&cur&&cur.n===n)VR.hidden=false;return t})}
   function pack(n){const f=V.voice&&V.voice[n];if(!f||!window.fetch)return Promise.resolve(null);if(VPACK[n])return Promise.resolve(VPACK[n]);
@@ -1815,7 +1996,8 @@ const INST=(()=>{
     const late=setTimeout(()=>{sk.hidden=false},8000);
     return Promise.race([got,new Promise(r=>{sk.onclick=()=>r(null)})]).finally(()=>{clearTimeout(late);sk.hidden=true})}
   const sing=(h,p)=>h.replace('/*__VA__*/',()=>p?'window.VA='+p.replace(/<\//g,'<\\/')+';':'');
-  function grab(){if(!cur)return;try{const n=$('frame').contentWindow.eval('typeof stars==="number"?stars:0');if(n>(st.best[cur.n]||0)){st.best[cur.n]=n;save()}}catch(e){}
+  function grab(){if(!cur)return;one=1;try{look()}finally{const more=one>1;one=0;if(more)save()}}
+  function look(){try{const n=$('frame').contentWindow.eval('typeof stars==="number"?stars:0');if(n>(st.best[cur.n]||0)){st.best[cur.n]=n;save()}}catch(e){}
     MED.track($('frame').contentWindow,cur.n);FAM.watch($('frame').contentWindow,cur.n)}
   $('back').onclick=()=>{grab();clearInterval(poll);try{$('frame').contentWindow.speechSynthesis.cancel()}catch(e){}
     try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}

@@ -203,9 +203,16 @@ const RL=(()=>{
   /* the four licence lists. They are large and the apps' host sends them slowly (2026-12-18: 3–8 s for the four), so
      they start downloading as soon as a code is being typed and are ready when the button is pressed. A download
      younger than two minutes is used again; one that failed is forgotten, so the next try fetches afresh. */
+  /* a site that never answers, or stops in the middle, is given up after 25 seconds without a word, as when there is no connection: a phone on a network without internet
+     waited for minutes (2026-12-25). A slow line that goes on sending is waited for: the four lists are 0.7 MB */
+  const soon=(u,o)=>{const stop=typeof AbortController==='function'?new AbortController():null;let end,no;const ring=()=>{clearTimeout(end);end=setTimeout(()=>{no(new Error('slow'));if(stop)stop.abort()},25000)};
+    return Promise.race([fetch(u,{...o,signal:stop?stop.signal:undefined}).then(async r=>{let t='';ring();
+        if(r.body&&r.body.getReader){const b=r.body.getReader(),d=new TextDecoder();for(;;){const x=await b.read();ring();if(x.done)break;t+=d.decode(x.value,{stream:true})}t+=d.decode()}else t=await r.text();
+        return{ok:r.ok,status:r.status,json:()=>JSON.parse(t)}}),
+      new Promise((y,n)=>{no=n;ring()})]).finally(()=>clearTimeout(end))};
   let licPre=null;
   function licLists(){if(licPre&&Date.now()-licPre.t<120000)return licPre.p;
-    const p=Promise.all(C.subjects.map(s=>fetch(s.path+'lic.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('lic');return r.json()})));
+    const p=Promise.all(C.subjects.map(s=>soon(s.path+'lic.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('lic');return r.json()})));
     const me={t:Date.now(),p};licPre=me;p.catch(()=>{if(licPre===me)licPre=null});return p}
   async function families(code){
     /* the four lists are fetched while the keys are derived (2026-12-18), or were already fetched while the code was

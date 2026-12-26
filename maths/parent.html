@@ -412,10 +412,13 @@ const FSL=cfg=>{
     :'booleanValue' in v?v.booleanValue:'arrayValue' in v?(v.arrayValue.values||[]).map(dec):'mapValue' in v?obj(v.mapValue.fields):null;
   const url=(p,qs)=>root+p+'?'+[cfg.k?'key='+encodeURIComponent(cfg.k):''].concat(qs||[]).filter(Boolean).join('&');
   const call=async(m,u,body)=>{
-    const r=await fetch(u,{method:m,cache:'no-store',credentials:'omit',headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined});
+    /* given up after 25 seconds, as when there is no connection, also in a browser that cannot stop a request */
+    const stop=typeof AbortController==='function'?new AbortController():null;let end;const go=async()=>{
+    const r=await fetch(u,{signal:stop?stop.signal:undefined,method:m,cache:'no-store',credentials:'omit',headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined});
     if(r.status===404)return null;
     if(!r.ok){const e=new Error('fs '+r.status);e.status=r.status;throw e}
-    return r.json()};
+    return await r.json()};
+    return Promise.race([go(),new Promise((y,n)=>{end=setTimeout(()=>{n(new Error('slow'));if(stop)stop.abort()},25000)})]).finally(()=>clearTimeout(end))};
   return{
     /* the document as a plain object, or null when there is none */
     get:async p=>{const d=await call('GET',url(p));return d?obj(d.fields):null},
@@ -470,8 +473,15 @@ var EPAV=(function(){
   let fam=null,newPin=false,kids=[],sel=null,timer=0,goalNeed=1,pinNow='',stash=[];
   /* the family a code belongs to, or null for a wrong code; throws when the licence list cannot be reached */
   async function famOf(code){const k=RL.keysFor(code,RL.unb64(V.salt),V.iter),hk=RL.hkey(k.subarray(32,64)),id=hex(RL.hmac(hk,RL.utf8('id'))).slice(0,16);
-    const r=await fetch('lic.json',{cache:'no-store'});if(!r.ok)throw new Error('lic');
-    const e=(await r.json())[id],p=e&&RL.open(k,RL.unb64(e.n),RL.unb64(e.c),RL.unb64(e.t));
+    const list=h=>{let end,no;const ring=()=>{clearTimeout(end);end=setTimeout(()=>no(new Error('slow')),navigator.serviceWorker&&navigator.serviceWorker.controller?7e4:25000)};   /* never without an end (Codex NEW-12): given up after 25 seconds without a word; a slow line that goes on sending is waited for.
+         With the worker in charge nothing is heard here until the list is whole: it is the worker that gives up after a silence (src/sw.js), so there it is longer, but not without an end:
+         the worker of the version before never gave up */
+      return Promise.race([new Promise((y,n)=>{no=n;ring()}),(async()=>{const r=await fetch('lic.json',{cache:'no-store',headers:h});if(!r.ok)throw new Error('lic');let t='';ring();
+        if(r.body&&r.body.getReader){const b=r.body.getReader(),d=new TextDecoder();for(;;){const x=await b.read();ring();if(x.done)break;t+=d.decode(x.value,{stream:true})}t+=d.decode()}else t=await r.text();
+        return[JSON.parse(t),r.headers.has('x-saved')]})()]).finally(()=>clearTimeout(end))};
+    /* the list that the worker had saved may be older than the code (src/shell.html, tryCode) */
+    let[L,old]=await list({});if(old&&!L[id]){[L,old]=await list({'x-new':'1'});if(old&&!L[id])throw new Error('lic')}
+    const e=L[id],p=e&&RL.open(k,RL.unb64(e.n),RL.unb64(e.c),RL.unb64(e.t));
     return p?{fid:hex(RL.hmac(hk,RL.utf8('family'))).slice(0,32),pk:hex(RL.hmac(hk,RL.utf8('parent-pin')))}:null}
 
   /* ---- 1 – the code ---- */
@@ -577,12 +587,13 @@ var EPAV=(function(){
   drawMe();
   function dash(){show('s_dash');load();clearInterval(timer);timer=setInterval(()=>{if(!document.hidden&&!$('s_dash').hidden)load()},15000)}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('s_dash').hidden)load()});
-  let ver=0;   /* goes up with every change made on this page: a reading that began before it is dropped and done again */
-  async function load(){const at=ver;try{let l=[];
+  let ver=0,ask9=0,got9=0;   /* ver goes up with every change made on this page: a reading that began before it is dropped and done again. The readings are counted too: a slow answer to an earlier one does not go over a later one */
+  async function load(){const at=ver,my=++ask9;try{let l=[];
       for(const f of fams())l=l.concat((await api.list('mfam/'+f.fid+'/children')).map(x=>Object.assign(x,{fid:f.fid,key:f.fid+'/'+x.id})));
       if(at!==ver)return load();
+      if(my<got9)return;got9=my;
       kids=l.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ar')||a.key.localeCompare(b.key));$('dashMsg').textContent=''}
-    catch(e){$('dashMsg').className='msg bad';$('dashMsg').textContent='تعذّر تحديث البيانات. تأكدوا من الاتصال بالإنترنت.'}
+    catch(e){if(my<got9)return;$('dashMsg').className='msg bad';$('dashMsg').textContent='تعذّر تحديث البيانات. تأكدوا من الاتصال بالإنترنت.'}
     draw()}
   /* a medal of the row, opened large: the full face, whose it is, and for one not earned yet what is left */
   function bigMedal(c,n){const last=META.length+1,u=META.find(x=>x.n===n),got=(c.medals||[]).includes(n),nm=esc(kname(c,kids.indexOf(c)));
